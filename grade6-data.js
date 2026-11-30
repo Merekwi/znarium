@@ -872,7 +872,7 @@
       isbn:"Печатный ISBN уточняется по карточке текущего издания",
       fpu:"ФПУ № 436; код линии 1.1.2.4.6.2",
       source:"https://prosv.ru/product/rodnaya-russkaya-literatura-6-klass-uchebnik01/",
-      cover:"https://cdn.prod.yc.prosv.ru/16e0/4ace/bd0b/dd478be7-16e0-4ace-ae1a-a73236e79836-medium.webp",
+      cover:"https://cdn.prod.yc.prosv.ru/16e0/4ace/bd0b/dd478be7-16e0-4ace-bd0b-a1446461ba9e-medium.webp",
       note:"Родная литература выбирается по региону и школьному учебному плану. Курс не заменяет общую литературу."
     },
     {
