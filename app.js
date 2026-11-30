@@ -590,8 +590,8 @@
     const theoryCard=event.target.closest("[data-open-theory]");
     if(theoryCard){state.selectedTheoryArticle=theoryCard.dataset.openTheory;state.lessonTab="theory";render();return;}
     if(event.target.closest("[data-back-theory]")){state.selectedTheoryArticle=null;render();return;}
-    if(event.target.closest("[data-prev-topic]")){if(state.topicIndex>0){state.topicIndex--;state.lessonTab="theory";render();}return;}
-    if(event.target.closest("[data-next-topic]")){const u=currentUnit();if(u&&state.topicIndex<u.topics.length-1){state.topicIndex++;state.lessonTab="theory";render();}return;}
+    if(event.target.closest("[data-prev-topic]")){if(state.topicIndex>0){state.topicIndex--;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
+    if(event.target.closest("[data-next-topic]")){const u=currentUnit();if(u&&state.topicIndex<u.topics.length-1){state.topicIndex++;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
     const page=event.target.closest("[data-page]");
     if(page){setPage(page.dataset.page);return;}
     const grade=event.target.closest("[data-grade]");
@@ -625,7 +625,7 @@
           for(let ti=0;ti<s.units[ui].topics.length;ti++){
             const t=s.units[ui].topics[ti];
             if(t.title.toLocaleLowerCase("ru").includes(query)) {
-              state.subjectId=s.id;state.unitIndex=ui;state.topicIndex=ti;state.page="lesson";render();return;
+              state.subjectId=s.id;state.unitIndex=ui;state.topicIndex=ti;state.selectedTheoryArticle=null;state.page="lesson";render();return;
             }
           }
         }
