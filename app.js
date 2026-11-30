@@ -1,120 +1,332 @@
-/* Знариум: интерфейс и базовая логика. */
-const SUBJECTS = {
-  6: [["Русский язык","Аа","Язык"],["Литература","✎","Язык"],["Английский язык","A","Язык"],["Математика","∑","Точные науки"],["История","⌛","Гуманитарные"],["География","◎","Естественные науки"],["Биология","❀","Естественные науки"],["ОДНКНР","◇","Общество"],["Информатика","⌘","Точные науки"],["Музыка","♫","Творчество"],["ИЗО","▧","Творчество"],["Труд (технология)","⚙","Практика"],["Физкультура","↗","Практика"]],
-  7: [["Русский язык","Аа","Язык"],["Литература","✎","Язык"],["Английский язык","A","Язык"],["Алгебра","∑","Точные науки"],["Геометрия","△","Точные науки"],["Вероятность и статистика","%","Точные науки"],["История России","⌛","Гуманитарные"],["Всеобщая история","◷","Гуманитарные"],["География","◎","Естественные науки"],["Биология","❀","Естественные науки"],["Физика","ϟ","Естественные науки"],["Информатика","⌘","Точные науки"],["Обществознание","◉","Общество"],["Музыка","♫","Творчество"],["ИЗО","▧","Творчество"],["Труд (технология)","⚙","Практика"],["Физкультура","↗","Практика"]],
-  8: [["Русский язык","Аа","Язык"],["Литература","✎","Язык"],["Английский язык","A","Язык"],["Алгебра","∑","Точные науки"],["Геометрия","△","Точные науки"],["Вероятность и статистика","%","Точные науки"],["История России","⌛","Гуманитарные"],["Всеобщая история","◷","Гуманитарные"],["Обществознание","◉","Общество"],["География","◎","Естественные науки"],["Биология","❀","Естественные науки"],["Физика","ϟ","Естественные науки"],["Химия","⚗","Естественные науки"],["Информатика","⌘","Точные науки"],["Музыка","♫","Творчество"],["ИЗО","▧","Творчество"],["Труд (технология)","⚙","Практика"],["Физкультура","↗","Практика"]],
-  9: [["Русский язык","Аа","Язык"],["Литература","✎","Язык"],["Английский язык","A","Язык"],["Алгебра","∑","Точные науки"],["Геометрия","△","Точные науки"],["Вероятность и статистика","%","Точные науки"],["История России","⌛","Гуманитарные"],["Всеобщая история","◷","Гуманитарные"],["Обществознание","◉","Общество"],["География","◎","Естественные науки"],["Биология","❀","Естественные науки"],["Физика","ϟ","Естественные науки"],["Химия","⚗","Естественные науки"],["Информатика","⌘","Точные науки"],["ОБЗР","＋","Практика"],["Труд (технология)","⚙","Практика"],["Физкультура","↗","Практика"]]
-};
-function readProgress() {
-  try { return JSON.parse(localStorage.getItem("znarium_progress") || '{"completedTopics":0,"testsPassed":0,"minutes":0}'); }
-  catch (_) { return {completedTopics:0,testsPassed:0,minutes:0}; }
-}
-const state = {page:"home",grade:Number(localStorage.getItem("znarium_grade")) || 7,subject:null,progress:readProgress()};
-const appRoot = document.getElementById("app");
-const breadcrumb = document.getElementById("breadcrumb");
-const toast = document.getElementById("toast");
-let toastTimer;
-function saveState() {
-  localStorage.setItem("znarium_grade",String(state.grade));
-  localStorage.setItem("znarium_progress",JSON.stringify(state.progress));
-}
-function notify(message) {
-  toast.textContent=message; toast.classList.add("show"); clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){toast.classList.remove("show");},2500);
-}
-function safe(value) {
-  return String(value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
-}
-function setPage(page) {
-  state.page=page; state.subject=null;
-  document.getElementById("sidebar").classList.remove("open");
-  render();
-}
-function setGrade(grade) {
-  state.grade=grade; saveState(); render();
-}
-function openSubject(name) {
-  state.subject=name; state.page="subject"; render();
-}
-function subjectCard(item) {
-  return '<button class="subject-card" data-subject="'+safe(item[0])+'"><span class="subject-icon">'+item[1]+'</span><span class="subject-meta"><strong>'+safe(item[0])+'</strong><small>'+safe(item[2])+'</small></span><span class="subject-arrow">›</span></button>';
-}
-function gradeSelector() {
-  let out='<div class="grade-grid">';
-  [6,7,8,9].forEach(function(g){
-    out+='<button class="grade-card '+(state.grade===g?'selected':'')+'" data-grade="'+g+'"><span class="grade-arrow">↗</span><div class="grade-number">'+g+'</div><div class="grade-label">класс</div></button>';
+/* Знариум — приложение для учебного курса 6 класса. */
+(function () {
+  "use strict";
+  const DATA = window.ZNARIUM_GRADE6;
+  if (!DATA || !Array.isArray(DATA.subjects)) {
+    document.getElementById("app").innerHTML = '<div class="empty-state"><h3>Не удалось загрузить каталог 6 класса</h3><p>Проверьте, что grade6-data.js подключён перед app.js.</p></div>';
+    return;
+  }
+  function loadProgress() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("znarium_progress") || "{}");
+      return {
+        completedTopics: Number(raw.completedTopics) || 0,
+        testsPassed: Number(raw.testsPassed) || 0,
+        minutes: Number(raw.minutes) || 0,
+        completed: Array.isArray(raw.completed) ? raw.completed : [],
+        history: Array.isArray(raw.history) ? raw.history : []
+      };
+    } catch (e) {
+      return {completedTopics:0,testsPassed:0,minutes:0,completed:[],history:[]};
+    }
+  }
+  const state = {
+    page:"home",
+    grade:Number(localStorage.getItem("znarium_grade")) || 6,
+    subjectId:null,
+    unitIndex:0,
+    topicIndex:0,
+    quiz:null,
+    answers:{},
+    progress:loadProgress()
+  };
+  const root = document.getElementById("app");
+  const breadcrumb = document.getElementById("breadcrumb");
+  const search = document.getElementById("globalSearch");
+  const toast = document.getElementById("toast");
+  let toastTimer = null;
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g,function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function save() {
+    localStorage.setItem("znarium_grade",String(state.grade));
+    localStorage.setItem("znarium_progress",JSON.stringify(state.progress));
+  }
+  function notify(message) {
+    toast.textContent=message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove("show");},2600);
+  }
+  function subjectById(id) {
+    return DATA.subjects.find(function(s){return s.id===id;}) || null;
+  }
+  function currentSubject() { return subjectById(state.subjectId); }
+  function currentUnit() {
+    const s=currentSubject();
+    return s && s.units[state.unitIndex] ? s.units[state.unitIndex] : null;
+  }
+  function currentTopic() {
+    const u=currentUnit();
+    return u && u.topics[state.topicIndex] ? u.topics[state.topicIndex] : null;
+  }
+  function topicKey(subjectId,unitIndex,topicIndex) {
+    return subjectId + ":" + unitIndex + ":" + topicIndex;
+  }
+  function topicIsDone(subjectId,unitIndex,topicIndex) {
+    return state.progress.completed.indexOf(topicKey(subjectId,unitIndex,topicIndex))>=0;
+  }
+  function setPage(page) {
+    state.page=page;
+    document.getElementById("sidebar").classList.remove("open");
+    render();
+  }
+  function chooseGrade(grade) {
+    state.grade=grade;
+    state.subjectId=null;
+    state.page="home";
+    save();
+    render();
+  }
+  function chooseSubject(id) {
+    state.subjectId=id;
+    state.unitIndex=0;
+    state.topicIndex=0;
+    state.page="subject";
+    render();
+  }
+  function openUnit(index) {
+    state.unitIndex=index;
+    state.page="unit";
+    render();
+  }
+  function openTopic(unitIndex,topicIndex) {
+    state.unitIndex=unitIndex;
+    state.topicIndex=topicIndex;
+    state.page="lesson";
+    render();
+  }
+  function bookCover(book, small) {
+    const title=esc(book.title);
+    const cover=book.cover ? '<img src="'+esc(book.cover)+'" alt="'+title+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' : '';
+    return '<div class="book-cover '+(small?'book-cover-small':'')+' '+(!book.cover?'fallback-only':'')+'">'+cover+
+      '<div class="cover-fallback" hidden><span>З</span><b>'+title+'</b><small>'+esc(book.publisher)+'</small></div></div>';
+  }
+  function gradeGrid() {
+    let html='<div class="grade-grid">';
+    [6,7,8,9].forEach(function(g){
+      html+='<button class="grade-card '+(state.grade===g?'selected':'')+'" data-grade="'+g+'"><span class="grade-arrow">↗</span><div class="grade-number">'+g+'</div><div class="grade-label">класс</div></button>';
+    });
+    return html+'</div>';
+  }
+  function statsMarkup() {
+    return '<div class="stats-row">'+
+      '<div class="stat-card"><div class="stat-icon">✓</div><div><div class="stat-value">'+state.progress.completedTopics+'</div><div class="stat-label">пройдено тем</div></div></div>'+
+      '<div class="stat-card"><div class="stat-icon">◎</div><div><div class="stat-value">'+state.progress.testsPassed+'</div><div class="stat-label">завершено тестов</div></div></div>'+
+      '<div class="stat-card"><div class="stat-icon">◷</div><div><div class="stat-value">'+state.progress.minutes+'</div><div class="stat-label">минут обучения</div></div></div></div>';
+  }
+  function subjectCard(subject) {
+    const total=subject.units.reduce(function(n,u){return n+u.topics.length;},0);
+    const done=subject.units.reduce(function(n,u,ui){return n+u.topics.reduce(function(m,t,ti){return m+(topicIsDone(subject.id,ui,ti)?1:0);},0);},0);
+    return '<button class="subject-card subject-card-rich" data-subject="'+esc(subject.id)+'">'+
+      '<span class="subject-icon subject-icon-'+esc(subject.color)+'">'+esc(subject.icon)+'</span>'+
+      '<span class="subject-meta"><strong>'+esc(subject.name)+'</strong><small>'+total+' тем · '+done+'/'+total+' пройдено</small></span><span class="subject-arrow">›</span></button>';
+  }
+  function header(title, subtitle, badge) {
+    return '<div class="page-heading"><div><div class="eyebrow">6 КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
+  }
+  function homePage() {
+    if (state.grade!==6) {
+      return '<section class="hero"><div class="hero-copy"><div class="eyebrow">ЗНАРИУМ · ОБУЧЕНИЕ</div><h1>Начинаем с шестого класса.</h1><p>Курсы 7–9 классов будут подключаться после проверки учебников и программ. Каталог 6 класса уже доступен.</p><button class="btn light" data-grade="6">Открыть 6 класс →</button></div><div class="hero-art"><div class="hero-book">З</div></div></section>'+
+      '<section class="section">'+gradeGrid()+'</section>';
+    }
+    return '<section class="hero"><div class="hero-copy"><div class="eyebrow">ТВОЯ УЧЕБНАЯ СРЕДА</div><h1>Учись с пониманием.<br>Проверяй себя.</h1><p>Полный маршрут по программе 6 класса: учебники, разделы, объяснения, примеры и тесты после каждой темы.</p><button class="btn light" data-page="courses">Открыть предметы <span>→</span></button></div><div class="hero-art"><span class="hero-spark one">✦</span><div class="hero-book">З</div><span class="hero-spark two">✧</span></div></section>'+
+      '<section class="section"><div class="section-head"><div><h2>Твой класс</h2><p>Сейчас полностью проработан каталог 6 класса.</p></div><span class="pill">6–9 классы</span></div>'+gradeGrid()+'</section>'+
+      '<section class="section"><div class="section-head"><div><h2>Прогресс обучения</h2><p>Результаты сохраняются на этом устройстве.</p></div><button class="text-link" data-page="progress">Подробно →</button></div>'+statsMarkup()+'</section>'+
+      '<section class="section"><div class="section-head"><div><h2>Предметы 6 класса</h2><p>'+DATA.subjects.length+' учебных направлений · '+DATA.subjects.reduce(function(n,s){return n+s.units.reduce(function(m,u){return m+u.topics.length;},0);},0)+' тем с проверочными заданиями.</p></div><button class="text-link" data-page="courses">Весь каталог →</button></div><div class="subject-grid">'+DATA.subjects.map(subjectCard).join("")+'</div></section>'+
+      '<section class="section notice"><strong>Основа курса:</strong> федеральная образовательная программа. Объяснения, примеры и тесты созданы для Знариума самостоятельно. Содержание может отличаться от порядка параграфов конкретного учебника.</section>';
+  }
+  function coursesPage() {
+    return header("Предметы 6 класса","Открой предмет, выбери учебник и переходи к разделам и урокам.",DATA.subjects.length+" предметов")+
+      '<div class="subject-grid">'+DATA.subjects.map(subjectCard).join("")+'</div>'+
+      '<section class="section notice"><strong>Школьная программа:</strong> состав дополнительных предметов зависит от учебного плана. Каталог обязательных направлений не подменяется региональными и школьными курсами.</section>';
+  }
+  function libraryPage() {
+    let cards=DATA.subjects.map(function(s){
+      const b=s.book;
+      return '<article class="library-card">'+bookCover(b,false)+'<div class="library-info"><span class="pill">'+esc(s.name)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.authors)+'</p><small>'+esc(b.publisher)+' · '+esc(b.year)+'</small><div class="book-meta-row"><span>ISBN: '+esc(b.isbn)+'</span></div><div class="book-status">'+esc(b.fpu)+'</div><a class="text-link" href="'+esc(b.source)+'" target="_blank" rel="noopener noreferrer">Карточка издателя ↗</a><button class="btn soft small" data-subject="'+esc(s.id)+'">Открыть курс</button></div></article>';
+    }).join("");
+    return header("Библиотека учебников","Основные учебные линии для шестого класса. В карточках — авторы, издание, ISBN, статус и ссылка на издателя.",DATA.subjects.length+" карточек")+
+      '<div class="library-grid">'+cards+'</div>'+
+      '<section class="section notice"><strong>Важно:</strong> включение учебника в федеральный перечень означает допуск к использованию, а не то, что его выбрала каждая школа. Выбор ученика должен совпасть с книгой, по которой реально занимается его класс.</section>';
+  }
+  function subjectPage() {
+    const s=currentSubject(); if(!s)return coursesPage();
+    const b=s.book;
+    let units=s.units.map(function(u,ui){
+      const count=u.topics.length;
+      const done=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,ui,ti)?1:0);},0);
+      return '<button class="unit-card" data-unit="'+ui+'"><span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span><span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' тем · '+done+' завершено</small></span><span class="subject-arrow">›</span></button>';
+    }).join("");
+    return '<button class="back-link" data-page="courses">← Все предметы</button>'+
+      header(s.name,s.description,s.units.length+" раздела")+
+      '<div class="subject-book-panel">'+bookCover(b,false)+'<div class="book-panel-info"><div class="eyebrow">УЧЕБНИК ДЛЯ КУРСА</div><h2>'+esc(b.title)+'</h2><p>'+esc(b.authors)+'</p><p class="book-publisher">'+esc(b.publisher)+' · '+esc(b.year)+'</p><div class="book-status">'+esc(b.fpu)+'</div><p class="book-note">'+esc(b.note)+'</p><div class="button-row"><a class="btn outline" href="'+esc(b.source)+'" target="_blank" rel="noopener noreferrer">Источник издателя ↗</a><button class="btn" data-unit="0">Начать курс →</button></div></div></div>'+
+      '<section class="section"><div class="section-head"><div><h2>Разделы курса</h2><p>Открой раздел, выбери тему и пройди проверку знаний.</p></div></div><div class="unit-list">'+units+'</div></section>';
+  }
+  function unitPage() {
+    const s=currentSubject(),u=currentUnit(); if(!s||!u)return coursesPage();
+    const rows=u.topics.map(function(t,ti){
+      const done=topicIsDone(s.id,state.unitIndex,ti);
+      return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+esc(t.theory.slice(0,112))+'…</small></span><span class="subject-arrow">›</span></button>';
+    }).join("");
+    const allQuestions=u.topics.reduce(function(n,t){return n+t.questions.length;},0);
+    return '<button class="back-link" data-page="subject">← '+esc(s.name)+'</button>'+
+      header(u.title,"Раздел курса · "+s.name,u.topics.length+" тем")+
+      '<div class="unit-intro"><p>Внутри каждой темы: объяснение, важные понятия, разобранный пример и короткая проверка. После изучения всех тем можно выполнить итоговый тест раздела.</p><button class="btn" data-unit-test="1">Итоговый тест раздела · '+allQuestions+' вопросов</button></div>'+
+      '<div class="topic-list-large">'+rows+'</div>';
+  }
+  function lessonPage() {
+    const s=currentSubject(),u=currentUnit(),t=currentTopic(); if(!s||!u||!t)return coursesPage();
+    const done=topicIsDone(s.id,state.unitIndex,state.topicIndex);
+    return '<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
+      '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Тема '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
+      '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
+      '<div class="lesson-layout"><article class="lesson-main"><section class="lesson-block"><div class="eyebrow">ОБЪЯСНЕНИЕ</div><p>'+esc(t.theory)+'</p></section><section class="example-block"><div class="eyebrow">РАЗОБРАННЫЙ ПРИМЕР</div><p>'+esc(t.example)+'</p></section><section class="lesson-check"><strong>Проверь, что понял тему</strong><p>В коротком тесте '+t.questions.length+' вопроса. После ответа увидишь результат и объяснение каждого задания.</p><button class="btn" data-topic-test="1">Начать тест →</button></section></article><aside class="lesson-aside"><div class="panel"><div class="eyebrow">ТВОЙ РЕЗУЛЬТАТ</div><div class="lesson-done">'+(done?'✓ Тема пройдена':'Тема ещё не завершена')+'</div><small>Чтобы отметить тему пройденной, набери не менее 60% в тесте.</small><div class="progress-track"><div class="progress-fill" style="width:'+(done?100:0)+'%"></div></div></div><div class="panel"><div class="eyebrow">В ЭТОМ РАЗДЕЛЕ</div><strong>'+esc(u.title)+'</strong><p class="aside-muted">'+u.topics.length+' учебных тем</p><button class="text-link" data-page="unit">К списку тем →</button></div></aside></div>';
+  }
+  function startTopicTest() {
+    const s=currentSubject(),t=currentTopic();
+    if(!s||!t)return;
+    state.quiz={kind:"topic",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:state.topicIndex,title:t.title,questions:t.questions.slice(),saved:false};
+    state.answers={};state.page="quiz";render();
+  }
+  function startUnitTest() {
+    const s=currentSubject(),u=currentUnit();
+    if(!s||!u)return;
+    const all=[];
+    u.topics.forEach(function(t,ti){
+      t.questions.forEach(function(q,qi){
+        all.push({q:q.q,options:q.options,answer:q.answer,why:q.why,topicIndex:ti,questionIndex:qi});
+      });
+    });
+    state.quiz={kind:"unit",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:null,title:u.title,questions:all,saved:false};
+    state.answers={};state.page="quiz";render();
+  }
+  function quizPage() {
+    const quiz=state.quiz;if(!quiz)return coursesPage();
+    const s=subjectById(quiz.subjectId);
+    let html='<button class="back-link" data-page="'+(quiz.kind==="topic"?"lesson":"unit")+'">← Вернуться к материалу</button>'+
+      '<div class="quiz-header"><div><div class="eyebrow">ПРОВЕРОЧНАЯ РАБОТА</div><h1>'+esc(quiz.title)+'</h1><p class="subtitle">'+(quiz.kind==="topic"?"Тест по одной теме":"Итоговая проверка раздела · "+esc(s.name))+'</p></div><span class="pill">'+quiz.questions.length+' вопросов</span></div>';
+    if(quiz.saved) {
+      const good=quiz.questions.reduce(function(n,q,i){return n+(state.answers[i]===q.answer?1:0);},0);
+      const percent=Math.round(good/quiz.questions.length*100);
+      html+='<div class="result-banner '+(percent>=60?'passed':'retry')+'"><div class="result-score">'+percent+'%</div><div><strong>'+(percent>=60?'Проверка пройдена':'Нужно повторить материал')+'</strong><p>'+good+' из '+quiz.questions.length+' правильных ответов. '+(percent>=60?'Результат сохранён в прогрессе.':'Вернись к уроку и попробуй ещё раз.')+'</p></div></div>';
+    }
+    html+='<div class="quiz-list">';
+    quiz.questions.forEach(function(q,i){
+      const selected=state.answers[i];
+      const isCorrect=selected===q.answer;
+      html+='<section class="quiz-question"><div class="question-number">ВОПРОС '+(i+1)+'</div><h3>'+esc(q.q)+'</h3><div class="answer-list">';
+      q.options.forEach(function(option,oi){
+        const checked=selected===oi;
+        let cls="answer-option";
+        if(quiz.saved&&oi===q.answer)cls+=" answer-correct";
+        else if(quiz.saved&&checked&&!isCorrect)cls+=" answer-wrong";
+        html+='<label class="'+cls+'"><input type="radio" name="q'+i+'" value="'+oi+'" data-q="'+i+'" '+(checked?'checked':'')+' '+(quiz.saved?'disabled':'')+'><span>'+esc(option)+'</span>'+(quiz.saved&&oi===q.answer?'<b>✓</b>':'')+'</label>';
+      });
+      if(quiz.saved)html+='<div class="answer-explanation">'+esc(q.why)+'</div>';
+      html+='</div></section>';
+    });
+    html+='</div>';
+    if(!quiz.saved)html+='<div class="quiz-footer"><span>Выбери один ответ в каждом вопросе.</span><button class="btn" id="submitQuiz">Проверить ответы →</button></div>';
+    else html+='<div class="quiz-footer"><span>Ответы проверены. Результат сохранён.</span><button class="btn" data-page="'+(quiz.kind==="topic"?"lesson":"unit")+'">Вернуться к материалу →</button></div>';
+    return html;
+  }
+  function submitQuiz() {
+    const quiz=state.quiz;if(!quiz||quiz.saved)return;
+    const missing=quiz.questions.some(function(q,i){return typeof state.answers[i]!=="number";});
+    if(missing){notify("Ответь на каждый вопрос перед проверкой.");return;}
+    const good=quiz.questions.reduce(function(n,q,i){return n+(state.answers[i]===q.answer?1:0);},0);
+    const percent=good/quiz.questions.length*100;
+    quiz.saved=true;
+    if(!quiz.savedCounted) {
+      state.progress.testsPassed+=1;
+      if(percent>=60) {
+        if(quiz.kind==="topic") {
+          const key=topicKey(quiz.subjectId,quiz.unitIndex,quiz.topicIndex);
+          if(state.progress.completed.indexOf(key)<0)state.progress.completed.push(key);
+        } else {
+          const subj=subjectById(quiz.subjectId),unit=subj.units[quiz.unitIndex];
+          unit.topics.forEach(function(t,ti){
+            const key=topicKey(quiz.subjectId,quiz.unitIndex,ti);
+            if(state.progress.completed.indexOf(key)<0)state.progress.completed.push(key);
+          });
+        }
+      }
+      state.progress.completedTopics=state.progress.completed.length;
+      state.progress.history.unshift({title:quiz.title,subject:subjectById(quiz.subjectId).name,kind:quiz.kind,score:good,total:quiz.questions.length,date:new Date().toLocaleDateString("ru-RU")});
+      state.progress.history=state.progress.history.slice(0,30);
+      quiz.savedCounted=true;
+    }
+    save();render();
+  }
+  function progressPage() {
+    const history=state.progress.history.length ? '<div class="history-list">'+state.progress.history.map(function(item){
+      return '<div class="history-row"><span class="history-mark">'+(item.score/item.total>=.6?'✓':'↻')+'</span><span><strong>'+esc(item.title)+'</strong><small>'+esc(item.subject)+' · '+esc(item.date)+'</small></span><b>'+item.score+'/'+item.total+'</b></div>';
+    }).join("")+'</div>' : '<div class="empty-state"><div class="empty-icon">◷</div><h3>История пока пуста</h3><p>Пройди тест после любой темы, и здесь появятся результаты.</p><button class="btn soft" data-page="courses">Открыть предметы</button></div>';
+    return header("Мой прогресс","Результаты контрольных проверок и список завершённых тем.","Личный кабинет")+
+      statsMarkup()+
+      '<section class="section panel"><div class="panel-title"><h2>История тестирований</h2><span class="pill">'+state.progress.history.length+' записей</span></div>'+history+'</section>'+
+      '<section class="section notice"><strong>Сохранение:</strong> пока статистика хранится локально в браузере. Регистрация и синхронизация между устройствами подключаются отдельным этапом.</section>';
+  }
+  function render() {
+    const pages={home:homePage,courses:coursesPage,library:libraryPage,progress:progressPage,subject:subjectPage,unit:unitPage,lesson:lessonPage,quiz:quizPage};
+    const titles={home:"Твоя учебная среда",courses:"Предметы 6 класса",library:"Библиотека учебников",progress:"Мой прогресс",subject:currentSubject()?currentSubject().name:"Курс",unit:currentUnit()?currentUnit().title:"Раздел",lesson:currentTopic()?currentTopic().title:"Тема",quiz:"Проверочная работа"};
+    breadcrumb.textContent=titles[state.page]||titles.home;
+    root.innerHTML=(pages[state.page]||homePage)();
+    document.querySelectorAll(".nav-item").forEach(function(btn){
+      const active=state.page==="home"?"home":(["subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
+      btn.classList.toggle("active",btn.dataset.page===active);
+    });
+  }
+  root.addEventListener("click",function(event){
+    const page=event.target.closest("[data-page]");
+    if(page){setPage(page.dataset.page);return;}
+    const grade=event.target.closest("[data-grade]");
+    if(grade){chooseGrade(Number(grade.dataset.grade));return;}
+    const subj=event.target.closest("[data-subject]");
+    if(subj){chooseSubject(subj.dataset.subject);return;}
+    const unit=event.target.closest("[data-unit]");
+    if(unit){openUnit(Number(unit.dataset.unit));return;}
+    const topic=event.target.closest("[data-topic]");
+    if(topic){openTopic(state.unitIndex,Number(topic.dataset.topic));return;}
+    if(event.target.closest("[data-topic-test]")){startTopicTest();return;}
+    if(event.target.closest("[data-unit-test]")){startUnitTest();return;}
+    if(event.target.closest("#submitQuiz")){submitQuiz();return;}
   });
-  return out+'</div>';
-}
-function stats() {
-  return '<div class="stats-row">'+
-    '<div class="stat-card"><div class="stat-icon">✓</div><div><div class="stat-value">'+(state.progress.completedTopics||0)+'</div><div class="stat-label">пройдено тем</div></div></div>'+
-    '<div class="stat-card"><div class="stat-icon">◎</div><div><div class="stat-value">'+(state.progress.testsPassed||0)+'</div><div class="stat-label">завершено тестов</div></div></div>'+
-    '<div class="stat-card"><div class="stat-icon">◷</div><div><div class="stat-value">'+(state.progress.minutes||0)+'</div><div class="stat-label">минут обучения</div></div></div></div>';
-}
-function homePage() {
-  return '<section class="hero"><div class="hero-copy"><div class="eyebrow">ТВОЯ УЧЕБНАЯ СРЕДА</div><h1>Знания складываются<br>в результат.</h1><p>Изучай школьные темы последовательно, разбирай сложные моменты и проверяй себя. Без зубрёжки ради галочки.</p><button class="btn light" data-action="start">Перейти к предметам <span>→</span></button></div><div class="hero-art" aria-hidden="true"><span class="hero-spark one">✦</span><div class="hero-book">З</div><span class="hero-spark two">✧</span></div></section>'+
-  '<section class="section"><div class="section-head"><div><h2>Выбери свой класс</h2><p>Программа обучения подстраивается под выбранный класс.</p></div><span class="pill">6–9 классы</span></div>'+gradeSelector()+'</section>'+
-  '<section class="section"><div class="section-head"><div><h2>Твой прогресс</h2><p>Статистика занятий на этом устройстве.</p></div><button class="text-link" data-page="progress">Подробная статистика →</button></div>'+stats()+'</section>'+
-  '<section class="section"><div class="section-head"><div><h2>Предметы '+state.grade+' класса</h2><p>Выбери предмет, чтобы открыть программу и учебную линию.</p></div><button class="text-link" data-page="courses">Все предметы →</button></div><div class="subject-grid">'+SUBJECTS[state.grade].slice(0,6).map(subjectCard).join("")+'</div></section>'+
-  '<section class="section notice"><strong>Важно:</strong> состав предметов может отличаться в зависимости от учебного плана школы и региона. Каталог учебников будет сверяться с актуальным федеральным перечнем, а учебные материалы будут авторскими, а не копиями страниц учебников.</section>';
-}
-function coursesPage() {
-  return '<div class="page-heading"><div><div class="eyebrow">МОЁ ОБУЧЕНИЕ</div><h1>Предметы и курсы</h1><p class="subtitle">Выбери класс и открой нужный предмет. Внутри курса будут учебник, темы, объяснения, практика и проверочные работы.</p></div></div>'+
-  '<section class="section" style="margin-top:0"><div class="section-head"><div><h2>Класс</h2><p>Можно изменить выбор в любой момент.</p></div></div>'+gradeSelector()+'</section>'+
-  '<section class="section"><div class="section-head"><div><h2>Предметы '+state.grade+' класса</h2><p>'+SUBJECTS[state.grade].length+' учебных направлений в каталоге.</p></div></div><div class="subject-grid">'+SUBJECTS[state.grade].map(subjectCard).join("")+'</div></section>';
-}
-function libraryPage() {
-  return '<div class="page-heading"><div><div class="eyebrow">БИБЛИОТЕКА</div><h1>Учебники</h1><p class="subtitle">Здесь ученик сможет выбрать именно тот учебник, по которому занимается в своей школе.</p></div></div>'+
-  '<div class="panel"><div class="panel-title"><h2>Каталог учебной литературы</h2><span class="pill">Формируется</span></div><div class="book-layout"><div><div class="book-placeholder">▤</div></div><div><h3>Сначала проверяем источники</h3><p class="subtitle" style="margin-top:9px">Для каждой книги будут указаны обложка, авторы, издательство, год издания, класс и подтверждённый статус в федеральном перечне.</p><p class="subtitle" style="margin-top:10px">После выбора учебника темы курса будут сопоставлены с его содержанием и порядком глав.</p><div style="margin-top:18px"><button class="btn soft" data-page="courses">Выбрать предмет</button></div></div></div></div>'+
-  '<section class="section notice"><strong>Принцип Знариума:</strong> не выдавать старый или неподтверждённый учебник за действующий. Данные каждой позиции будут сопровождаться ссылкой на официальный источник или страницу издательства.</section>';
-}
-function progressPage() {
-  return '<div class="page-heading"><div><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Мой прогресс</h1><p class="subtitle">Здесь будет собираться история занятий, результаты тестов и темы, к которым стоит вернуться.</p></div><button class="btn outline small" data-action="reset-progress">Сбросить статистику</button></div>'+stats()+
-  '<section class="section panel"><div class="panel-title"><h2>История занятий</h2><span class="pill">Локальный режим</span></div><div class="empty-state"><div class="empty-icon">◷</div><h3>История пока пуста</h3><p>Когда в курсах появятся полноценные уроки и тесты, здесь будут отображаться даты занятий, баллы, правильные ответы и темы для повторения.</p><button class="btn soft" data-page="courses">Открыть предметы</button></div></section>'+
-  '<section class="section notice"><strong>Сохранение:</strong> пока прогресс хранится в браузере на этом устройстве. Регистрация и синхронизация между устройствами будут подключены отдельным этапом.</section>';
-}
-function subjectPage() {
-  const topics=["Теория и ключевые определения","Разобранные примеры","Практические задания","Итоговый тест по теме","Повторение и работа над ошибками"];
-  const details=["Понятное объяснение без пропуска важных деталей","Пошаговый разбор типовых задач","Задания нескольких уровней сложности","Проверка знаний с баллами и объяснениями","Сохранение ошибок для повторения"];
-  let rows="";
-  topics.forEach(function(topic,i){rows+='<div class="topic-row"><div><strong>'+topic+'</strong><small>'+details[i]+'</small></div><span class="topic-lock">В разработке</span></div>';});
-  return '<div class="page-heading"><div><div class="eyebrow">'+state.grade+' КЛАСС · КУРС</div><h1>'+safe(state.subject||"Предмет")+'</h1><p class="subtitle">Учебная программа будет строиться по выбранному учебнику и соответствовать последовательности его тем.</p></div><button class="btn outline small" data-page="courses">← Все предметы</button></div>'+
-  '<div class="panel"><div class="panel-title"><h2>Учебная линия</h2><span class="pill">Следующий этап</span></div><div class="book-layout"><div class="book-placeholder">▤</div><div><h3>Выбери учебник своей школы</h3><p class="subtitle" style="margin-top:9px">Пока каталог проверяется, мы не показываем случайные книги и не подменяем реальные издания выдуманными позициями.</p><p class="subtitle" style="margin-top:10px">Для каждого учебника будут доступны карточка книги, авторы, издательство, год, обложка и ссылка на источник.</p><div style="margin-top:18px"><button class="btn soft" data-page="library">Открыть каталог учебников</button></div></div></div></div>'+
-  '<section class="section"><div class="section-head"><div><h2>Структура курса</h2><p>Каждая тема будет включать теорию, примеры, практику и итоговый тест.</p></div></div><div class="topic-list">'+rows+'</div></section>';
-}
-function render() {
-  const pages={home:homePage,courses:coursesPage,library:libraryPage,progress:progressPage,subject:subjectPage};
-  const labels={home:"Твоя учебная среда",courses:"Предметы и курсы",library:"Библиотека учебников",progress:"Мой прогресс",subject:state.subject||"Курс"};
-  breadcrumb.textContent=labels[state.page]||labels.home;
-  appRoot.innerHTML=(pages[state.page]||homePage)();
-  document.querySelectorAll(".nav-item").forEach(function(btn){btn.classList.toggle("active",btn.dataset.page===(state.page==="subject"?"courses":state.page));});
-}
-appRoot.addEventListener("click",function(event){
-  const page=event.target.closest("[data-page]"); if(page){setPage(page.dataset.page);return;}
-  const grade=event.target.closest("[data-grade]"); if(grade){setGrade(Number(grade.dataset.grade));return;}
-  const subject=event.target.closest("[data-subject]"); if(subject){openSubject(subject.dataset.subject);return;}
-  const action=event.target.closest("[data-action]"); if(!action)return;
-  if(action.dataset.action==="start"){setPage("courses");}
-  if(action.dataset.action==="reset-progress"&&confirm("Сбросить статистику обучения на этом устройстве?")){
-    state.progress={completedTopics:0,testsPassed:0,minutes:0};saveState();render();notify("Статистика сброшена");
-  }
-});
-document.querySelectorAll(".nav-item").forEach(function(btn){btn.addEventListener("click",function(){setPage(btn.dataset.page);});});
-document.querySelector(".brand").addEventListener("click",function(event){event.preventDefault();setPage("home");});
-document.getElementById("mobileMenu").addEventListener("click",function(){document.getElementById("sidebar").classList.toggle("open");});
-document.getElementById("profileButton").addEventListener("click",function(){notify("Личный кабинет с регистрацией подключим следующим этапом.");});
-const search=document.getElementById("globalSearch");
-search.addEventListener("keydown",function(event){
-  if(event.key==="Enter"&&search.value.trim()){
-    const query=search.value.trim().toLocaleLowerCase("ru");
-    const found=Object.values(SUBJECTS).flat().find(function(item){return item[0].toLocaleLowerCase("ru").includes(query);});
-    if(found)openSubject(found[0]);else notify("Такой предмет пока не найден. Поиск по темам появится после наполнения курсов.");
-  }
-  if(event.key==="Escape")search.value="";
-});
-document.addEventListener("keydown",function(event){
-  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();search.focus();}
-  if(event.key==="Escape")document.getElementById("sidebar").classList.remove("open");
-});
-render();
+  root.addEventListener("change",function(event){
+    const input=event.target;
+    if(input.matches("input[type=radio][data-q]"))state.answers[Number(input.dataset.q)]=Number(input.value);
+  });
+  document.querySelectorAll(".nav-item").forEach(function(btn){btn.addEventListener("click",function(){setPage(btn.dataset.page);});});
+  document.querySelector(".brand").addEventListener("click",function(event){event.preventDefault();setPage("home");});
+  document.getElementById("mobileMenu").addEventListener("click",function(){document.getElementById("sidebar").classList.toggle("open");});
+  document.getElementById("profileButton").addEventListener("click",function(){notify("Профиль и синхронизация будут подключены отдельным этапом.");});
+  search.addEventListener("keydown",function(event){
+    if(event.key==="Enter"&&search.value.trim()) {
+      const query=search.value.trim().toLocaleLowerCase("ru");
+      for(let si=0;si<DATA.subjects.length;si++){
+        const s=DATA.subjects[si];
+        if(s.name.toLocaleLowerCase("ru").includes(query)){chooseSubject(s.id);return;}
+        for(let ui=0;ui<s.units.length;ui++){
+          for(let ti=0;ti<s.units[ui].topics.length;ti++){
+            const t=s.units[ui].topics[ti];
+            if(t.title.toLocaleLowerCase("ru").includes(query)) {
+              state.subjectId=s.id;state.unitIndex=ui;state.topicIndex=ti;state.page="lesson";render();return;
+            }
+          }
+        }
+      }
+      notify("Тема не найдена в каталоге 6 класса.");
+    }
+    if(event.key==="Escape")search.value="";
+  });
+  document.addEventListener("keydown",function(event){
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();search.focus();}
+    if(event.key==="Escape")document.getElementById("sidebar").classList.remove("open");
+  });
+  save();
+  render();
+})();
