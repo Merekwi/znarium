@@ -14,11 +14,10 @@
         testsPassed: Number(raw.testsPassed) || 0,
         minutes: Number(raw.minutes) || 0,
         completed: Array.isArray(raw.completed) ? raw.completed : [],
-        readArticles: raw.readArticles && typeof raw.readArticles === "object" ? raw.readArticles : {},
         history: Array.isArray(raw.history) ? raw.history : []
       };
     } catch (e) {
-      return {completedTopics:0,testsPassed:0,minutes:0,completed:[],readArticles:{},history:[]};
+      return {completedTopics:0,testsPassed:0,minutes:0,completed:[],history:[]};
     }
   }
   const state = {
@@ -91,68 +90,6 @@
   }
   function topicIsDone(subjectId,unitIndex,topicIndex) {
     return state.progress.completed.indexOf(topicKey(subjectId,unitIndex,topicIndex))>=0;
-  }
-  function readArticleIds(subjectId,unitIndex,topicIndex) {
-    const all=state.progress.readArticles||{};
-    return Array.isArray(all[topicKey(subjectId,unitIndex,topicIndex)])?all[topicKey(subjectId,unitIndex,topicIndex)]:[];
-  }
-  function articleIsRead(subjectId,unitIndex,topicIndex,articleId) {
-    return readArticleIds(subjectId,unitIndex,topicIndex).indexOf(articleId)>=0;
-  }
-  function topicReadPercent(subject,unitIndex,topicIndex) {
-    const topic=subject&&subject.units[unitIndex]&&subject.units[unitIndex].topics[topicIndex];
-    if(!topic)return 0;
-    const articles=getTheoryArticles(subject,unitIndex,topicIndex,topic);
-    if(!articles.length)return 0;
-    const read=readArticleIds(subject.id,unitIndex,topicIndex);
-    return Math.round(articles.filter(function(article){return read.indexOf(article.id)>=0;}).length/articles.length*100);
-  }
-  function subjectReadPercent(subject) {
-    let total=0,read=0;
-    subject.units.forEach(function(unit,ui){
-      unit.topics.forEach(function(topic,ti){
-        const articles=getTheoryArticles(subject,ui,ti,topic);
-        total+=articles.length;
-        read+=readArticleIds(subject.id,ui,ti).filter(function(id){return articles.some(function(article){return article.id===id;});}).length;
-      });
-    });
-    return Math.round(read/Math.max(1,total)*100);
-  }
-  function allReadArticleCount() {
-    return Object.keys(state.progress.readArticles||{}).reduce(function(total,key){
-      return total+(Array.isArray(state.progress.readArticles[key])?state.progress.readArticles[key].length:0);
-    },0);
-  }
-  function fullyReadTopicCount() {
-    let count=0;
-    DATA.subjects.forEach(function(subject){
-      subject.units.forEach(function(unit,ui){
-        unit.topics.forEach(function(topic,ti){
-          if(topicReadPercent(subject,ui,ti)===100)count++;
-        });
-      });
-    });
-    return count;
-  }
-  function markCurrentArticleRead() {
-    const subject=currentSubject(),topic=currentTopic();
-    if(!subject||!topic||!state.selectedTheoryArticle)return;
-    const articles=getTheoryArticles(subject,state.unitIndex,state.topicIndex,topic);
-    if(!articles.some(function(article){return article.id===state.selectedTheoryArticle;}))return;
-    if(!state.progress.readArticles)state.progress.readArticles={};
-    const key=topicKey(subject.id,state.unitIndex,state.topicIndex);
-    const ids=state.progress.readArticles[key]||[];
-    if(ids.indexOf(state.selectedTheoryArticle)<0)ids.push(state.selectedTheoryArticle);
-    state.progress.readArticles[key]=ids;
-    save();render();
-  }
-  function markAllTopicArticlesRead() {
-    const subject=currentSubject(),topic=currentTopic();
-    if(!subject||!topic)return;
-    if(!state.progress.readArticles)state.progress.readArticles={};
-    const key=topicKey(subject.id,state.unitIndex,state.topicIndex);
-    state.progress.readArticles[key]=getTheoryArticles(subject,state.unitIndex,state.topicIndex,topic).map(function(article){return article.id;});
-    save();render();
   }
   function getStudyBlocks(subject,topic) {
     const storedBlocks=Array.isArray(topic.studyBlocks) && topic.studyBlocks.length ? topic.studyBlocks : null;
@@ -590,9 +527,6 @@
     }).join("");
     const example=article.example?'<section class="theory-example"><div class="eyebrow">ПРИМЕР ИЗ ПРАКТИКИ</div><h3>'+esc(article.example.title||"Пример")+'</h3><p>'+esc(article.example.text||"")+'</p></section>':'';
     const takeaway=article.takeaway?'<aside class="theory-takeaway"><div class="eyebrow">ГЛАВНОЕ</div><p>'+esc(article.takeaway)+'</p></aside>':'';
-    const isRead=articleIsRead(subject.id,unitIndex,topicIndex,article.id);
-    const percent=topicReadPercent(subject,unitIndex,topicIndex);
-    const progress='<section class="article-read-panel"><div><strong>'+(isRead?'Материал прочитан':'Материал ещё не отмечен')+'</strong><p>Прогресс чтения темы: '+percent+'% · '+readArticleIds(subject.id,unitIndex,topicIndex).length+' из '+articles.length+' материалов</p></div><button class="btn '+(isRead?'soft':'')+'" data-mark-theory-read="1">'+(isRead?'✓ Прочитано':'Отметить прочитанным')+'</button></section>';
     const next=articles[index+1];
     const nextButton=next?'<button class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>':'<button class="btn soft" data-back-theory="1">Все материалы изучены</button>';
     return '<div class="theory-article-head"><button class="back-link" data-back-theory="1">← Все материалы темы</button><div class="eyebrow">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</div><h2>'+esc(article.title)+'</h2><p>'+esc(article.summary||"Подробное объяснение темы с примерами и схемами.")+'</p></div>'+
@@ -602,14 +536,10 @@
       '<div class="theory-article-footer"><button class="btn outline" data-back-theory="1">← К списку теории</button>'+nextButton+'</div>';
   }
   function renderTheoryLibrary(articles,subject,unitIndex,topicIndex) {
-    const read=readArticleIds(subject.id,unitIndex,topicIndex);
-    const percent=topicReadPercent(subject,unitIndex,topicIndex);
-    return '<section class="theory-library-intro"><div><div class="eyebrow">ТЕОРИЯ ТЕМЫ · '+articles.length+' МАТЕРИАЛОВ</div><h2>Выбери, что изучить</h2><p>Каждый материал — отдельная статья с объяснением, примерами, схемами и итогом. После изучения отметь её прочитанной: процент обновится автоматически.</p><div class="reading-progress-label"><span>Прочитано материалов</span><strong>'+read.length+' из '+articles.length+' · '+percent+'%</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+percent+'%"></div></div></div><div class="theory-library-mark">Aa</div></section>'+
+    return '<section class="theory-library-intro"><div><div class="eyebrow">'+esc(subject.name)+' · ТЕОРЕТИЧЕСКИЙ РАЗДЕЛ</div><h2>Материалы темы</h2><p>Изучай объяснения в удобном порядке. Каждый материал раскрывает отдельную часть темы: определения, подробную теорию, применение, примеры и типичные ошибки.</p><div class="theory-library-meta"><strong>'+articles.length+' учебных материалов</strong><span>Все доступны сразу</span></div></div><div class="theory-library-mark">Aa</div></section>'+
       '<div class="theory-library-grid">'+articles.map(function(article,index){
-        const isRead=read.indexOf(article.id)>=0;
-        return '<button class="theory-library-card '+(isRead?'theory-library-card-read':'')+'" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+(isRead?'✓':String(index+1).padStart(2,"0"))+'</span><span class="theory-library-copy"><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"Подробное объяснение, примеры и ключевые понятия.")+'</small><em>'+(isRead?'Прочитано':'Открыть материал')+' <span>→</span></em></span></button>';
-      }).join("")+'</div>'+
-      '<div class="reading-finish"><div><strong>'+(percent===100?'Вся теория темы изучена':'Отмечай материалы после прочтения')+'</strong><p>Отметка ставится отдельно для каждой статьи. Тест не заменяет чтение и не меняет этот процент.</p></div><button class="btn soft" data-mark-all-topic-read="1">Отметить все материалы прочитанными</button></div>';
+        return '<button class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"Подробное объяснение, примеры и ключевые понятия.")+'</small><em>Открыть материал <span>→</span></em></span></button>';
+      }).join("")+'</div>';
   }
   function setPage(page) {
     state.page=page;
@@ -680,17 +610,15 @@
   }
     function statsMarkup() {
     return '<div class="stats-row">'+
-      '<div class="stat-card"><div class="stat-icon">✓</div><div><div class="stat-value">'+fullyReadTopicCount()+'</div><div class="stat-label">тем прочитано полностью</div></div></div>'+
       '<div class="stat-card"><div class="stat-icon">◎</div><div><div class="stat-value">'+state.progress.completedTopics+'</div><div class="stat-label">тем сдано по тесту</div></div></div>'+
-      '<div class="stat-card"><div class="stat-icon">▤</div><div><div class="stat-value">'+allReadArticleCount()+'</div><div class="stat-label">статей отмечено прочитанными</div></div></div></div>';
+      '<div class="stat-card"><div class="stat-icon">◷</div><div><div class="stat-value">'+state.progress.minutes+'</div><div class="stat-label">минут обучения</div></div></div></div>';
   }
-    function subjectCard(subject) {
+  function subjectCard(subject) {
     const total=subject.units.reduce(function(n,u){return n+u.topics.length;},0);
     const done=subject.units.reduce(function(n,u,ui){return n+u.topics.reduce(function(m,t,ti){return m+(topicIsDone(subject.id,ui,ti)?1:0);},0);},0);
-    const percent=subjectReadPercent(subject);
     return '<button class="subject-card subject-card-rich" data-subject="'+esc(subject.id)+'">'+
       '<span class="subject-icon subject-icon-'+esc(subject.color)+'">'+esc(subject.icon)+'</span>'+
-      '<span class="subject-meta"><strong>'+esc(subject.name)+'</strong><small>'+total+' тем · теория прочитана на '+percent+'% · '+done+' тестов сдано</small><span class="mini-progress"><i style="width:'+percent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
+      '<span class="subject-meta"><strong>'+esc(subject.name)+'</strong><small>'+total+' тем · '+done+' тестов сдано</small></span><span class="subject-arrow">›</span></button>';
   }
   function header(title, subtitle, badge) {
     return '<div class="page-heading"><div><div class="eyebrow">6 КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
@@ -745,14 +673,13 @@
     const rows=u.topics.map(function(t,ti){
       const done=topicIsDone(s.id,state.unitIndex,ti);
       const materials=getTheoryArticles(s,state.unitIndex,ti,t).length;
-      const readPercent=topicReadPercent(s,state.unitIndex,ti);
-      return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(readPercent===100?'done':'')+'">'+(readPercent===100?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>Теория: '+readPercent+'% · '+materials+' материалов · '+t.questions.length+' вопросов · '+(done?'тест сдан':'тест не сдан')+'</small><span class="mini-progress"><i style="width:'+readPercent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
+      return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' теоретических материалов · '+t.questions.length+' вопросов · '+(done?'тест сдан':'тест не сдан')+'</small></span><span class="subject-arrow">›</span></button>';
     }).join("");
     const allQuestions=u.topics.reduce(function(n,t){return n+t.questions.length;},0);
     const allMaterials=u.topics.reduce(function(n,t,ti){return n+getTheoryArticles(s,state.unitIndex,ti,t).length;},0);
     return '<button class="back-link" data-page="subject">← '+esc(s.name)+'</button>'+
       header(u.title,"Раздел курса · "+s.name,u.topics.length+" тем")+
-      '<div class="unit-intro"><div><strong>Содержание раздела</strong><p>'+u.topics.length+' тем, '+allMaterials+' отдельных теоретических материалов. Отметки о чтении и результаты тестов сохраняются раздельно.</p></div><button class="btn" data-unit-test="1">Итоговый тест · '+allQuestions+' вопросов</button></div>'+
+      '<div class="unit-intro"><div><strong>Содержание раздела</strong><p>'+u.topics.length+' тем, '+allMaterials+' отдельных теоретических материалов, доступных без отметок о прочтении.</p></div><button class="btn" data-unit-test="1">Итоговый тест · '+allQuestions+' вопросов</button></div>'+
       '<div class="topic-list-large">'+rows+'</div>';
   }
     function lessonPage() {
@@ -779,8 +706,8 @@
     return '<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
       '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Тема '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
       '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
-      '<div class="lesson-overview"><div class="overview-item"><span>Теория прочитана</span><strong>'+topicReadPercent(s,state.unitIndex,state.topicIndex)+'%</strong></div><div class="overview-item"><span>Материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Тест</span><strong>'+(done?'Сдан ✓':'Не сдан')+'</strong></div></div>'+
-      '<nav class="lesson-tabs"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория <small>'+topicReadPercent(s,state.unitIndex,state.topicIndex)+'%</small></button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button><button class="lesson-tab '+(tab==="test"?"active":"")+'" data-lesson-tab="test">Тест '+(done?'<span class="tab-check">✓</span>':'')+'</button></nav>'+
+      '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Тест</span><strong>'+(done?'Сдан ✓':'Не сдан')+'</strong></div></div>'+
+      '<nav class="lesson-tabs"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория</button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button><button class="lesson-tab '+(tab==="test"?"active":"")+'" data-lesson-tab="test">Тест '+(done?'<span class="tab-check">✓</span>':'')+'</button></nav>'+
       '<div class="lesson-content">'+content+'</div>'+
       '<div class="lesson-bottom-nav"><button class="btn outline" data-prev-topic="1" '+(state.topicIndex===0?'disabled':'')+'>← Предыдущая тема</button><button class="btn soft" data-page="unit">К списку тем</button><button class="btn outline" data-next-topic="1" '+(state.topicIndex===u.topics.length-1?'disabled':'')+'>Следующая тема →</button></div>';
   }
@@ -867,11 +794,10 @@
     const subjectProgress=DATA.subjects.map(function(subject){
       let total=0,done=0;
       subject.units.forEach(function(unit,ui){unit.topics.forEach(function(topic,ti){total++;if(topicIsDone(subject.id,ui,ti))done++;});});
-      const readPercent=subjectReadPercent(subject);
       const testPercent=Math.round(done/Math.max(1,total)*100);
-      return '<div class="subject-progress-row"><div class="subject-progress-title"><strong>'+esc(subject.name)+'</strong><b>Чтение '+readPercent+'%</b></div><div class="progress-track"><div class="progress-fill" style="width:'+readPercent+'%"></div></div><small>'+done+'/'+total+' тем сдано по тесту · '+testPercent+'%</small></div>';
+      return '<div class="subject-progress-row"><div class="subject-progress-title"><strong>'+esc(subject.name)+'</strong><b>'+testPercent+'% тестов</b></div><div class="progress-track"><div class="progress-fill" style="width:'+testPercent+'%"></div></div><small>'+done+'/'+total+' тем сдано по тесту</small></div>';
     }).join("");
-    return header("Мой прогресс","Чтение теории и результаты тестов учитываются отдельно.","Личный кабинет")+
+    return header("Мой прогресс","Здесь собраны результаты тестов и история обучения.","Личный кабинет")+
       statsMarkup()+
       '<section class="section panel"><div class="panel-title"><h2>Результаты по предметам</h2><span class="pill">6 класс</span></div><div class="subject-progress-list">'+subjectProgress+'</div></section>'+
       '<section class="section panel"><div class="panel-title"><h2>История тестирований</h2><span class="pill">'+state.progress.history.length+' записей</span></div>'+history+'</section>'+
@@ -894,8 +820,6 @@
     if(lessonTab){state.lessonTab=lessonTab.dataset.lessonTab;render();return;}
     const theoryCard=event.target.closest("[data-open-theory]");
     if(theoryCard){state.selectedTheoryArticle=theoryCard.dataset.openTheory;state.lessonTab="theory";render();return;}
-    if(event.target.closest("[data-mark-theory-read]")){markCurrentArticleRead();return;}
-    if(event.target.closest("[data-mark-all-topic-read]")){markAllTopicArticlesRead();return;}
     if(event.target.closest("[data-back-theory]")){state.selectedTheoryArticle=null;render();return;}
     if(event.target.closest("[data-prev-topic]")){if(state.topicIndex>0){state.topicIndex--;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
     if(event.target.closest("[data-next-topic]")){const u=currentUnit();if(u&&state.topicIndex<u.topics.length-1){state.topicIndex++;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
