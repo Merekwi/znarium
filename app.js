@@ -28,6 +28,7 @@
     topicIndex:0,
     quiz:null,
     answers:{},
+    selectedBooks:(function(){try{return JSON.parse(localStorage.getItem("znarium_selected_books")||"{}");}catch(e){return {};}})(),
     progress:loadProgress()
   };
   const root = document.getElementById("app");
@@ -44,6 +45,7 @@
   function save() {
     localStorage.setItem("znarium_grade",String(state.grade));
     localStorage.setItem("znarium_progress",JSON.stringify(state.progress));
+    localStorage.setItem("znarium_selected_books",JSON.stringify(state.selectedBooks));
   }
   function notify(message) {
     toast.textContent=message;
@@ -105,6 +107,27 @@
     return '<div class="book-cover '+(small?'book-cover-small':'')+' '+(!book.cover?'fallback-only':'')+'">'+cover+
       '<div class="cover-fallback" hidden><span>З</span><b>'+title+'</b><small>'+esc(book.publisher)+'</small></div></div>';
   }
+  function booksFor(subject) {
+    return [subject.book].concat(subject.book.alternatives || []);
+  }
+  function activeBook(subject) {
+    const id=state.selectedBooks[subject.id];
+    return booksFor(subject).find(function(book){return book.id===id;}) || subject.book;
+  }
+  function chooseBook(subjectId,bookId) {
+    state.selectedBooks[subjectId]=bookId;
+    save();
+    render();
+    notify("Учебник выбран для этого курса.");
+  }
+  function libraryCard(subjectName,book,subjectId) {
+    const isActive=subjectId && activeBook(subjectById(subjectId))===book;
+    const badge=isActive?'<span class="pill">Выбран</span>':'<span class="pill">'+esc(subjectName)+'</span>';
+    const action=subjectId
+      ? '<button class="btn '+(isActive?'outline':'soft')+' small" data-book-choice="'+esc(subjectId)+'::'+esc(book.id||"main")+'">'+(isActive?'Выбран для курса':'Выбрать для курса')+'</button>'
+      : '<a class="btn soft small" href="'+esc(book.source)+'" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>';
+    return '<article class="library-card">'+bookCover(book,false)+'<div class="library-info">'+badge+'<h3>'+esc(book.title)+'</h3><p>'+esc(book.authors)+'</p><small>'+esc(book.publisher)+' · '+esc(book.year)+'</small><div class="book-meta-row"><span>ISBN: '+esc(book.isbn||"не указан")+'</span></div><div class="book-status">'+esc(book.fpu)+'</div><a class="text-link" href="'+esc(book.source)+'" target="_blank" rel="noopener noreferrer">Карточка издателя ↗</a>'+action+'</div></article>';
+  }
   function gradeGrid() {
     let html='<div class="grade-grid">';
     [6,7,8,9].forEach(function(g){
@@ -145,17 +168,22 @@
       '<section class="section notice"><strong>Школьная программа:</strong> состав дополнительных предметов зависит от учебного плана. Каталог обязательных направлений не подменяется региональными и школьными курсами.</section>';
   }
   function libraryPage() {
-    let cards=DATA.subjects.map(function(s){
-      const b=s.book;
-      return '<article class="library-card">'+bookCover(b,false)+'<div class="library-info"><span class="pill">'+esc(s.name)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.authors)+'</p><small>'+esc(b.publisher)+' · '+esc(b.year)+'</small><div class="book-meta-row"><span>ISBN: '+esc(b.isbn)+'</span></div><div class="book-status">'+esc(b.fpu)+'</div><a class="text-link" href="'+esc(b.source)+'" target="_blank" rel="noopener noreferrer">Карточка издателя ↗</a><button class="btn soft small" data-subject="'+esc(s.id)+'">Открыть курс</button></div></article>';
+    let cards=DATA.subjects.map(function(subject){
+      return booksFor(subject).map(function(book){return libraryCard(subject.name,book,subject.id);}).join("");
     }).join("");
-    return header("Библиотека учебников","Основные учебные линии для шестого класса. В карточках — авторы, издание, ISBN, статус и ссылка на издателя.",DATA.subjects.length+" карточек")+
+    let extras=(DATA.additionalBooks||[]).map(function(book){
+      return libraryCard(book.category+" · "+book.subject,book,null);
+    }).join("");
+    const total=DATA.subjects.reduce(function(n,subject){return n+booksFor(subject).length;},0)+(DATA.additionalBooks||[]).length;
+    return header("Библиотека учебников","Основные учебные линии, варианты для углублённого обучения и дополнительные языки. Выбранный учебник сохраняется за курсом.",total+" книг и вариантов")+
       '<div class="library-grid">'+cards+'</div>'+
-      '<section class="section notice"><strong>Важно:</strong> включение учебника в федеральный перечень означает допуск к использованию, а не то, что его выбрала каждая школа. Выбор ученика должен совпасть с книгой, по которой реально занимается его класс.</section>';
+      '<section class="section"><div class="section-head"><div><h2>Дополнительные учебные линии</h2><p>Эти предметы зависят от школьного учебного плана.</p></div><span class="pill">'+(DATA.additionalBooks||[]).length+' позиции</span></div><div class="library-grid">'+extras+'</div></section>'+
+      '<section class="section notice"><strong>Важно:</strong> федеральный перечень включает также родные и государственные языки республик, родную литературу и региональную историю. Их полный набор зависит от региона и школы; базовый каталог не выдаёт эти позиции за единый обязательный для всей России список.</section>';
   }
   function subjectPage() {
     const s=currentSubject(); if(!s)return coursesPage();
-    const b=s.book;
+    const b=activeBook(s);
+    let variants=booksFor(s).length>1 ? '<section class="book-variants"><div class="variants-heading"><strong>Варианты учебника</strong><small>Выбери издание, по которому занимается твой класс.</small></div><div class="variant-buttons">'+booksFor(s).map(function(book){const chosen=book===b;return '<button class="variant-button '+(chosen?'chosen':'')+'" data-book-choice="'+esc(s.id)+'::'+esc(book.id||'main')+'"><strong>'+esc(book.title)+'</strong><small>'+esc(book.authors)+'</small><span>'+(chosen?'Выбран':'Выбрать')+'</span></button>';}).join('')+'</div></section>' : '';
     let units=s.units.map(function(u,ui){
       const count=u.topics.length;
       const done=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,ui,ti)?1:0);},0);
@@ -282,6 +310,8 @@
     });
   }
   root.addEventListener("click",function(event){
+    const bookChoice=event.target.closest("[data-book-choice]");
+    if(bookChoice){const parts=bookChoice.dataset.bookChoice.split("::");chooseBook(parts[0],parts[1]);return;}
     const page=event.target.closest("[data-page]");
     if(page){setPage(page.dataset.page);return;}
     const grade=event.target.closest("[data-grade]");
