@@ -434,7 +434,7 @@
     const tab=state.lessonTab||"theory";
     let content="";
     if(tab==="theory") {
-      content='<div class="theory-intro"><div><div class="eyebrow">ТЕОРИЯ · '+blocks.length+' СМЫСЛОВЫХ БЛОКОВ</div><h2>Разберись в теме шаг за шагом</h2><p>Читай блоки по порядку, отмечай изученные и возвращайся к ним в любой момент. Процент обновляется отдельно от теста.</p></div><div class="reading-circle"><strong>'+percent+'%</strong><small>прочитано</small></div></div>'+
+      content='<div class="theory-intro"><div><div class="eyebrow">ТЕОРИЯ · '+blocks.length+' СМЫСЛОВЫХ БЛОКОВ · '+(Array.isArray(t.studyBlocks)?'РАСШИРЕННЫЙ АВТОРСКИЙ КОНСПЕКТ':'БАЗОВЫЙ КОНСПЕКТ · ДОПОЛНЯЕТСЯ')+'</div><h2>Разберись в теме шаг за шагом</h2><p>Читай блоки по порядку, отмечай изученные и возвращайся к ним в любой момент. Процент обновляется отдельно от теста.</p></div><div class="reading-circle"><strong>'+percent+'%</strong><small>прочитано</small></div></div>'+
         '<div class="reading-progress"><div class="reading-progress-label"><span>Прогресс чтения</span><strong>'+read.length+' из '+blocks.length+' блоков</strong></div><div class="progress-track"><div class="progress-fill" style="width:'+percent+'%"></div></div></div>'+
         '<div class="theory-blocks">'+blocks.map(function(block,i){
           const isRead=read.indexOf(block.id)>=0;
