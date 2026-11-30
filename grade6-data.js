@@ -414,7 +414,7 @@
       book:{
         title:"История. Всеобщая история. История Средних веков. 6 класс",
         authors:"В. Р. Мединский, А. О. Чубарьян",
-        publisher:"Издательство «Просвещение»", year:"2024", isbn:"978-5-09-119729-7",
+        publisher:"Издательство «Просвещение»", year:"2026", isbn:"978-5-09-134755-5",
         fpu:"ФПУ № 436 (ред. с 01.11.2026), строка 487 · код 1.1.2.9.1.2 · бессрочно",
         source:"https://prosv.ru/product/istoriya-vseobschaya-istoriya-istoriya-srednih-vekov-6-klass192078001/",
         cover:"https://storage.yandexcloud.net/prod-file-public/8f03/4c23/8ca2/3d51c551-8f03-4c23-8ca2-6f8229f1f870-resized.webp",
