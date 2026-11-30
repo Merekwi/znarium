@@ -304,3 +304,21 @@
 .scheme-steps b{display:block;font-size:10px;line-height:1.5;color:#4d5574}
 @media(max-width:900px){.theory-library-grid{grid-template-columns:1fr}.scheme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.theory-library-intro{padding:18px;align-items:flex-start}.theory-library-mark{width:51px;height:51px;flex-basis:51px;border-radius:15px;font-size:22px}.theory-library-intro h2{font-size:18px}.theory-library-intro p{font-size:11px}.theory-library-card{padding:15px;gap:11px}.theory-library-copy strong{font-size:13px}.theory-article-head h2{font-size:23px}.theory-section{padding:18px}.theory-section h3{font-size:15px}.theory-section p,.theory-example p{font-size:12px;line-height:1.8}.original-scheme{padding:16px}.scheme-flow{gap:6px}.scheme-node{padding:10px 7px}.scheme-node b{font-size:10px}.scheme-node small{font-size:9px}.scheme-columns,.scheme-columns-3{grid-template-columns:1fr}.scheme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scheme-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.scheme-contrast{grid-template-columns:1fr}.scheme-arrow{font-size:16px}}
+
+
+/* Article reading progress */
+.article-read-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0;padding:16px 18px;border:1px solid #e5e7f2;border-radius:15px;background:#fff}
+.article-read-panel strong{display:block;font-size:12px;color:#303653}
+.article-read-panel p{font-size:10px;color:#9098ae;margin:5px 0 0;line-height:1.55}
+.article-read-panel .btn{flex:0 0 auto;min-width:170px}
+.theory-library-intro .reading-progress-label{margin:15px 0 7px}
+.theory-library-intro .progress-track{max-width:440px}
+.theory-library-card-read{border-color:#b8e3cf;background:linear-gradient(180deg,#fff,#fbfffd)}
+.theory-library-card-read .theory-library-number{background:#e8f7ef;color:#328463}
+.theory-library-card-read em{color:#328463}
+.topic-card-body .mini-progress{margin-top:7px;max-width:230px}
+.topic-card-body .mini-progress i{background:#6f66d5}
+@media(max-width:640px){
+ .article-read-panel{align-items:flex-start;flex-direction:column}
+ .article-read-panel .btn{width:100%;min-width:0}
+}
