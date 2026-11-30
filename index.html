@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7fc"><meta name="description" content="Знариум — платформа для системной подготовки по школьной программе.">
+<title>Знариум — учись с пониманием</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#" data-page="home"><span class="brand-mark">З</span><span class="brand-name">знариум<span class="brand-dot">.</span><small>ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</small></span></a>
+<div class="side-caption">ОБУЧЕНИЕ</div>
+<nav class="side-nav" aria-label="Основная навигация">
+<button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Главная</button>
+<button class="nav-item" data-page="courses"><span class="nav-icon">▦</span>Мои курсы</button>
+<button class="nav-item" data-page="library"><span class="nav-icon">▤</span>Учебники</button>
+<button class="nav-item" data-page="progress"><span class="nav-icon">↗</span>Мой прогресс</button>
+</nav>
+<div class="sidebar-bottom"><div class="help-card"><div class="help-symbol">✦</div><strong>Учись в своём темпе</strong><p>Разбирай темы, тренируйся и возвращайся к сложным заданиям.</p></div><div class="sidebar-foot">Знариум · версия 0.1</div></div>
+</aside>
+<main class="main-area">
+<header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Открыть меню">☰</button><div class="breadcrumb" id="breadcrumb">Твоя учебная среда</div><div class="top-actions"><label class="search-box"><span>⌕</span><input id="globalSearch" type="search" placeholder="Найти предмет или тему…" autocomplete="off"><kbd>⌘ K</kbd></label><button class="avatar" id="profileButton" title="Профиль">У</button></div></header>
+<div class="content-wrap" id="app"></div><footer class="page-footer"><span>© 2026 Знариум</span><span>Учись с пониманием, а не наизусть.</span></footer>
+</main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body></html>
