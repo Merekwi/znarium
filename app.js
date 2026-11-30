@@ -513,8 +513,8 @@
   function getTheoryArticles(subject,unitIndex,topicIndex,topic) {
     const key=subject.id+":"+unitIndex+":"+topicIndex;
     const library=window.ZNARIUM_THEORY_LIBRARY||{};
-    if(Array.isArray(library[key])&&library[key].length)return library[key];
-    return getStudyBlocks(subject,topic).map(function(block,index){
+    const authored=Array.isArray(library[key])?library[key]:[];
+    const generated=getStudyBlocks(subject,topic).map(function(block,index){
       const paragraphs=Array.isArray(block.text)?block.text:[String(block.text||"")];
       return {
         id:block.id||("material-"+index),
@@ -526,6 +526,10 @@
         takeaway:paragraphs[paragraphs.length-1]||""
       };
     });
+    if(!authored.length)return generated;
+    const seen=Object.create(null);
+    authored.forEach(function(article){seen[article.id||article.title]=true;});
+    return authored.concat(generated.filter(function(article){const id=article.id||article.title;if(seen[id])return false;seen[id]=true;return true;}));
   }
   function renderTheoryDiagram(key) {
     const diagrams={
