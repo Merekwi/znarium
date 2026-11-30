@@ -112,7 +112,7 @@
   }
   function activeBook(subject) {
     const id=state.selectedBooks[subject.id];
-    return booksFor(subject).find(function(book){return book.id===id;}) || subject.book;
+    return booksFor(subject).find(function(book){return (book.id||"main")===id;}) || subject.book;
   }
   function chooseBook(subjectId,bookId) {
     state.selectedBooks[subjectId]=bookId;
