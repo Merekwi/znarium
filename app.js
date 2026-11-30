@@ -522,6 +522,7 @@
         summary:paragraphs[0]||"Краткое объяснение темы.",
         sections:[{title:"Разбираем подробнее",paragraphs:paragraphs}],
         example:block.id==="example"?{title:"Пример",text:paragraphs.join(" ")}:null,
+        diagram:index===0?({math:"math-map",russian:"language-map",english:"english-map",literature:"literature-map","history-russia":"history-map","world-history":"history-map",geography:"geography-map",biology:"biology-map",art:"art-map",music:"music-map",technology:"technology-map",pe:"pe-map"}[subject.id]||"study-map"):index===2?"study-steps":null,
         takeaway:paragraphs[paragraphs.length-1]||""
       };
     });
@@ -553,7 +554,33 @@
       "analysis-steps":
         '<div class="scheme-steps"><div><span>1</span><b>Определи часть речи и форму</b></div><div><span>2</span><b>Найди окончание и основу</b></div><div><span>3</span><b>Выдели корень и аффиксы</b></div><div><span>4</span><b>Проверь значение каждой части</b></div></div>',
       "word-formation":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Приставка</b><small>ехать → приехать</small></div><div class="scheme-tile"><b>Суффикс</b><small>лес → лесник</small></div><div class="scheme-tile"><b>Приставка + суффикс</b><small>окно → подоконник</small></div><div class="scheme-tile"><b>Сложение</b><small>пар + ход → пароход</small></div><div class="scheme-tile"><b>Бессуффиксный</b><small>выходить → выход</small></div></div>'
+        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Приставка</b><small>ехать → приехать</small></div><div class="scheme-tile"><b>Суффикс</b><small>лес → лесник</small></div><div class="scheme-tile"><b>Приставка + суффикс</b><small>окно → подоконник</small></div><div class="scheme-tile"><b>Сложение</b><small>пар + ход → пароход</small></div><div class="scheme-tile"><b>Бессуффиксный</b><small>выходить → выход</small></div></div>',
+      "math-map":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Условие</b><small>что известно</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Модель</b><small>схема, выражение или уравнение</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Решение</b><small>вычисления по правилу</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Проверка</b><small>смысл и ответ</small></div></div>',
+      "language-map":
+        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Звуки</b><small>произношение</small></div><div class="scheme-tile"><b>Морфемы</b><small>строение слова</small></div><div class="scheme-tile"><b>Слова</b><small>значение</small></div><div class="scheme-tile"><b>Формы</b><small>грамматика</small></div><div class="scheme-tile"><b>Предложения</b><small>связная речь</small></div></div>',
+      "english-map":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Who?</b><small>subject</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>What happens?</b><small>verb / tense</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Details</b><small>object, place, time</small></div></div><div class="scheme-caption">Смысл предложения помогает выбрать грамматическую форму и порядок слов.</div>',
+      "literature-map":
+        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Автор</b><small>позиция</small></div><div class="scheme-tile"><b>Герой</b><small>характер</small></div><div class="scheme-tile"><b>Сюжет</b><small>события</small></div><div class="scheme-tile"><b>Деталь</b><small>художественный приём</small></div><div class="scheme-tile"><b>Идея</b><small>смысл</small></div></div>',
+      "history-map":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Время и место</b><small>эпоха, территория</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Причины</b><small>предпосылки и интересы</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Событие</b><small>участники и ход</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Последствия</b><small>изменения</small></div></div>',
+      "geography-map":
+        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Солнце</b><small>энергия</small></div><div class="scheme-tile"><b>Воздух</b><small>атмосфера</small></div><div class="scheme-tile"><b>Вода</b><small>гидросфера</small></div><div class="scheme-tile"><b>Горные породы</b><small>литосфера</small></div><div class="scheme-tile"><b>Жизнь</b><small>биосфера</small></div></div>',
+      "biology-map":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Клетка</b><small>структурная основа</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Ткань</b><small>группа клеток</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Орган</b><small>несколько тканей</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Организм</b><small>единая система</small></div></div>',
+      "art-map":
+        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Композиция</b><small>расположение</small></div><div class="scheme-tile"><b>Линия</b><small>направление</small></div><div class="scheme-tile"><b>Цвет</b><small>настроение</small></div><div class="scheme-tile"><b>Свет</b><small>объём</small></div><div class="scheme-tile"><b>Пространство</b><small>глубина</small></div></div>',
+      "music-map":
+        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Мелодия</b><small>звуковой образ</small></div><div class="scheme-tile"><b>Ритм</b><small>организация времени</small></div><div class="scheme-tile"><b>Темп</b><small>скорость</small></div><div class="scheme-tile"><b>Динамика</b><small>громкость</small></div><div class="scheme-tile"><b>Тембр</b><small>окраска звука</small></div></div>',
+      "technology-map":
+        '<div class="scheme-steps"><div><span>1</span><b>Поставь задачу</b></div><div><span>2</span><b>Сделай эскиз и план</b></div><div><span>3</span><b>Выбери материалы</b></div><div><span>4</span><b>Изготовь изделие безопасно</b></div><div><span>5</span><b>Проверь и улучши</b></div></div>',
+      "pe-map":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Разминка</b><small>подготовка</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Техника</b><small>правильное движение</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Нагрузка</b><small>по силам</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Восстановление</b><small>отдых и вода</small></div></div>',
+      "study-map":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Понятие</b><small>что изучаем</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Признаки</b><small>как распознать</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Пример</b><small>как работает</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Вывод</b><small>что запомнить</small></div></div>',
+      "study-steps":
+        '<div class="scheme-steps"><div><span>1</span><b>Прочитай условие и выдели главное</b></div><div><span>2</span><b>Определи понятие или правило</b></div><div><span>3</span><b>Примени его к примеру</b></div><div><span>4</span><b>Проверь результат и объясни вывод</b></div></div>'
     };
     return key&&diagrams[key]?'<figure class="original-scheme"><figcaption>СХЕМА ДЛЯ ЗАПОМИНАНИЯ</figcaption>'+diagrams[key]+'</figure>':'';
   }
