@@ -3796,12 +3796,98 @@
           ]
         }
       ]
+    },
+    {
+      "id": "english-advanced",
+      "title": "Английский язык. 6 класс. Углублённый уровень",
+      "authors": "К. М. Баранова, Д. Дули, В. В. Копылова и др.",
+      "source": "https://prosv.ru/product/angliiskii-yazik-6-klass-uglublyonnii-uroven-elektronnaya-forma-uchebnika-n02/",
+      "status": "draft-outline-needs-book-toc",
+      "outlineSource": "Предварительная структура для углублённого уровня; требуется сверка с содержанием Starlight конкретного издания.",
+      "units": [
+        {
+          "title": "Personal identity and relationships",
+          "order": 1,
+          "topics": [
+            {
+              "title": "Personal information and character",
+              "order": 1
+            },
+            {
+              "title": "Family, friends and relationships",
+              "order": 2
+            },
+            {
+              "title": "Feelings and personal experiences",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "title": "School, home and everyday life",
+          "order": 2,
+          "topics": [
+            {
+              "title": "School subjects and school life",
+              "order": 1
+            },
+            {
+              "title": "Home, household and neighbourhood",
+              "order": 2
+            },
+            {
+              "title": "Daily routines and healthy habits",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "title": "The wider world",
+          "order": 3,
+          "topics": [
+            {
+              "title": "Travel, transport and tourism",
+              "order": 1
+            },
+            {
+              "title": "Nature, weather and environmental issues",
+              "order": 2
+            },
+            {
+              "title": "Food, shopping and consumer choices",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "title": "Advanced language practice",
+          "order": 4,
+          "topics": [
+            {
+              "title": "Present, past and future forms",
+              "order": 1
+            },
+            {
+              "title": "Perfect and continuous aspects",
+              "order": 2
+            },
+            {
+              "title": "Modal verbs and complex sentence patterns",
+              "order": 3
+            },
+            {
+              "title": "Reading, listening, writing and speaking strategies",
+              "order": 4
+            }
+          ]
+        }
+      ]
     }
   ],
   "counts": {
     "mainBooks": 12,
-    "additionalBooks": 32,
-    "total": 44,
+    "additionalBooks": 33,
+    "total": 45,
     "verifiedExactContents": 0
   }
 };
