@@ -22,7 +22,7 @@
   }
   const state = {
     page:"home",
-    grade:Number(localStorage.getItem("znarium_grade")) || 6,
+    grade:6,
     subjectId:null,
     unitIndex:0,
     topicIndex:0,
