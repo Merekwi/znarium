@@ -200,13 +200,25 @@
       id:"english", name:"Английский язык", icon:"A", color:"mint",
       description:"Лексика повседневного общения, грамматика, чтение, аудирование и письмо.",
       book:{
-        title:"Английский язык. 6 класс. Spotlight / Английский в фокусе",
+        title:"Английский язык. 6 класс. Учебник",
         authors:"Ю. Е. Ваулина, Д. Дули, О. Е. Подоляко и др.",
-        publisher:"Издательство «Просвещение»", year:"2027", isbn:"978-5-09-138343-0",
-        fpu:"Федеральный перечень № 436; срок записи — до 31.08.2032",
-        source:"https://media.prosv.ru/content/item/17981/",
-        cover:"https://prosv-prod-storage-cover.obs.ru-moscow-1.hc.sbercloud.ru/original/cover-24-2840-07-2027.jpg",
-        note:"Модульная линейка Spotlight; доступность конкретного издания проверяется по школе."
+        publisher:"Издательство «Просвещение»", year:"2026–2027", isbn:"978-5-09-140305-3",
+        fpu:"Федеральный перечень № 436, строка 1.1.2.5.1.2; срок экспертного заключения — до 31.08.2032",
+        source:"https://prosv.ru/product/angliiskii-yazik-6-klass-uchebnik01/",
+        cover:"https://cdn.prod.yc.prosv.ru/eb7a/4d3a/a95e/43bc2703-eb7a-4d3a-a95e-0fe3d16693a9-medium.webp",
+        note:"Основная линия «Английский в фокусе». Для углублённого уровня доступен отдельный вариант «Звёздный английский».",
+        alternatives:[{
+          id:"english-advanced",
+          title:"Английский язык. 6 класс. Углублённый уровень",
+          authors:"К. М. Баранова, Д. Дули, В. В. Копылова и др.",
+          publisher:"Издательство «Просвещение» / Express Publishing",
+          year:"2026",
+          isbn:"978-5-09-130009-3",
+          fpu:"Федеральный перечень № 436, строка 1.1.2.5.2.2; срок экспертного заключения — до 31.08.2032",
+          source:"https://prosv.ru/product/angliiskii-yazik-6-klass-uglublyonnii-uroven-elektronnaya-forma-uchebnika-n02/",
+          cover:"https://content.img-gorod.ru/pim/products/images/25/60/018ee213-067e-72cd-8a7b-c344bdb72560.jpg",
+          note:"Углублённая линейка «Звёздный английский / Starlight» для школ с углублённым изучением языка."
+        }]
       },
       units:[
         U("О себе, семье и школе",[
@@ -660,8 +672,39 @@
       ]
     }
   ];
+  const additionalBooks = [
+    {
+      id:"german-second",
+      category:"Второй иностранный язык",
+      subject:"Немецкий язык",
+      title:"Немецкий язык. 6 класс. Учебник. В 2 частях",
+      authors:"И. Л. Бим, Л. В. Садомова, Л. М. Санникова",
+      publisher:"Издательство «Просвещение»",
+      year:"2023–2026",
+      isbn:"978-5-09-128033-3 (часть 1)",
+      fpu:"Федеральный перечень № 436, строка 1.1.2.5.3.2; срок до 31.08.2032",
+      source:"https://prosv.ru/product/nemetskii-yazik-6-klass-uchebnik-v-2-ch-chast-1-n01/",
+      cover:"https://storage.yandexcloud.net/prod-file-public/c444/44b9/95bc/1bc6557c-c444-44b9-95bc-9b73c61d63ab-resized.webp",
+      note:"Второй иностранный язык; выбирается только если он включён в учебный план школы."
+    },
+    {
+      id:"french-second",
+      category:"Второй иностранный язык",
+      subject:"Французский язык",
+      title:"Французский язык. 6 класс",
+      authors:"А. С. Кулигина, А. В. Щепилова",
+      publisher:"Издательство «Просвещение»",
+      year:"По карточке издателя",
+      isbn:"См. карточку издателя",
+      fpu:"Федеральный перечень № 436, строка 1.1.2.5.5.2; срок до 31.08.2032",
+      source:"https://prosv.ru/product/frantsuzskii-yazik-6-klass01/",
+      cover:"https://cdn.prod.yc.prosv.ru/cce3/4981/9608/bb4d77a6-cce3-4981-9608-da1fb84ac97d-medium.webp",
+      note:"Второй иностранный язык; выбор зависит от школы."
+    }
+  ];
   window.ZNARIUM_GRADE6 = {
     grade:6,
+    additionalBooks:additionalBooks,
     curriculum:"Федеральная образовательная программа ООО, с учётом школьного учебного плана",
     updated:"30.11.2026",
     source:"https://edsoo.ru/rabochie-programmy/",
