@@ -802,7 +802,7 @@
       isbn:"978-5-09-128136-1",
       fpu:"ФПУ № 436 (ред. 21.09.2026), код 1.1.2.6.2.2",
       source:"https://prosv.ru/product/nemetskii-yazik-6-klass01/",
-      cover:null,
+      cover:"https://media.prosv.ru/media/original_images/cover-498858.png",
       note:"Линия «Горизонты». Второй год изучения немецкого языка как второго иностранного."
     },
     {
@@ -844,7 +844,7 @@
       isbn:"978-5-09-081962-6",
       fpu:"Федеральный перечень № 436; запись по предмету «Китайский язык» для 6 класса",
       source:"https://prosv.ru/product/kitaiskii-yazik-vtoroi-inostrannii-yazik-6-klass-elektronnaya-forma-uchebnika102/",
-      cover:null,
+      cover:"https://cv2.litres.ru/pub/c/cover_max1500/68293529.jpg",
       note:"Отдельная линия второго иностранного языка. ISBN и авторы приведены по карточке издателя."
     },
     {
@@ -858,7 +858,7 @@
       isbn:"978-5-09-127928-3",
       fpu:"ФПУ № 436 (ред. 21.09.2026), код 1.1.2.3.14.2",
       source:"https://prosv.ru/product/russkii-rodnoi-yazik-6-klass-uchebnik01/",
-      cover:null,
+      cover:"https://storage.yandexcloud.net/prod-file-public/f11b/4d5f/8eeb/128fa8a1-f11b-4d5f-8eeb-0a777574a0f3-resized.webp",
       note:"Родной (русский) язык — дополнительная позиция учебного плана, а не замена основному предмету «Русский язык»."
     },
     {
@@ -872,7 +872,7 @@
       isbn:"Печатный ISBN уточняется по карточке текущего издания",
       fpu:"ФПУ № 436; код линии 1.1.2.4.6.2",
       source:"https://prosv.ru/product/rodnaya-russkaya-literatura-6-klass-uchebnik01/",
-      cover:null,
+      cover:"https://cdn.prod.yc.prosv.ru/16e0/4ace/bd0b/dd478be7-16e0-4ace-ae1a-a73236e79836-medium.webp",
       note:"Родная литература выбирается по региону и школьному учебному плану. Курс не заменяет общую литературу."
     },
     {
