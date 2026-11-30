@@ -598,7 +598,6 @@
     return '<div class="theory-article-head"><button class="back-link" data-back-theory="1">← Все материалы темы</button><div class="eyebrow">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</div><h2>'+esc(article.title)+'</h2><p>'+esc(article.summary||"Подробное объяснение темы с примерами и схемами.")+'</p></div>'+
       renderTheoryDiagram(article.diagram)+
       '<div class="theory-article-body">'+sections+example+takeaway+'</div>'+
-      progress+
       '<div class="theory-article-footer"><button class="btn outline" data-back-theory="1">← К списку теории</button>'+nextButton+'</div>';
   }
   function renderTheoryLibrary(articles,subject,unitIndex,topicIndex) {
