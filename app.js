@@ -65,6 +65,24 @@
     const u=currentUnit();
     return u && u.topics[state.topicIndex] ? u.topics[state.topicIndex] : null;
   }
+  function makeQuizVariant(questionList) {
+    const questions=questionList.map(function(original){
+      const indices=original.options.map(function(_,i){return i;});
+      for(let i=indices.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        const temp=indices[i];indices[i]=indices[j];indices[j]=temp;
+      }
+      const copy=Object.assign({},original);
+      copy.options=indices.map(function(i){return original.options[i];});
+      copy.answer=indices.indexOf(original.answer);
+      return copy;
+    });
+    for(let i=questions.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      const temp=questions[i];questions[i]=questions[j];questions[j]=temp;
+    }
+    return questions;
+  }
   function topicKey(subjectId,unitIndex,topicIndex) {
     return subjectId + ":" + unitIndex + ":" + topicIndex;
   }
@@ -201,9 +219,11 @@
       return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+esc(t.theory.slice(0,112))+'…</small></span><span class="subject-arrow">›</span></button>';
     }).join("");
     const allQuestions=u.topics.reduce(function(n,t){return n+t.questions.length;},0);
+    const revision='<section class="section revision-panel"><div class="section-head"><div><h2>Конспект раздела</h2><p>Сводка всех тем перед контрольной работой.</p></div><span class="pill">Повторение</span></div><div class="revision-list">'+u.topics.map(function(t,ti){return '<article class="revision-item"><div class="revision-heading"><span>ТЕМА '+(ti+1)+'</span><strong>'+esc(t.title)+'</strong></div><p>'+esc(t.theory)+'</p><div class="revision-example"><b>Пример:</b> '+esc(t.example)+'</div></article>';}).join("")+'</div></section>';
     return '<button class="back-link" data-page="subject">← '+esc(s.name)+'</button>'+
       header(u.title,"Раздел курса · "+s.name,u.topics.length+" тем")+
       '<div class="unit-intro"><p>Внутри каждой темы: объяснение, важные понятия, разобранный пример и короткая проверка. После изучения всех тем можно выполнить итоговый тест раздела.</p><button class="btn" data-unit-test="1">Итоговый тест раздела · '+allQuestions+' вопросов</button></div>'+
+      revision+
       '<div class="topic-list-large">'+rows+'</div>';
   }
   function lessonPage() {
@@ -217,7 +237,7 @@
   function startTopicTest() {
     const s=currentSubject(),t=currentTopic();
     if(!s||!t)return;
-    state.quiz={kind:"topic",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:state.topicIndex,title:t.title,questions:t.questions.slice(),saved:false};
+    state.quiz={kind:"topic",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:state.topicIndex,title:t.title,questions:makeQuizVariant(t.questions),saved:false};
     state.answers={};state.page="quiz";render();
   }
   function startUnitTest() {
@@ -229,7 +249,7 @@
         all.push({q:q.q,options:q.options,answer:q.answer,why:q.why,topicIndex:ti,questionIndex:qi});
       });
     });
-    state.quiz={kind:"unit",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:null,title:u.title,questions:all,saved:false};
+    state.quiz={kind:"unit",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:null,title:u.title,questions:makeQuizVariant(all),saved:false};
     state.answers={};state.page="quiz";render();
   }
   function quizPage() {
@@ -259,7 +279,7 @@
     });
     html+='</div>';
     if(!quiz.saved)html+='<div class="quiz-footer"><span>Выбери один ответ в каждом вопросе.</span><button class="btn" id="submitQuiz">Проверить ответы →</button></div>';
-    else html+='<div class="quiz-footer"><span>Ответы проверены. Результат сохранён.</span><button class="btn" data-page="'+(quiz.kind==="topic"?"lesson":"unit")+'">Вернуться к материалу →</button></div>';
+    else html+='<div class="quiz-footer"><span>Ответы проверены. Результат сохранён.</span><div class="button-row"><button class="btn outline" data-retake-quiz="1">Новый вариант ↻</button><button class="btn" data-page="'+(quiz.kind==="topic"?"lesson":"unit")+'">Вернуться к материалу →</button></div></div>';
     return html;
   }
   function submitQuiz() {
@@ -324,6 +344,7 @@
     if(topic){openTopic(state.unitIndex,Number(topic.dataset.topic));return;}
     if(event.target.closest("[data-topic-test]")){startTopicTest();return;}
     if(event.target.closest("[data-unit-test]")){startUnitTest();return;}
+    if(event.target.closest("[data-retake-quiz]")){if(state.quiz){state.quiz.saved=false;state.quiz.savedCounted=false;state.quiz.questions=makeQuizVariant(state.quiz.questions);state.answers={};render();}return;}
     if(event.target.closest("#submitQuiz")){submitQuiz();return;}
   });
   root.addEventListener("change",function(event){
