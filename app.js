@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const DATA = window.ZNARIUM_GRADE6;
+  const BOOK_MAP = window.ZNARIUM_BOOK_CURRICULUM || {books:[]};
   if (!DATA || !Array.isArray(DATA.subjects)) {
     document.getElementById("app").innerHTML = '<div class="empty-state"><h3>Не удалось загрузить каталог 6 класса</h3><p>Проверьте, что grade6-data.js подключён перед app.js.</p></div>';
     return;
@@ -668,8 +669,25 @@
     render();
     notify("Учебник выбран для этого курса.");
   }
+  function curriculumForBook(book) {
+    return BOOK_MAP.books.find(function(item){return item.id && item.id===book.id;}) ||
+      BOOK_MAP.books.find(function(item){return item.title===book.title;}) || null;
+  }
+  function curriculumStatus(book) {
+    const entry=curriculumForBook(book);
+    if(!entry)return {entry:null,label:"Содержание ещё не перенесено",count:0,detail:"Нет отдельной карты этого учебника."};
+    const count=(entry.units||[]).reduce(function(n,u){return n+(u.topics||[]).length;},0);
+    const labels={
+      "course-outline-linked":"Связан с тематическим планом курса",
+      "draft-outline-needs-book-toc":"Черновой план · нужна сверка с оглавлением",
+      "framework-only-needs-regional-toc":"Есть федеральная рамка · нужно региональное оглавление",
+      "future-course-awaiting-approved-program":"Ожидает утверждённой программы"
+    };
+    return {entry:entry,label:labels[entry.status]||"Требует проверки",count:count,detail:entry.outlineSource||""};
+  }
   function libraryCard(subjectName,book,subjectId) {
     const isActive=subjectId && activeBook(subjectById(subjectId))===book;
+    const curriculum=curriculumStatus(book);
     const badge=isActive?'<span class="pill">Выбран</span>':'<span class="pill">'+esc(subjectName)+'</span>';
     const action=subjectId
       ? '<button class="btn '+(isActive?'outline':'soft')+' small" data-book-choice="'+esc(subjectId)+'::'+esc(book.id||"main")+'">'+(isActive?'Выбран для курса':'Выбрать для курса')+'</button>'
