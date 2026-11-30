@@ -353,9 +353,12 @@
   function subjectCard(subject) {
     const total=subject.units.reduce(function(n,u){return n+u.topics.length;},0);
     const done=subject.units.reduce(function(n,u,ui){return n+u.topics.reduce(function(m,t,ti){return m+(topicIsDone(subject.id,ui,ti)?1:0);},0);},0);
+    let read=0;
+    subject.units.forEach(function(u,ui){u.topics.forEach(function(t,ti){read+=topicReadPercent(subject,ui,ti)/100;});});
+    const readPercent=Math.round(read/Math.max(1,total)*100);
     return '<button class="subject-card subject-card-rich" data-subject="'+esc(subject.id)+'">'+
       '<span class="subject-icon subject-icon-'+esc(subject.color)+'">'+esc(subject.icon)+'</span>'+
-      '<span class="subject-meta"><strong>'+esc(subject.name)+'</strong><small>'+total+' тем · '+done+'/'+total+' пройдено</small></span><span class="subject-arrow">›</span></button>';
+      '<span class="subject-meta"><strong>'+esc(subject.name)+'</strong><small>'+readPercent+'% теории прочитано · '+done+'/'+total+' тестов сдано</small><span class="mini-progress"><i style="width:'+readPercent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
   }
   function header(title, subtitle, badge) {
     return '<div class="page-heading"><div><div class="eyebrow">6 КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
@@ -398,7 +401,9 @@
     let units=s.units.map(function(u,ui){
       const count=u.topics.length;
       const done=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,ui,ti)?1:0);},0);
-      return '<button class="unit-card" data-unit="'+ui+'"><span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span><span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' тем · '+done+' завершено</small></span><span class="subject-arrow">›</span></button>';
+      const read=u.topics.reduce(function(n,t,ti){return n+topicReadPercent(s,ui,ti)/100;},0);
+      const percent=Math.round(read/Math.max(1,count)*100);
+      return '<button class="unit-card" data-unit="'+ui+'"><span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span><span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' тем · теория прочитана на '+percent+'% · тестов сдано '+done+'</small><span class="mini-progress"><i style="width:'+percent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
     }).join("");
     return '<button class="back-link" data-page="courses">← Все предметы</button>'+
       header(s.name,s.description,s.units.length+" раздела")+
