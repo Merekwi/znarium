@@ -187,17 +187,19 @@
       '<section class="section notice"><strong>Школьная программа:</strong> состав дополнительных предметов зависит от учебного плана. Каталог обязательных направлений не подменяется региональными и школьными курсами.</section>';
   }
   function libraryPage() {
+    const extrasList=(DATA.additionalBooks||[]).filter(function(book){return !String(book.category||"").includes("региональный учебник");});
+    const regionalList=(DATA.additionalBooks||[]).filter(function(book){return String(book.category||"").includes("региональный учебник");});
     let cards=DATA.subjects.map(function(subject){
       return booksFor(subject).map(function(book){return libraryCard(subject.name,book,subject.id);}).join("");
     }).join("");
-    let extras=(DATA.additionalBooks||[]).map(function(book){
-      return libraryCard(book.category+" · "+book.subject,book,null);
-    }).join("");
+    let extras=extrasList.map(function(book){return libraryCard(book.category+" · "+book.subject,book,null);}).join("");
+    let regional=regionalList.map(function(book){return libraryCard(book.category+" · "+book.subject,book,null);}).join("");
     const total=DATA.subjects.reduce(function(n,subject){return n+booksFor(subject).length;},0)+(DATA.additionalBooks||[]).length;
-    return header("Библиотека учебников","Основные учебные линии, варианты для углублённого обучения и дополнительные языки. Выбранный учебник сохраняется за курсом.",total+" книг и вариантов")+
+    return header("Библиотека учебников","Основные учебные линии, дополнительные предметы и региональные учебники. Учитывай программу своей школы.",total+" карточек")+
       '<div class="library-grid">'+cards+'</div>'+
-      '<section class="section"><div class="section-head"><div><h2>Дополнительные учебные линии</h2><p>Эти предметы зависят от школьного учебного плана.</p></div><span class="pill">'+(DATA.additionalBooks||[]).length+' позиции</span></div><div class="library-grid">'+extras+'</div></section>'+
-      '<section class="section notice"><strong>Важно:</strong> федеральный перечень включает также родные и государственные языки республик, родную литературу и региональную историю. Их полный набор зависит от региона и школы; базовый каталог не выдаёт эти позиции за единый обязательный для всей России список.</section>';
+      '<section class="section"><div class="section-head"><div><h2>Дополнительные и альтернативные учебники</h2><p>Второй иностранный язык, родной язык и литература, углублённые линии и предметы будущего учебного плана.</p></div><span class="pill">'+extrasList.length+' позиции</span></div><div class="library-grid">'+extras+'</div></section>'+
+      '<section class="section"><div class="section-head"><div><h2>История нашего края</h2><p>Региональные учебники выбираются по субъекту Российской Федерации, в котором учится школьник.</p></div><span class="pill">'+regionalList.length+' региональных карточек</span></div><div class="library-grid">'+regional+'</div></section>'+
+      '<section class="section notice"><strong>Важно:</strong> федеральный перечень включает региональные истории, родные и государственные языки республик, родную литературу и другие позиции. Их нельзя автоматически назначить всем ученикам России: нужно учитывать регион и учебный план конкретной школы. Обложки региональных книг, которые не удалось надёжно подтвердить, показаны как макет, а не подменены случайным изображением.</section>';
   }
   function subjectPage() {
     const s=currentSubject(); if(!s)return coursesPage();
