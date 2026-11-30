@@ -514,6 +514,10 @@
     const key=subject.id+":"+unitIndex+":"+topicIndex;
     const library=window.ZNARIUM_THEORY_LIBRARY||{};
     const authored=Array.isArray(library[key])?library[key]:[];
+    if(authored.length&&!authored.some(function(article){return !!article.diagram;})){
+      const diagramBySubject={math:"math-map",russian:"language-map",english:"english-map",literature:"literature-map","history-russia":"history-map","world-history":"history-map",geography:"geography-map",biology:"biology-map",art:"art-map",music:"music-map",technology:"technology-map",pe:"pe-map"};
+      authored[0].diagram=diagramBySubject[subject.id]||"study-map";
+    }
     const generated=getStudyBlocks(subject,topic).map(function(block,index){
       const paragraphs=Array.isArray(block.text)?block.text:[String(block.text||"")];
       return {
