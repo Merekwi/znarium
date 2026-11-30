@@ -127,3 +127,15 @@
 .variant-button small{display:block;color:#929ab1;font-size:9px;line-height:1.4;margin-top:5px}
 .variant-button span{display:inline-block;margin-top:8px;color:#6558d9;font-size:9px;font-weight:800}
 @media(max-width:520px){.variant-buttons{grid-template-columns:1fr}}
+
+
+.revision-panel{background:transparent;border:0;padding:0}
+.revision-list{display:grid;gap:10px}
+.revision-item{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 19px}
+.revision-heading{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.revision-heading span{font-size:9px;letter-spacing:.8px;color:#756bc9;font-weight:800;white-space:nowrap}
+.revision-heading strong{font-size:12px}
+.revision-item p{font-size:11px;color:#66708e;line-height:1.75;margin:0}
+.revision-example{margin-top:9px;padding:10px 12px;background:#f5f4ff;border-radius:9px;font-size:10px;color:#6a6596;line-height:1.6}
+.quiz-footer .button-row{margin:0}
+@media(max-width:560px){.revision-item{padding:14px}.revision-heading{align-items:flex-start;flex-direction:column;gap:5px}.quiz-footer .button-row{width:100%;flex-direction:column}.quiz-footer .button-row .btn{width:100%}}
