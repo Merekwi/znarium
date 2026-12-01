@@ -734,15 +734,15 @@
       "title": "Английский язык. 6 класс. Учебник",
       "authors": "Ю. Е. Ваулина, Д. Дули, О. Е. Подоляко и др.",
       "source": "https://prosv.ru/product/angliiskii-yazik-6-klass-uchebnik01/",
-      "status": "course-outline-linked",
-      "outlineSource": "Федеральная рабочая программа и структура курса Знариума; постраничная сверка конкретного издания ещё не завершена",
+      "status": "draft-outline-needs-book-toc",
+      "outlineSource": "Структура из 10 тематических модулей Spotlight 6 подтверждается комплектом учебника и рабочей тетрадью; названия и порядок уроков 2026–2027 годов ещё требуют сверки с оглавлением именно этого издания.",
       "units": [
         {
-          "title": "О себе, семье и школе",
+          "title": "Module 1. Who’s who? · Кто есть кто?",
           "order": 1,
           "topics": [
             {
-              "title": "Представление себя и других",
+              "title": "1a. Члены семьи и внешность (Family members)",
               "order": 1,
               "topicRef": {
                 "subjectId": "english",
@@ -751,22 +751,31 @@
               }
             },
             {
-              "title": "Present Simple и распорядок дня",
+              "title": "1b. Личная информация и знакомство",
               "order": 2,
               "topicRef": {
                 "subjectId": "english",
                 "unitIndex": 0,
                 "topicIndex": 1
               }
+            },
+            {
+              "title": "1c. Моя страна (My country)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 0,
+                "topicIndex": 2
+              }
             }
           ]
         },
         {
-          "title": "Дом, город и покупки",
+          "title": "Module 2. Here we are! · Вот и мы!",
           "order": 2,
           "topics": [
             {
-              "title": "There is / There are и предлоги места",
+              "title": "2a. Праздники и особые моменты (Happy times)",
               "order": 1,
               "topicRef": {
                 "subjectId": "english",
@@ -775,22 +784,31 @@
               }
             },
             {
-              "title": "Исчисляемые и неисчисляемые существительные",
+              "title": "2b. Мой дом и комната (My place)",
               "order": 2,
               "topicRef": {
                 "subjectId": "english",
                 "unitIndex": 1,
                 "topicIndex": 1
               }
+            },
+            {
+              "title": "2c. Мой район (My neighbourhood)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 1,
+                "topicIndex": 2
+              }
             }
           ]
         },
         {
-          "title": "События и планы",
+          "title": "Module 3. Getting around · Передвижение",
           "order": 3,
           "topics": [
             {
-              "title": "Past Simple",
+              "title": "3a. Безопасность на дороге (Road safety)",
               "order": 1,
               "topicRef": {
                 "subjectId": "english",
@@ -799,22 +817,31 @@
               }
             },
             {
-              "title": "Будущие планы и намерения",
+              "title": "3b. Транспорт и поездки (On the move)",
               "order": 2,
               "topicRef": {
                 "subjectId": "english",
                 "unitIndex": 2,
                 "topicIndex": 1
+              }
+            },
+            {
+              "title": "3c. Колёса и транспортные средства (Hot wheels)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 2,
+                "topicIndex": 2
               }
             }
           ]
         },
         {
-          "title": "Сравнение и общение",
+          "title": "Module 4. Day after day · День за днём",
           "order": 4,
           "topics": [
             {
-              "title": "Степени сравнения прилагательных",
+              "title": "4a. Распорядок дня (Day in, day out)",
               "order": 1,
               "topicRef": {
                 "subjectId": "english",
@@ -823,12 +850,219 @@
               }
             },
             {
-              "title": "Модальные глаголы и речевой этикет",
+              "title": "4b. Предложения и планы на день (How about…?)",
               "order": 2,
               "topicRef": {
                 "subjectId": "english",
                 "unitIndex": 3,
                 "topicIndex": 1
+              }
+            },
+            {
+              "title": "4c. Мой любимый день (My favourite day)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 3,
+                "topicIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "title": "Module 5. Feasts · Праздники",
+          "order": 5,
+          "topics": [
+            {
+              "title": "5a. Время праздников (Festive time)",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 4,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "5b. Давайте праздновать (Let’s celebrate)",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 4,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "5c. Особые дни и традиции (Special days)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 4,
+                "topicIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "title": "Module 6. Leisure activities · Досуг",
+          "order": 6,
+          "topics": [
+            {
+              "title": "6a. Свободное время и увлечения (Free time)",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 5,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "6b. Спорт и игры (Game on!)",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 5,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "6c. Любимые занятия (Pastimes)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 5,
+                "topicIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "title": "Module 7. Now & then · Тогда и сейчас",
+          "order": 7,
+          "topics": [
+            {
+              "title": "7a. В прошлом (In the past)",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 6,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "7b. Хэллоуин и прошлые традиции (Halloween spirit)",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 6,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "7c. Известные первые достижения (Famous firsts)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 6,
+                "topicIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "title": "Module 8. Rules & Regulations · Правила и нормы",
+          "order": 8,
+          "topics": [
+            {
+              "title": "8a. Это правило (That’s the rule)",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 7,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "8b. Давайте договоримся (Shall we?)",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 7,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "8c. Правила и инструкции (Rules & Regulations)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 7,
+                "topicIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "title": "Module 9. Food & Refreshments · Еда и напитки",
+          "order": 9,
+          "topics": [
+            {
+              "title": "9a. Еда и напитки (Food and drink)",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 8,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "9b. В меню (On the menu!)",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 8,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "9c. Давайте готовить (Let’s cook!)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 8,
+                "topicIndex": 2
+              }
+            }
+          ]
+        },
+        {
+          "title": "Module 10. Holiday Time · Каникулы",
+          "order": 10,
+          "topics": [
+            {
+              "title": "10a. Планы на каникулы (Holiday plans)",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 9,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "10b. Какая погода? (What’s the weather like?)",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 9,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "10c. Выходные и планы (Weekend fun)",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 9,
+                "topicIndex": 2
               }
             }
           ]
