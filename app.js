@@ -414,6 +414,16 @@
       if(!article.summary&&article.takeaway)article.summary=String(article.takeaway);
       articles.push(article);
     });
+    const diagramBySubject={
+      math:"math-map",russian:"language-map",english:"english-map",
+      literature:"literature-map","history-russia":"history-map",
+      "world-history":"history-map",geography:"geography-map",
+      biology:"biology-map",art:"art-map",music:"music-map",
+      technology:"technology-map",pe:"pe-map"
+    };
+    if(articles.length&&!articles[0].diagram){
+      articles[0].diagram=topicDiagramByKey[key]||diagramBySubject[subject.id]||"study-map";
+    }
     return articles;
   }
   function renderTheoryDiagram(key) {
