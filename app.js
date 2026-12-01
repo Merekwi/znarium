@@ -614,7 +614,7 @@
   function bookChoiceCard(subject,book) {
     const bookId=book.id||"main";
     const supported=!(subject.id==="english"&&bookId==="english-advanced");
-    const selected=(state.selectedBooks[subject.id]||"main")===bookId;
+    const selected=Object.prototype.hasOwnProperty.call(state.selectedBooks,subject.id)&&state.selectedBooks[subject.id]===bookId;
     const curriculum=curriculumStatus(book);
     return '<article class="learning-book-card '+(selected?'is-selected':'')+'">'+
       bookCover(book,true)+
