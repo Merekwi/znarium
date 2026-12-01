@@ -433,16 +433,6 @@
     }
     return articles;
   }
-  function render() {
-    const pages={home:homePage,courses:coursesPage,books:booksPage,library:libraryPage,progress:progressPage,subject:subjectPage,unit:unitPage,lesson:lessonPage,quiz:quizPage};
-    const titles={home:"Выбор класса",courses:"Выбор предмета",books:"Выбор учебника",library:"Библиотека учебников",progress:"Мой прогресс",subject:"Выбор раздела",unit:"Выбор урока",lesson:currentTopic()?currentTopic().title:"Урок",quiz:"Проверочная работа"};
-    breadcrumb.textContent=titles[state.page]||titles.home;
-    root.innerHTML=(pages[state.page]||homePage)();
-    document.querySelectorAll(".nav-item").forEach(function(btn){
-      const active=state.page==="home"?"home":(["courses","books","subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
-      btn.classList.toggle("active",btn.dataset.page===active);
-    });
-  }
   function renderTheoryArticle(article,index,total,subject,unitIndex,topicIndex,articles) {
     const kindLabels={theory:"ТЕОРИЯ И ПОНЯТИЯ",practice:"ПРИМЕНЕНИЕ И ПРИМЕРЫ",review:"ЗАКРЕПЛЕНИЕ"};
     const kind=String(article.kind||"theory");
@@ -961,12 +951,12 @@
       '<section class="section notice"><strong>Сохранение:</strong> результаты тестов и история попыток хранятся в браузере на этом устройстве. Серверная синхронизация будет отдельным этапом.</section>';
   }
   function render() {
-    const pages={home:homePage,courses:coursesPage,library:libraryPage,progress:progressPage,subject:subjectPage,unit:unitPage,lesson:lessonPage,quiz:quizPage};
-    const titles={home:"Твоя учебная среда",courses:"Предметы 6 класса",library:"Библиотека учебников",progress:"Мой прогресс",subject:currentSubject()?currentSubject().name:"Курс",unit:currentUnit()?currentUnit().title:"Раздел",lesson:currentTopic()?currentTopic().title:"Тема",quiz:"Проверочная работа"};
+    const pages={home:homePage,courses:coursesPage,books:booksPage,library:libraryPage,progress:progressPage,subject:subjectPage,unit:unitPage,lesson:lessonPage,quiz:quizPage};
+    const titles={home:"Выбор класса",courses:"Выбор предмета",books:"Выбор учебника",library:"Библиотека учебников",progress:"Мой прогресс",subject:"Выбор раздела",unit:"Выбор урока",lesson:currentTopic()?currentTopic().title:"Урок",quiz:"Проверочная работа"};
     breadcrumb.textContent=titles[state.page]||titles.home;
     root.innerHTML=(pages[state.page]||homePage)();
     document.querySelectorAll(".nav-item").forEach(function(btn){
-      const active=state.page==="home"?"home":(["subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
+      const active=state.page==="home"?"home":(["courses","books","subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
       btn.classList.toggle("active",btn.dataset.page===active);
     });
   }
