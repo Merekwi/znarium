@@ -787,6 +787,128 @@
       '<div class="unit-intro"><div><strong>Содержание раздела</strong><p>'+u.topics.length+' тем, '+allMaterials+' отдельных теоретических материалов, доступных без отметок о прочтении.</p></div><button class="btn" data-unit-test="1">Итоговый тест · '+allQuestions+' вопросов</button></div>'+
       '<div class="topic-list-large">'+rows+'</div>';
   }
+
+  function practiceAssignmentFor(subject,topic) {
+    const title=topic.title;
+    const plans={
+      russian:{
+        title:"Работа с языковым материалом",
+        prompt:"Возьми небольшой абзац из учебного, художественного или собственного текста и выполни исследование по теме «"+title+"».",
+        steps:["Найди в тексте не менее трёх примеров языкового явления, связанного с темой.","Подпиши каждый пример и объясни, по какому признаку ты его определил.","Составь два собственных примера и проверь их по правилу."],
+        checks:["Примеры действительно относятся к теме, а не просто похожи по звучанию.","К каждому примеру дано объяснение, а не только название.","В собственных примерах соблюдены орфографические и грамматические нормы."]
+      },
+      math:{
+        title:"Самостоятельное решение",
+        prompt:"Составь небольшую задачу, в которой необходимо применить тему «"+title+"». Подбери числа или условия так, чтобы задача имела однозначное решение.",
+        steps:["Запиши условие и укажи, что требуется найти или доказать.","Реши задачу по шагам, объясняя выбор каждого действия или правила.","Проверь результат обратным действием, подстановкой или оценкой разумности ответа."],
+        checks:["Все данные задачи используются и не противоречат друг другу.","Каждый шаг решения записан и обоснован.","Проверка подтверждает результат; единицы измерения указаны, если они нужны."]
+      },
+      literature:{
+        title:"Анализ художественного текста",
+        prompt:"Выбери произведение или эпизод из программы и проанализируй его через понятия темы «"+title+"». Не пересказывай весь сюжет: опирайся на детали текста.",
+        steps:["Сформулируй, какой вопрос или проблему помогает раскрыть эпизод.","Найди две конкретные детали: поступок героя, описание, реплику или композиционный элемент.","Объясни, как эти детали подтверждают твою мысль, и сделай короткий вывод."],
+        checks:["Мысль сформулирована ясно и не подменена пересказом.","Каждое наблюдение подтверждено деталью произведения.","Вывод связан с темой и подтверждён текстом."]
+      },
+      english:{
+        title:"Английская речь на практике",
+        prompt:"Подготовь короткий текст или диалог на английском по теме «"+title+"». Используй лексику и грамматические модели из урока, а не отдельные несвязанные предложения.",
+        steps:["Напиши 6–8 предложений или диалог из 6 реплик по ситуации темы.","Используй не менее пяти тематических слов и две изученные грамматические конструкции.","Подчеркни целевые формы, проверь порядок слов, артикли, предлоги и окончания глаголов."],
+        checks:["Все предложения соответствуют заданной ситуации и связаны по смыслу.","Тематическая лексика употреблена правильно, а не просто вставлена списком.","Времена и грамматические формы выбраны по смыслу; вопросительный порядок слов соблюдён."]
+      },
+      "history-russia":{
+        title:"Историческое исследование",
+        prompt:"Подготовь мини-разбор темы «"+title+"» как исторического процесса, а не как набора дат.",
+        steps:["Составь хронологическую таблицу из трёх–пяти ключевых событий: дата, событие, участники.","Для одного события назови предпосылку или причину, а затем ближайшее последствие.","Сформулируй вывод: что изменилось и что осталось прежним."],
+        checks:["События расположены в правильной последовательности.","Причины не перепутаны с последствиями.","Вывод опирается на приведённые факты и не содержит выдуманных дат."]
+      },
+      "world-history":{
+        title:"Историческое исследование",
+        prompt:"Подготовь мини-разбор темы «"+title+"», связав события с жизнью людей и устройством общества.",
+        steps:["Выбери три ключевых факта или события и расположи их по времени.","Укажи, какие группы людей или институты участвовали в событиях.","Объясни одну причинно-следственную связь и сравни положение до и после."],
+        checks:["Факты относятся к рассматриваемому периоду и региону.","Участники и их интересы названы корректно.","Сравнение показывает конкретные изменения, а не только оценку."]
+      },
+      geography:{
+        title:"Практика с картой и атласом",
+        prompt:"Используй физическую или тематическую карту и выполни мини-исследование по теме «"+title+"».",
+        steps:["Найди на карте три объекта или территории, связанные с темой; назови их географическое положение.","Опиши расположение через стороны горизонта, соседние объекты или координаты, если они нужны.","Сделай вывод о связи расположения с природными условиями, населением или хозяйством."],
+        checks:["Объекты найдены на подходящей карте, названия записаны правильно.","Описание положения можно проверить по карте.","Вывод объясняет связь, а не просто повторяет название объекта."]
+      },
+      biology:{
+        title:"Биологическая схема и объяснение",
+        prompt:"Сделай учебную схему по теме «"+title+"», чтобы по ней можно было объяснить строение или процесс другому ученику.",
+        steps:["Изобрази основные части или этапы и подпиши их.","Соедини элементы стрелками там, где есть последовательность или взаимосвязь.","Напиши 4–6 предложений: какую функцию выполняют части и как они связаны."],
+        checks:["Все ключевые элементы подписаны понятными словами.","Стрелки показывают верное направление или последовательность.","Объяснена функция или значение каждого основного элемента."]
+      },
+      art:{
+        title:"Творческая художественная работа",
+        prompt:"Создай небольшой эскиз, композицию или визуальное исследование по теме «"+title+"». Важно не только нарисовать, но и объяснить художественное решение.",
+        steps:["Определи главную идею и выбери формат работы.","Наметь композиционный центр, распределение форм и цветовое или тональное решение.","Подпиши, какие средства выразительности использованы и почему они подходят теме."],
+        checks:["Главная идея считывается по изображению.","Композиция не случайна: элементы подчинены замыслу.","Ты можешь объяснить роль цвета, линии, формы, ритма или пропорций."]
+      },
+      music:{
+        title:"Слушательская практика",
+        prompt:"Послушай музыкальное произведение, подходящее к теме «"+title+"», и подготовь короткий разбор услышанного.",
+        steps:["Определи характер произведения и опиши настроение без слов «просто красиво» или «грустно».","Отметь темп, ритм, динамику, тембр или состав исполнителей.","Найди конкретный момент, который подтверждает твоё описание, и объясни его роль."],
+        checks:["Названо не менее трёх музыкальных средств выразительности.","Описание опирается на реально услышанные особенности.","Вывод объясняет, как музыка создаёт образ или настроение."]
+      },
+      technology:{
+        title:"Мини-проект",
+        prompt:"Разработай простой проект, связанный с темой «"+title+"». На этом этапе важны идея, план и безопасность выполнения.",
+        steps:["Нарисуй эскиз или схему будущего изделия/решения и подпиши основные элементы.","Перечисли материалы или инструменты и составь план из пяти последовательных шагов.","Укажи два возможных риска и правила безопасной работы."],
+        checks:["Эскиз понятен и соответствует задаче.","План можно выполнить по порядку; материалы подходят проекту.","Правила безопасности относятся к выбранным инструментам и действиям."]
+      },
+      "physical-education":{
+        title:"Практика двигательного навыка",
+        prompt:"Отработай безопасный двигательный навык, связанный с темой «"+title+"». Выбирай умеренную нагрузку и не выполняй упражнения через боль.",
+        steps:["Сначала подготовься: проверь свободное пространство, одежду и обувь, выполни спокойную разминку.","Отработай технику движения в медленном темпе, сосредоточившись на положении корпуса и точности.","Запиши три наблюдения: что получилось, что нужно исправить и какое правило безопасности важно соблюдать."],
+        checks:["Перед основной частью выполнена разминка.","Техника описана конкретно, без спешки и опасных усложнений.","Указано правило безопасности; упражнение прекращается при боли или плохом самочувствии."]
+      }
+    };
+    const fallback=plans[subject.id]||{
+      title:"Практическое задание",
+      prompt:"Примени знания из темы «"+title+"» в небольшой самостоятельной работе.",
+      steps:["Выдели главное понятие или правило темы.","Приведи собственный пример и объясни его.","Сделай вывод и проверь, что он опирается на изученный материал."],
+      checks:["Понятия употреблены правильно.","Пример относится к теме и объяснён.","Вывод подтверждается рассуждением."]
+    };
+    return fallback;
+  }
+  function renderPracticeArticle(article) {
+    const sections=(article.sections||[]).map(function(section){
+      const paragraphs=(section.paragraphs||[]).filter(Boolean).map(function(p){return "<p>"+esc(p)+"</p>";}).join("");
+      const bullets=Array.isArray(section.bullets)&&section.bullets.length
+        ?"<ul>"+section.bullets.map(function(item){return "<li>"+esc(item)+"</li>";}).join("")+"</ul>":"";
+      const callout=section.callout?"<div class=\\"practice-note\\"><strong>Важно</strong><p>"+esc(section.callout)+"</p></div>":"";
+      return "<section><h4>"+esc(section.title||article.title)+"</h4>"+paragraphs+bullets+callout+"</section>";
+    }).join("");
+    return "<article class=\\"practice-resource\\"><div class=\\"eyebrow\\">"+(article.kind==="review"?"ЗАКРЕПЛЕНИЕ":"ПРАКТИЧЕСКИЙ РАЗБОР")+"</div><h3>"+esc(article.title)+"</h3>"+(article.summary?"<p class=\\"practice-resource-summary\\">"+esc(article.summary)+"</p>":"")+sections+(article.takeaway?"<div class=\\"practice-note\\"><strong>Главное</strong><p>"+esc(article.takeaway)+"</p></div>":"")+"</article>";
+  }
+  function renderPracticeTab(subject,topic,articles) {
+    const assignment=practiceAssignmentFor(subject,topic);
+    const practiceArticles=articles.filter(function(a){
+      return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");
+    });
+    const questions=(topic.questions||[]).map(function(q,i){
+      return "<article class=\\"practice-task practice-question\\">"+
+        "<span class=\\"question-number\\">ТРЕНИРОВКА "+(i+1)+"</span>"+
+        "<h3>"+esc(q.q)+"</h3>"+
+        "<div class=\\"practice-options\\">"+q.options.map(function(option,oi){
+          return "<label class=\\"practice-option\\"><input type=\\"radio\\" name=\\"practice-q-"+i+"\\" value=\\""+oi+"\\"><span>"+esc(option)+"</span></label>";
+        }).join("")+"</div>"+
+        "<div class=\\"practice-question-actions\\"><button class=\\"btn soft small\\" data-practice-check=\\""+i+"\\">Проверить ответ</button></div>"+
+        "<div class=\\"practice-feedback\\" data-practice-feedback=\\""+i+"\\" hidden aria-live=\\"polite\\"></div>"+
+      "</article>";
+    }).join("");
+    const articleMarkup=practiceArticles.length
+      ?"<section class=\\"practice-library\\"><div class=\\"section-head\\"><div><h2>Практические разборы по теме</h2><p>Дополнительные алгоритмы, разборы ошибок и способы применения материала.</p></div><span class=\\"pill\\">"+practiceArticles.length+" материалов</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>"
+      :"";
+    return "<section class=\\"practice-lead\\"><div class=\\"eyebrow\\">ПРАКТИКА · "+esc(subject.name.toUpperCase())+"</div><h2>Примени знания, а не просто перечитай правило</h2><p>Сначала посмотри разбор, затем выполни самостоятельное задание и проверь себя на вопросах. Ответы сопровождаются объяснением.</p></section>"+
+      "<article class=\\"practice-example\\"><div class=\\"eyebrow\\">РАЗОБРАННЫЙ ПРИМЕР</div><h3>"+esc(topic.title)+"</h3><p>"+esc(topic.example||"Вернись к теории и выпиши пример, в котором применяется основное правило темы.")+"</p><div class=\\"practice-note\\"><strong>Как разбирать пример</strong><p>Найди правило или понятие, объясни каждый шаг и проверь, почему полученный результат верен.</p></div></article>"+
+      "<article class=\\"practice-application\\"><div class=\\"eyebrow\\">САМОСТОЯТЕЛЬНАЯ РАБОТА</div><h3>"+esc(assignment.title)+"</h3><p>"+esc(assignment.prompt)+"</p><ol>"+assignment.steps.map(function(step){return "<li>"+esc(step)+"</li>";}).join("")+"</ol><details class=\\"practice-checklist\\"><summary>Критерии самопроверки</summary><ul>"+assignment.checks.map(function(item){return "<li>"+esc(item)+"</li>";}).join("")+"</ul></details></article>"+
+      "<section class=\\"practice-tasks\\"><div class=\\"section-head\\"><div><h2>Короткая тренировка</h2><p>Выбери ответ и получи мгновенную проверку с пояснением.</p></div><span class=\\"pill\\">"+questions.length+" задания</span></div>"+questions+"</section>"+
+      articleMarkup+
+      "<div class=\\"reading-finish\\"><div><strong>Готов к итоговой проверке?</strong><p>В тесте вопросы перемешиваются, а результат сохраняется в прогрессе.</p></div><button class=\\"btn\\" data-lesson-tab=\\"test\\">Перейти к тесту →</button></div>";
+  }
+
     function lessonPage() {
     const s=currentSubject(),u=currentUnit(),t=currentTopic(); if(!s||!u||!t)return coursesPage();
     const done=topicIsDone(s.id,state.unitIndex,state.topicIndex);
@@ -798,10 +920,7 @@
     if(tab==="theory") {
       content=selected?renderTheoryArticle(selected,selectedIndex,articles.length,s,state.unitIndex,state.topicIndex,articles):renderTheoryLibrary(articles,s,state.unitIndex,state.topicIndex);
     } else if(tab==="practice") {
-      content='<section class="practice-lead"><div class="eyebrow">ПРАКТИКА</div><h2>Закрепи материал</h2><p>Сначала вернись к нужному объяснению и разберись с примером. Затем попробуй выполнить тренировочные задания самостоятельно.</p></section>'+
-        '<article class="practice-example"><div class="eyebrow">РАЗОБРАННЫЙ ПРИМЕР</div><h3>'+esc(t.title)+'</h3><p>'+esc(t.example)+'</p><div class="practice-note"><strong>Как работать с примером</strong><p>Назови правило, объясни каждый шаг и проверь, почему результат имеет смысл. Не ограничивайся повторением готовой фразы.</p></div></article>'+
-        '<section class="practice-tasks"><div class="section-head"><div><h2>Задания для самостоятельной тренировки</h2><p>Вопросы можно использовать как устную тренировку перед итоговой проверкой.</p></div><span class="pill">'+t.questions.length+' задания</span></div>'+t.questions.map(function(q,i){return '<article class="practice-task"><span class="question-number">ТРЕНИРОВКА '+(i+1)+'</span><h3>'+esc(q.q)+'</h3><p>Обоснуй свой выбор: запиши правило или факт, на котором основан ответ.</p></article>';}).join("")+'</section>'+
-        '<div class="reading-finish"><div><strong>Готов проверить знания?</strong><p>Тест покажет правильные ответы и объяснения после отправки.</p></div><button class="btn" data-lesson-tab="test">Перейти к тесту →</button></div>';
+      content=renderPracticeTab(s,t,articles);
     } else {
       content='<section class="test-intro"><div class="test-icon">✓</div><div><div class="eyebrow">ИТОГ ПО ТЕМЕ</div><h2>Проверь, насколько хорошо ты понял материал</h2><p>Вопросы перемешиваются при каждой попытке. После проверки увидишь баллы, правильные ответы и пояснения. Для зачёта нужно набрать не менее 60%.</p></div></section>'+
         '<div class="test-specs"><div><strong>'+t.questions.length+'</strong><small>вопросов</small></div><div><strong>60%</strong><small>порог зачёта</small></div><div><strong>Новый</strong><small>порядок заданий</small></div></div>'+
@@ -919,6 +1038,21 @@
     });
   }
   root.addEventListener("click",function(event){
+    const practiceCheck=event.target.closest("[data-practice-check]");
+    if(practiceCheck){
+      const index=Number(practiceCheck.dataset.practiceCheck);
+      const topic=currentTopic();
+      const question=topic&&topic.questions?topic.questions[index]:null;
+      const selected=root.querySelector('input[name="practice-q-'+index+'"]:checked');
+      const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
+      if(!question||!feedback)return;
+      if(!selected){notify("Сначала выбери один ответ.");return;}
+      const isCorrect=Number(selected.value)===question.answer;
+      feedback.className="practice-feedback "+(isCorrect?"is-correct":"is-incorrect");
+      feedback.innerHTML="<strong>"+(isCorrect?"Верно!":"Пока неверно. Правильный ответ: "+esc(question.options[question.answer])+".")+"</strong><p>"+esc(question.why||"Перечитай объяснение и попробуй ещё раз.")+"</p>";
+      feedback.hidden=false;
+      return;
+    }
     const bookChoice=event.target.closest("[data-book-choice]");
     if(bookChoice){const parts=bookChoice.dataset.bookChoice.split("::");chooseBook(parts[0],parts[1]);return;}
     const lessonTab=event.target.closest("[data-lesson-tab]");
