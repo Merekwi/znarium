@@ -517,10 +517,13 @@
     const authored=Array.isArray(library[key])?library[key]:[];
     const deepLibrary=window.ZNARIUM_DEEP_THEORY||{};
     const deep=Array.isArray(deepLibrary[key])?deepLibrary[key]:[];
-    if(authored.length&&!authored.some(function(article){return !!article.diagram;})){
-      const diagramBySubject={math:"math-map",russian:"language-map",english:"english-map",literature:"literature-map","history-russia":"history-map","world-history":"history-map",geography:"geography-map",biology:"biology-map",art:"art-map",music:"music-map",technology:"technology-map",pe:"pe-map"};
-      authored[0].diagram=diagramBySubject[subject.id]||"study-map";
-    }
+    const diagramBySubject={
+      math:"math-map",russian:"language-map",english:"english-map",
+      literature:"literature-map","history-russia":"history-map",
+      "world-history":"history-map",geography:"geography-map",
+      biology:"biology-map",art:"art-map",music:"music-map",
+      technology:"technology-map",pe:"pe-map"
+    };
     const generated=getStudyBlocks(subject,topic).map(function(block,index){
       const paragraphs=Array.isArray(block.text)?block.text:[String(block.text||"")];
       return {
@@ -529,15 +532,33 @@
         summary:paragraphs[0]||"Краткое объяснение темы.",
         sections:[{title:"Разбираем подробнее",paragraphs:paragraphs}],
         example:block.id==="example"?{title:"Пример",text:paragraphs.join(" ")}:null,
-        diagram:index===0?({math:"math-map",russian:"language-map",english:"english-map",literature:"literature-map","history-russia":"history-map","world-history":"history-map",geography:"geography-map",biology:"biology-map",art:"art-map",music:"music-map",technology:"technology-map",pe:"pe-map"}[subject.id]||"study-map"):index===2?"study-steps":null,
+        diagram:index===2?"study-steps":null,
         takeaway:paragraphs[paragraphs.length-1]||""
       };
+    }).filter(function(article){
+      const text=(article.sections||[]).reduce(function(all,section){
+        return all.concat(section.paragraphs||[]);
+      },[]).join(" ");
+      return text.trim().length>0&&!/Для этой темы пример будет добавлен отдельно/.test(text);
     });
-    if(!authored.length&&!deep.length)return generated;
-    const seen=Object.create(null);
-    const curated=authored.concat(deep);
-    curated.forEach(function(article){seen[article.id||article.title]=true;});
-    return curated.concat(generated.filter(function(article){const id=article.id||article.title;if(seen[id])return false;seen[id]=true;return true;}));
+    let articles;
+    if(!authored.length&&!deep.length){
+      articles=generated;
+    }else{
+      const seen=Object.create(null);
+      const curated=authored.concat(deep);
+      curated.forEach(function(article){seen[article.id||article.title]=true;});
+      articles=curated.concat(generated.filter(function(article){
+        const id=article.id||article.title;
+        if(seen[id])return false;
+        seen[id]=true;
+        return true;
+      }));
+    }
+    if(articles.length&&!articles[0].diagram){
+      articles[0].diagram=diagramBySubject[subject.id]||"study-map";
+    }
+    return articles;
   }
   function renderTheoryDiagram(key) {
     const diagrams={
@@ -591,6 +612,24 @@
         '<div class="scheme-steps"><div><span>1</span><b>Поставь задачу</b></div><div><span>2</span><b>Сделай эскиз и план</b></div><div><span>3</span><b>Выбери материалы</b></div><div><span>4</span><b>Изготовь изделие безопасно</b></div><div><span>5</span><b>Проверь и улучши</b></div></div>',
       "pe-map":
         '<div class="scheme-flow"><div class="scheme-node"><b>Разминка</b><small>подготовка</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Техника</b><small>правильное движение</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Нагрузка</b><small>по силам</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Восстановление</b><small>отдых и вода</small></div></div>',
+      "art-composition":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Крупные формы</b><small>основа композиции</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Зрительный центр</b><small>главное в изображении</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Ритм</b><small>повтор и чередование</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Тон</b><small>свет и тень</small></div></div><div class="scheme-caption">Сначала выстрой большие отношения, затем уточняй детали.</div>',
+      "portrait-analysis":
+        '<div class="scheme-steps"><div><span>1</span><b>Наблюдение</b><small>поза, взгляд, свет, фон</small></div><div><span>2</span><b>Детали</b><small>что именно видно</small></div><div><span>3</span><b>Интерпретация</b><small>как создаётся образ</small></div><div><span>4</span><b>Вывод</b><small>подтверждённый изображением</small></div></div>',
+      "folk-music":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Традиция</b><small>регион и сообщество</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Назначение</b><small>праздник, труд, обряд, игра</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Исполнение</b><small>голос, ритм, инструменты</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Память</b><small>передача традиции</small></div></div>',
+      "orchestra-instruments":
+        '<div class="scheme-grid"><div class="scheme-tile"><b>Струнные</b><small>скрипка, альт, виолончель</small></div><div class="scheme-tile"><b>Деревянные духовые</b><small>флейта, гобой, кларнет</small></div><div class="scheme-tile"><b>Медные духовые</b><small>труба, валторна, туба</small></div><div class="scheme-tile"><b>Ударные</b><small>литавры, барабаны, тарелки</small></div><div class="scheme-tile"><b>Дирижёр</b><small>согласует исполнение</small></div></div>',
+      "mechanisms":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Вход</b><small>движение или усилие</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Механизм</b><small>передаёт или изменяет</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Выход</b><small>нужное движение</small></div></div><div class="scheme-caption">Механизм не создаёт энергию, а меняет способ передачи движения и усилия.</div>',
+      "flowchart-logic":
+        '<div class="scheme-flow"><div class="scheme-node"><b>Начало</b><small>овал</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Действие</b><small>прямоугольник</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Условие?</b><small>ромб · да / нет</small></div></div><div class="scheme-caption">Стрелки показывают порядок выполнения и переход между ветвями алгоритма.</div>',
+      "project-stages":
+        '<div class="scheme-steps"><div><span>1</span><b>Проблема и цель</b></div><div><span>2</span><b>Задачи и требования</b></div><div><span>3</span><b>План и модель</b></div><div><span>4</span><b>Создание и проверка</b></div><div><span>5</span><b>Улучшение и защита</b></div></div>',
+      "fitness-self-check":
+        '<div class="scheme-columns scheme-columns-3"><div class="scheme-panel scheme-panel-blue"><b>До занятия</b><strong>Готовность</strong><small>самочувствие, сон, настроение</small></div><div class="scheme-panel scheme-panel-lilac"><b>Во время</b><strong>Контроль</strong><small>дыхание, техника, ощущение нагрузки</small></div><div class="scheme-panel scheme-panel-peach"><b>После</b><strong>Восстановление</strong><small>усталость и изменения состояния</small></div></div>',
+      "training-recovery":
+        '<div class="scheme-flow"><div class="scheme-node"><b>План</b><small>цель и посильная нагрузка</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Занятие</b><small>разминка и основная часть</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Отдых</b><small>сон и восстановление</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Оценка</b><small>самочувствие и коррекция</small></div></div>',
       "study-map":
         '<div class="scheme-flow"><div class="scheme-node"><b>Понятие</b><small>что изучаем</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Признаки</b><small>как распознать</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Пример</b><small>как работает</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Вывод</b><small>что запомнить</small></div></div>',
       "study-steps":
@@ -615,10 +654,26 @@
       '<div class="theory-article-footer"><button class="btn outline" data-back-theory="1">← К списку теории</button>'+nextButton+'</div>';
   }
   function renderTheoryLibrary(articles,subject,unitIndex,topicIndex) {
-    return '<section class="theory-library-intro"><div><div class="eyebrow">'+esc(subject.name)+' · ТЕОРЕТИЧЕСКИЙ РАЗДЕЛ</div><h2>Материалы темы</h2><p>Изучай объяснения в удобном порядке. Каждый материал раскрывает отдельную часть темы: определения, подробную теорию, применение, примеры и типичные ошибки.</p><div class="theory-library-meta"><strong>'+articles.length+' учебных материалов</strong><span>Все доступны сразу</span></div></div><div class="theory-library-mark">Aa</div></section>'+
-      '<div class="theory-library-grid">'+articles.map(function(article,index){
-        return '<button class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"Подробное объяснение, примеры и ключевые понятия.")+'</small><em>Открыть материал <span>→</span></em></span></button>';
-      }).join("")+'</div>';
+    const classify=function(article){
+      const key=String(article.id||"")+" "+String(article.title||"");
+      if(/error|mistake|memory|self|check|review|ошибк|самопроверк|запомин|повторен/i.test(key))return "review";
+      if(/example|step|application|worked|practice|алгоритм|пример|применен|практик|разбор|решени/i.test(key))return "practice";
+      return "theory";
+    };
+    const groups=[
+      {id:"theory",title:"Теория и понятия",description:"Определения, основные идеи, устройство и связи между понятиями.",tag:"ТЕОРИЯ"},
+      {id:"practice",title:"Алгоритмы и примеры",description:"Пошаговое применение знаний и разбор конкретных ситуаций.",tag:"ПРИМЕНЕНИЕ"},
+      {id:"review",title:"Закрепление и самопроверка",description:"Типичные ошибки, способы запоминания и проверка понимания.",tag:"ЗАКРЕПЛЕНИЕ"}
+    ];
+    const card=function(article,index,tag){
+      return '<button class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"Подробное объяснение, примеры и ключевые понятия.")+'</small><em>Открыть материал <span>→</span></em></span></button>';
+    };
+    const body=groups.map(function(group){
+      const items=articles.filter(function(article){return classify(article)===group.id;});
+      if(!items.length)return "";
+      return '<section class="theory-group"><div class="theory-group-head"><div><h3>'+group.title+'</h3><p>'+group.description+'</p></div><span class="theory-group-count">'+items.length+' материалов</span></div><div class="theory-library-grid">'+items.map(function(article,index){return card(article,index,group.tag);}).join("")+'</div></section>';
+    }).join("");
+    return '<section class="theory-library-intro"><div><div class="eyebrow">'+esc(subject.name)+' · ТЕОРЕТИЧЕСКИЙ РАЗДЕЛ</div><h2>Материалы темы</h2><p>Сначала разберись в понятиях, затем посмотри алгоритмы и примеры, а после закрепи материал и проверь себя.</p><div class="theory-library-meta"><strong>'+articles.length+' учебных материалов</strong><span>Все доступны сразу</span></div></div><div class="theory-library-mark">Aa</div></section>'+body;
   }
   function setPage(page) {
     state.page=page;
