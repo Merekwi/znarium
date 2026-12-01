@@ -385,12 +385,11 @@
         });
       });
       const body=normalize(article.sections.map(function(section){
-        return [section.title,section.paragraphs,section.bullets,section.callout].flat(Infinity).join(" ");
+        return [section.paragraphs,section.bullets,section.callout,section.table&&section.table.headers,section.table&&section.table.rows].flat(Infinity).join(" ");
       }).concat([
-        article.summary,
-        article.example&&article.example.title,
         article.example&&article.example.text,
-        article.takeaway
+        article.takeaway,
+        article.keyTerms
       ]).join(" "));
       if(body.length<24)return;
       if(seenBodies[body])return;
