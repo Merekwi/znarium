@@ -515,6 +515,8 @@
     const key=subject.id+":"+unitIndex+":"+topicIndex;
     const library=window.ZNARIUM_THEORY_LIBRARY||{};
     const authored=Array.isArray(library[key])?library[key]:[];
+    const deepLibrary=window.ZNARIUM_DEEP_THEORY||{};
+    const deep=Array.isArray(deepLibrary[key])?deepLibrary[key]:[];
     if(authored.length&&!authored.some(function(article){return !!article.diagram;})){
       const diagramBySubject={math:"math-map",russian:"language-map",english:"english-map",literature:"literature-map","history-russia":"history-map","world-history":"history-map",geography:"geography-map",biology:"biology-map",art:"art-map",music:"music-map",technology:"technology-map",pe:"pe-map"};
       authored[0].diagram=diagramBySubject[subject.id]||"study-map";
@@ -531,10 +533,11 @@
         takeaway:paragraphs[paragraphs.length-1]||""
       };
     });
-    if(!authored.length)return generated;
+    if(!authored.length&&!deep.length)return generated;
     const seen=Object.create(null);
-    authored.forEach(function(article){seen[article.id||article.title]=true;});
-    return authored.concat(generated.filter(function(article){const id=article.id||article.title;if(seen[id])return false;seen[id]=true;return true;}));
+    const curated=authored.concat(deep);
+    curated.forEach(function(article){seen[article.id||article.title]=true;});
+    return curated.concat(generated.filter(function(article){const id=article.id||article.title;if(seen[id])return false;seen[id]=true;return true;}));
   }
   function renderTheoryDiagram(key) {
     const diagrams={
