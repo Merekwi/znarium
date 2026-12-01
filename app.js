@@ -433,142 +433,15 @@
     }
     return articles;
   }
-  function renderTheoryDiagram(key) {
-    const diagrams={
-      communication:
-        '<div class="scheme-flow"><div class="scheme-node"><b>Говорящий</b><small>формулирует мысль</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Высказывание</b><small>цель и языковые средства</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Адресат</b><small>воспринимает смысл</small></div></div><div class="scheme-caption">На общение также влияют место, время, отношения участников и общая ситуация.</div>',
-      norms:
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Произношение</b><small>орфоэпия</small></div><div class="scheme-tile"><b>Слово</b><small>лексика</small></div><div class="scheme-tile"><b>Форма</b><small>грамматика</small></div><div class="scheme-tile"><b>Написание</b><small>орфография</small></div><div class="scheme-tile"><b>Знаки</b><small>пунктуация</small></div></div>',
-      "oral-written":
-        '<div class="scheme-columns"><div class="scheme-panel"><b>Устная речь</b><ul><li>звучит</li><li>интонация и паузы</li><li>реакция собеседника</li><li>можно переспросить</li></ul></div><div class="scheme-panel"><b>Письменная речь</b><ul><li>передаётся буквами</li><li>знаки препинания</li><li>можно отредактировать</li><li>смысл должен быть понятен без интонации</li></ul></div></div><div class="scheme-caption">Диалог — обмен репликами. Монолог — развёрнутая речь одного человека.</div>',
-      styles:
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Разговорный</b><small>общение</small></div><div class="scheme-tile"><b>Научный</b><small>объяснение</small></div><div class="scheme-tile"><b>Официальный</b><small>документы</small></div><div class="scheme-tile"><b>Публицистический</b><small>общественная тема</small></div><div class="scheme-tile"><b>Художественный</b><small>образы</small></div></div>',
-      "speech-types":
-        '<div class="scheme-columns scheme-columns-3"><div class="scheme-panel scheme-panel-lilac"><span class="scheme-letter">01</span><b>Описание</b><strong>Какой?</strong><small>Признаки предмета или места</small></div><div class="scheme-panel scheme-panel-blue"><span class="scheme-letter">02</span><b>Повествование</b><strong>Что произошло?</strong><small>События и их последовательность</small></div><div class="scheme-panel scheme-panel-peach"><span class="scheme-letter">03</span><b>Рассуждение</b><strong>Почему?</strong><small>Мысль, доказательства, вывод</small></div></div>',
-      "text-structure":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Тема</b><small>о чём текст</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Основная мысль</b><small>что хочет сказать автор</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Части текста</b><small>начало, развитие, завершение</small></div></div><div class="scheme-caption">Предложения связываются по смыслу, порядку и языковым средствам.</div>',
-      morpheme:
-        '<div class="morpheme-word"><div class="morpheme-part morpheme-prefix"><b>под</b><small>приставка</small></div><div class="morpheme-part morpheme-root"><b>вод</b><small>корень</small></div><div class="morpheme-part morpheme-suffix"><b>н</b><small>суффикс</small></div><div class="morpheme-part morpheme-ending"><b>ый</b><small>окончание</small></div></div><div class="morpheme-base">Основа слова: <b>подводн-</b> <span>· без окончания</span></div>',
-      "word-family":
-        '<div class="scheme-family"><div class="scheme-root">ЛЕС</div><div class="scheme-family-branches"><span>лесной</span><span>лесник</span><span>перелесок</span></div></div><div class="scheme-contrast"><div><b>Формы слова</b><small>лес → леса → лесом</small></div><div><b>Однокоренные слова</b><small>лес → лесной → лесник</small></div></div>',
-      affixes:
-        '<div class="affix-line"><span class="affix-label">перед корнем</span><span class="affix-chip morpheme-prefix">приставка</span><span class="affix-chip morpheme-root">корень</span><span class="affix-chip morpheme-suffix">суффикс</span><span class="affix-chip morpheme-ending">окончание</span><span class="affix-label">в конце</span></div><div class="scheme-caption">Постфикс, например -ся, располагается после окончания или формообразующей части.</div>',
-      ending:
-        '<div class="scheme-columns scheme-columns-3"><div class="scheme-panel"><b>Окончание есть</b><strong>стол-а</strong><small>форма изменяется</small></div><div class="scheme-panel scheme-panel-lilac"><b>Нулевое</b><strong>стол-∅</strong><small>видно в других формах: стола</small></div><div class="scheme-panel scheme-panel-blue"><b>Нет окончания</b><strong>метро</strong><small>слово неизменяемое</small></div></div>',
-      "forms-vs-words":
-        '<div class="scheme-columns"><div class="scheme-panel scheme-panel-blue"><b>Формы одного слова</b><strong>книга → книги → книгой</strong><small>то же значение, меняется грамматическая форма</small></div><div class="scheme-panel scheme-panel-lilac"><b>Однокоренные слова</b><strong>книга → книжный → книжечка</strong><small>появляется новое слово и новое значение</small></div></div>',
-      "analysis-steps":
-        '<div class="scheme-steps"><div><span>1</span><b>Определи часть речи и форму</b></div><div><span>2</span><b>Найди окончание и основу</b></div><div><span>3</span><b>Выдели корень и аффиксы</b></div><div><span>4</span><b>Проверь значение каждой части</b></div></div>',
-      "word-formation":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Приставка</b><small>ехать → приехать</small></div><div class="scheme-tile"><b>Суффикс</b><small>лес → лесник</small></div><div class="scheme-tile"><b>Приставка + суффикс</b><small>окно → подоконник</small></div><div class="scheme-tile"><b>Сложение</b><small>пар + ход → пароход</small></div><div class="scheme-tile"><b>Бессуффиксный</b><small>выходить → выход</small></div></div>',
-      ratio:
-        '<div class="scheme-columns"><div class="scheme-panel scheme-panel-blue"><b>Отношение</b><strong>a : b</strong><small>сравнивает две величины делением</small></div><div class="scheme-panel scheme-panel-lilac"><b>Пропорция</b><strong>a : b = c : d</strong><small>равенство двух отношений</small></div><div class="scheme-panel"><b>Масштаб</b><strong>1 : n</strong><small>соотношение длины на плане и в реальности</small></div></div><div class="scheme-caption">Перед вычислением проверь, что сравниваемые величины выражены в одинаковых единицах.</div>',
-      "math-map":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Условие</b><small>что известно</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Модель</b><small>схема, выражение или уравнение</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Решение</b><small>вычисления по правилу</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Проверка</b><small>смысл и ответ</small></div></div>',
-      "language-map":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Звуки</b><small>произношение</small></div><div class="scheme-tile"><b>Морфемы</b><small>строение слова</small></div><div class="scheme-tile"><b>Слова</b><small>значение</small></div><div class="scheme-tile"><b>Формы</b><small>грамматика</small></div><div class="scheme-tile"><b>Предложения</b><small>связная речь</small></div></div>',
-      "english-map":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Who?</b><small>subject</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>What happens?</b><small>verb / tense</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Details</b><small>object, place, time</small></div></div><div class="scheme-caption">Смысл предложения помогает выбрать грамматическую форму и порядок слов.</div>',
-      "literature-map":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Автор</b><small>позиция</small></div><div class="scheme-tile"><b>Герой</b><small>характер</small></div><div class="scheme-tile"><b>Сюжет</b><small>события</small></div><div class="scheme-tile"><b>Деталь</b><small>художественный приём</small></div><div class="scheme-tile"><b>Идея</b><small>смысл</small></div></div>',
-      "history-map":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Время и место</b><small>эпоха, территория</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Причины</b><small>предпосылки и интересы</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Событие</b><small>участники и ход</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Последствия</b><small>изменения</small></div></div>',
-      "geography-map":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Солнце</b><small>энергия</small></div><div class="scheme-tile"><b>Воздух</b><small>атмосфера</small></div><div class="scheme-tile"><b>Вода</b><small>гидросфера</small></div><div class="scheme-tile"><b>Горные породы</b><small>литосфера</small></div><div class="scheme-tile"><b>Жизнь</b><small>биосфера</small></div></div>',
-      "biology-map":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Клетка</b><small>структурная основа</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Ткань</b><small>группа клеток</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Орган</b><small>несколько тканей</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Организм</b><small>единая система</small></div></div>',
-      "art-map":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Композиция</b><small>расположение</small></div><div class="scheme-tile"><b>Линия</b><small>направление</small></div><div class="scheme-tile"><b>Цвет</b><small>настроение</small></div><div class="scheme-tile"><b>Свет</b><small>объём</small></div><div class="scheme-tile"><b>Пространство</b><small>глубина</small></div></div>',
-      "music-map":
-        '<div class="scheme-grid scheme-grid-5"><div class="scheme-tile"><b>Мелодия</b><small>звуковой образ</small></div><div class="scheme-tile"><b>Ритм</b><small>организация времени</small></div><div class="scheme-tile"><b>Темп</b><small>скорость</small></div><div class="scheme-tile"><b>Динамика</b><small>громкость</small></div><div class="scheme-tile"><b>Тембр</b><small>окраска звука</small></div></div>',
-      "technology-map":
-        '<div class="scheme-steps"><div><span>1</span><b>Поставь задачу</b></div><div><span>2</span><b>Сделай эскиз и план</b></div><div><span>3</span><b>Выбери материалы</b></div><div><span>4</span><b>Изготовь изделие безопасно</b></div><div><span>5</span><b>Проверь и улучши</b></div></div>',
-      "pe-map":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Разминка</b><small>подготовка</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Техника</b><small>правильное движение</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Нагрузка</b><small>по силам</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Восстановление</b><small>отдых и вода</small></div></div>',
-      "art-composition":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Крупные формы</b><small>основа композиции</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Зрительный центр</b><small>главное в изображении</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Ритм</b><small>повтор и чередование</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Тон</b><small>свет и тень</small></div></div><div class="scheme-caption">Сначала выстрой большие отношения, затем уточняй детали.</div>',
-      "portrait-analysis":
-        '<div class="scheme-steps"><div><span>1</span><b>Наблюдение</b><small>поза, взгляд, свет, фон</small></div><div><span>2</span><b>Детали</b><small>что именно видно</small></div><div><span>3</span><b>Интерпретация</b><small>как создаётся образ</small></div><div><span>4</span><b>Вывод</b><small>подтверждённый изображением</small></div></div>',
-      "folk-music":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Традиция</b><small>регион и сообщество</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Назначение</b><small>праздник, труд, обряд, игра</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Исполнение</b><small>голос, ритм, инструменты</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Память</b><small>передача традиции</small></div></div>',
-      "orchestra-instruments":
-        '<div class="scheme-grid"><div class="scheme-tile"><b>Струнные</b><small>скрипка, альт, виолончель</small></div><div class="scheme-tile"><b>Деревянные духовые</b><small>флейта, гобой, кларнет</small></div><div class="scheme-tile"><b>Медные духовые</b><small>труба, валторна, туба</small></div><div class="scheme-tile"><b>Ударные</b><small>литавры, барабаны, тарелки</small></div><div class="scheme-tile"><b>Дирижёр</b><small>согласует исполнение</small></div></div>',
-      "mechanisms":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Вход</b><small>движение или усилие</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Механизм</b><small>передаёт или изменяет</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Выход</b><small>нужное движение</small></div></div><div class="scheme-caption">Механизм не создаёт энергию, а меняет способ передачи движения и усилия.</div>',
-      "flowchart-logic":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Начало</b><small>овал</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Действие</b><small>прямоугольник</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Условие?</b><small>ромб · да / нет</small></div></div><div class="scheme-caption">Стрелки показывают порядок выполнения и переход между ветвями алгоритма.</div>',
-      "project-stages":
-        '<div class="scheme-steps"><div><span>1</span><b>Проблема и цель</b></div><div><span>2</span><b>Задачи и требования</b></div><div><span>3</span><b>План и модель</b></div><div><span>4</span><b>Создание и проверка</b></div><div><span>5</span><b>Улучшение и защита</b></div></div>',
-      "fitness-self-check":
-        '<div class="scheme-columns scheme-columns-3"><div class="scheme-panel scheme-panel-blue"><b>До занятия</b><strong>Готовность</strong><small>самочувствие, сон, настроение</small></div><div class="scheme-panel scheme-panel-lilac"><b>Во время</b><strong>Контроль</strong><small>дыхание, техника, ощущение нагрузки</small></div><div class="scheme-panel scheme-panel-peach"><b>После</b><strong>Восстановление</strong><small>усталость и изменения состояния</small></div></div>',
-      "training-recovery":
-        '<div class="scheme-flow"><div class="scheme-node"><b>План</b><small>цель и посильная нагрузка</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Занятие</b><small>разминка и основная часть</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Отдых</b><small>сон и восстановление</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Оценка</b><small>самочувствие и коррекция</small></div></div>',
-      "english-family-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Family</b><strong>parents · cousin · aunt</strong><small>Кто входит в семью</small></div><div class=\"scheme-panel scheme-panel-lilac\"><b>Appearance</b><strong>tall · curly hair</strong><small>Как выглядит человек</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Possession</b><strong>Anna’s brother</strong><small>Кому что принадлежит</small></div></div>",
-      "english-personal-map":
-        "<div class=\"scheme-grid\"><div class=\"scheme-tile\"><b>Who?</b><small>имя</small></div><div class=\"scheme-tile\"><b>How old?</b><small>возраст</small></div><div class=\"scheme-tile\"><b>Where from?</b><small>страна</small></div><div class=\"scheme-tile\"><b>Whose?</b><small>принадлежность</small></div><div class=\"scheme-tile\"><b>To be</b><small>am · is · are</small></div></div>",
-      "english-country-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Country</b><small>страна</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>Capital</b><small>столица</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Language</b><small>язык</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Location</b><small>где находится</small></div></div>",
-      "english-celebration-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Every year</b><strong>Present Simple</strong><small>повторяющаяся традиция</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Right now</b><strong>Present Continuous</strong><small>подготовка в процессе</small></div></div>",
-      "english-home-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>There is</b><strong>one / uncountable</strong><small>There is a desk</small></div><div class=\"scheme-panel scheme-panel-lilac\"><b>There are</b><strong>plural</strong><small>There are two chairs</small></div></div><div class=\"scheme-caption\">Затем добавь предлог места: next to, between, opposite.</div>",
-      "english-directions-map":
-        "<div class=\"scheme-steps\"><div><span>1</span><b>Start point</b><small>откуда идём</small></div><div><span>2</span><b>Landmark</b><small>ориентир</small></div><div><span>3</span><b>Direction</b><small>turn left / right</small></div><div><span>4</span><b>Destination</b><small>куда прийти</small></div></div>",
-      "english-road-map":
-        "<div class=\"scheme-columns scheme-columns-3\"><div class=\"scheme-panel scheme-panel-blue\"><b>Must</b><strong>обязан</strong><small>Wear a helmet</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Mustn’t</b><strong>запрещено</strong><small>Don’t run</small></div><div class=\"scheme-panel scheme-panel-lilac\"><b>Imperative</b><strong>инструкция</strong><small>Stop! Look!</small></div></div>",
-      "english-transport-map":
-        "<div class=\"scheme-grid\"><div class=\"scheme-tile\"><b>by bus</b><small>транспорт</small></div><div class=\"scheme-tile\"><b>by train</b><small>транспорт</small></div><div class=\"scheme-tile\"><b>by car</b><small>транспорт</small></div><div class=\"scheme-tile\"><b>on foot</b><small>пешком</small></div><div class=\"scheme-tile\"><b>leaves</b><small>расписание</small></div></div>",
-      "english-comparison-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>fast</b><small>обычная форма</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>faster than</b><small>сравнение двух</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>the fastest</b><small>самый быстрый</small></div></div>",
-      "english-routine-map":
-        "<div class=\"scheme-steps\"><div><span>1</span><b>Get up</b></div><div><span>2</span><b>Have breakfast</b></div><div><span>3</span><b>Go to school</b></div><div><span>4</span><b>Do homework</b></div><div><span>5</span><b>Go to bed</b></div></div>",
-      "english-suggestion-map":
-        "<div class=\"scheme-grid\"><div class=\"scheme-tile\"><b>Let’s</b><small>+ verb</small></div><div class=\"scheme-tile\"><b>Shall we</b><small>+ verb?</small></div><div class=\"scheme-tile\"><b>Why don’t we</b><small>+ verb?</small></div><div class=\"scheme-tile\"><b>How about</b><small>+ -ing?</small></div><div class=\"scheme-tile\"><b>What about</b><small>+ -ing?</small></div></div>",
-      "english-day-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>First</b><small>начало</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>Then</b><small>события</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>After that</b><small>продолжение</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Finally</b><small>завершение</small></div></div>",
-      "english-festive-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Habit / tradition</b><strong>Present Simple</strong><small>We celebrate every year</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Happening now</b><strong>Present Continuous</strong><small>We are preparing now</small></div></div>",
-      "english-invitation-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Invitation</b><small>Would you like to…?</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>Accept</b><small>I’d love to!</small></div><span class=\"scheme-arrow\">or</span><div class=\"scheme-node\"><b>Decline</b><small>I’m sorry, but…</small></div></div>",
-      "english-special-days-map":
-        "<div class=\"scheme-grid\"><div class=\"scheme-tile\"><b>every year</b><small>обычай</small></div><div class=\"scheme-tile\"><b>last year</b><small>прошлое</small></div><div class=\"scheme-tile\"><b>date</b><small>порядковое число</small></div><div class=\"scheme-tile\"><b>tradition</b><small>обычай</small></div><div class=\"scheme-tile\"><b>event</b><small>событие</small></div></div>",
-      "english-hobby-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Hobby</b><small>reading / drawing</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>Enjoy + -ing</b><small>I enjoy reading</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Reason</b><small>because…</small></div></div>",
-      "english-sport-map":
-        "<div class=\"scheme-grid\"><div class=\"scheme-tile\"><b>play</b><small>football / chess</small></div><div class=\"scheme-tile\"><b>do</b><small>gymnastics / yoga</small></div><div class=\"scheme-tile\"><b>go</b><small>swimming / cycling</small></div><div class=\"scheme-tile\"><b>can</b><small>умею</small></div><div class=\"scheme-tile\"><b>can’t</b><small>не умею</small></div></div>",
-      "english-leisure-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Always</b><small>всегда</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>Usually / often</b><small>обычно / часто</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Sometimes</b><small>иногда</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Never</b><small>никогда</small></div></div>",
-      "english-past-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Past marker</b><small>yesterday / ago</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>Past form</b><small>worked / went</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Completed event</b><small>событие завершено</small></div></div>",
-      "english-halloween-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Statement</b><strong>They dressed up.</strong><small>V2 / -ed</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Question</b><strong>Did they dress up?</strong><small>did + base verb</small></div><div class=\"scheme-panel scheme-panel-lilac\"><b>Negative</b><strong>They didn’t dress.</strong><small>didn’t + base verb</small></div></div>",
-      "english-biography-map":
-        "<div class=\"scheme-steps\"><div><span>1</span><b>Born</b><small>date and place</small></div><div><span>2</span><b>Early life</b><small>background</small></div><div><span>3</span><b>Achievement</b><small>important event</small></div><div><span>4</span><b>Importance</b><small>why remembered</small></div></div>",
-      "english-rules-map":
-        "<div class=\"scheme-columns scheme-columns-3\"><div class=\"scheme-panel scheme-panel-blue\"><b>Must / have to</b><strong>обязан</strong><small>необходимость</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Mustn’t</b><strong>запрещено</strong><small>нельзя</small></div><div class=\"scheme-panel scheme-panel-lilac\"><b>Don’t have to</b><strong>не обязательно</strong><small>нет необходимости</small></div></div>",
-      "english-shall-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Shall we…?</b><small>предложение</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>That’s a good idea!</b><small>согласие</small></div><span class=\"scheme-arrow\">or</span><div class=\"scheme-node\"><b>How about…?</b><small>альтернатива</small></div></div>",
-      "english-imperative-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Positive</b><strong>Keep the door closed.</strong><small>verb first</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Negative</b><strong>Don’t touch.</strong><small>don’t + verb</small></div></div>",
-      "english-food-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Countable</b><strong>apples / eggs</strong><small>many, a few</small></div><div class=\"scheme-panel scheme-panel-lilac\"><b>Uncountable</b><strong>bread / milk</strong><small>much, a little</small></div></div>",
-      "english-menu-map":
-        "<div class=\"scheme-grid\"><div class=\"scheme-tile\"><b>How many?</b><small>countable plural</small></div><div class=\"scheme-tile\"><b>How much?</b><small>uncountable / price</small></div><div class=\"scheme-tile\"><b>some</b><small>often affirmative</small></div><div class=\"scheme-tile\"><b>any</b><small>questions / negatives</small></div><div class=\"scheme-tile\"><b>I’d like</b><small>polite order</small></div></div>",
-      "english-recipe-map":
-        "<div class=\"scheme-steps\"><div><span>1</span><b>Ingredients</b><small>what you need</small></div><div><span>2</span><b>First</b><small>prepare</small></div><div><span>3</span><b>Next / then</b><small>cook and mix</small></div><div><span>4</span><b>Finally</b><small>serve</small></div></div>",
-      "english-future-map":
-        "<div class=\"scheme-columns\"><div class=\"scheme-panel scheme-panel-blue\"><b>Be going to</b><strong>planned intention</strong><small>решение принято заранее</small></div><div class=\"scheme-panel scheme-panel-peach\"><b>Will</b><strong>spontaneous decision</strong><small>обещание / мнение</small></div></div>",
-      "english-weather-map":
-        "<div class=\"scheme-flow\"><div class=\"scheme-node\"><b>Weather words</b><small>sunny · windy · cloudy</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node scheme-node-accent\"><b>It is…</b><small>сейчас</small></div><span class=\"scheme-arrow\">→</span><div class=\"scheme-node\"><b>Going to</b><small>прогноз по признакам</small></div></div>",
-      "english-weekend-map":
-        "<div class=\"scheme-steps\"><div><span>1</span><b>Greeting</b></div><div><span>2</span><b>Arrangement</b><small>Present Continuous</small></div><div><span>3</span><b>Intention</b><small>going to</small></div><div><span>4</span><b>Question and sign-off</b></div></div>",
-      "study-map":
-        '<div class="scheme-flow"><div class="scheme-node"><b>Понятие</b><small>что изучаем</small></div><span class="scheme-arrow">→</span><div class="scheme-node scheme-node-accent"><b>Признаки</b><small>как распознать</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Пример</b><small>как работает</small></div><span class="scheme-arrow">→</span><div class="scheme-node"><b>Вывод</b><small>что запомнить</small></div></div>',
-      "study-steps":
-        '<div class="scheme-steps"><div><span>1</span><b>Прочитай условие и выдели главное</b></div><div><span>2</span><b>Определи понятие или правило</b></div><div><span>3</span><b>Примени его к примеру</b></div><div><span>4</span><b>Проверь результат и объясни вывод</b></div></div>'
-    };
-    return key&&diagrams[key]?'<figure class="original-scheme"><figcaption>СХЕМА ДЛЯ ЗАПОМИНАНИЯ</figcaption>'+diagrams[key]+'</figure>':'';
+  function render() {
+    const pages={home:homePage,courses:coursesPage,books:booksPage,library:libraryPage,progress:progressPage,subject:subjectPage,unit:unitPage,lesson:lessonPage,quiz:quizPage};
+    const titles={home:"Выбор класса",courses:"Выбор предмета",books:"Выбор учебника",library:"Библиотека учебников",progress:"Мой прогресс",subject:"Выбор раздела",unit:"Выбор урока",lesson:currentTopic()?currentTopic().title:"Урок",quiz:"Проверочная работа"};
+    breadcrumb.textContent=titles[state.page]||titles.home;
+    root.innerHTML=(pages[state.page]||homePage)();
+    document.querySelectorAll(".nav-item").forEach(function(btn){
+      const active=state.page==="home"?"home":(["courses","books","subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
+      btn.classList.toggle("active",btn.dataset.page===active);
+    });
   }
   function renderTheoryArticle(article,index,total,subject,unitIndex,topicIndex,articles) {
     const kindLabels={theory:"ТЕОРИЯ И ПОНЯТИЯ",practice:"ПРИМЕНЕНИЕ И ПРИМЕРЫ",review:"ЗАКРЕПЛЕНИЕ"};
@@ -630,17 +503,25 @@
     render();
   }
   function chooseGrade(grade) {
-    state.grade=grade;
+    if (Number(grade)!==6) {
+      notify("Пока полностью подготовлен только 6 класс. Остальные классы появятся после подготовки учебных программ.");
+      return;
+    }
+    state.grade=6;
     state.subjectId=null;
-    state.page="home";
+    state.unitIndex=0;
+    state.topicIndex=0;
+    state.page="courses";
     save();
     render();
   }
   function chooseSubject(id) {
+    if(!subjectById(id))return;
     state.subjectId=id;
     state.unitIndex=0;
     state.topicIndex=0;
-    state.page="subject";
+    state.selectedTheoryArticle=null;
+    state.page="books";
     render();
   }
   function openUnit(index) {
@@ -672,14 +553,22 @@
     return booksFor(subject).find(function(book){return (book.id||"main")===id;}) || subject.book;
   }
   function chooseBook(subjectId,bookId) {
+    const subject=subjectById(subjectId);
+    if(!subject)return;
     if(subjectId==="english"&&bookId==="english-advanced"){
-      notify("Для углублённой линии «Звёздный английский» ещё готовится отдельный курс. Сейчас доступен базовый Spotlight 6.");
+      notify("Для углублённой линии «Звёздный английский» ещё готовится отдельная программа. Сейчас доступен базовый Spotlight 6.");
       return;
     }
+    const available=booksFor(subject).find(function(book){return (book.id||"main")===bookId;});
+    if(!available)return;
     state.selectedBooks[subjectId]=bookId;
+    state.unitIndex=0;
+    state.topicIndex=0;
+    state.selectedTheoryArticle=null;
+    state.lessonTab="theory";
+    state.page="subject";
     save();
     render();
-    notify("Учебник выбран для этого курса.");
   }
   function curriculumForBook(book) {
     return BOOK_MAP.books.find(function(item){return item.id && item.id===book.id;}) ||
@@ -707,12 +596,59 @@
     return '<article class="library-card">'+bookCover(book,false)+'<div class="library-info">'+badge+'<h3>'+esc(book.title)+'</h3><p>'+esc(book.authors)+'</p><small>'+esc(book.publisher)+' · '+esc(book.year)+'</small><div class="book-meta-row"><span>ISBN: '+esc(book.isbn||"не указан")+'</span></div><div class="book-status">'+esc(book.fpu)+'</div><div class="book-meta-row"><strong>'+esc(curriculum.label)+'</strong>'+(curriculum.count?' · '+curriculum.count+' тем в карте':'')+'</div>'+(book.cover?'':'<div class="book-meta-row">Обложка уточняется</div>')+'<a class="text-link" href="'+esc(book.source)+'" target="_blank" rel="noopener noreferrer">Карточка источника ↗</a>'+action+'</div></article>';
   }
   function gradeGrid() {
-    let html='<div class="grade-grid">';
+    let html='<div class="grade-grid">'; 
     [6,7,8,9].forEach(function(g){
-      html+='<button class="grade-card '+(state.grade===g?'selected':'')+'" data-grade="'+g+'"><span class="grade-arrow">↗</span><div class="grade-number">'+g+'</div><div class="grade-label">класс</div></button>';
+      const available=g===6;
+      html+='<button class="grade-card '+(available?'grade-card-ready':'grade-card-soon')+'" data-grade="'+(available?g:'')+'" '+(available?'':'disabled')+'>'+
+        '<span class="grade-arrow">'+(available?'↗':'◷')+'</span>'+
+        '<div class="grade-number">'+g+'</div><div class="grade-label">класс</div>'+
+        '<span class="grade-status">'+(available?'Каталог доступен':'Готовится')+'</span></button>';
     });
     return html+'</div>';
   }
+  function journeyNav(active) {
+    const steps=[
+      {label:"Класс",page:"home"},
+      {label:"Предмет",page:"courses"},
+      {label:"Учебник",page:"books"},
+      {label:"Раздел",page:"subject"},
+      {label:"Урок",page:"unit"}
+    ];
+    return '<nav class="journey-nav" aria-label="Маршрут обучения">'+steps.map(function(step,index){
+      const current=index===active;
+      const complete=index<active;
+      return '<button class="journey-step '+(current?'is-current':(complete?'is-complete':'is-future'))+'" '+(index<=active?'data-page="'+step.page+'"':'disabled')+(current?' aria-current="step"':'')+'>'+
+        '<span class="journey-step-number">'+(complete?'✓':String(index+1))+'</span><span class="journey-step-label">'+step.label+'</span></button>';
+    }).join('<span class="journey-connector"></span>')+'</nav>';
+  }
+  function bookChoiceCard(subject,book) {
+    const bookId=book.id||"main";
+    const supported=!(subject.id==="english"&&bookId==="english-advanced");
+    const selected=(state.selectedBooks[subject.id]||"main")===bookId;
+    const curriculum=curriculumStatus(book);
+    return '<article class="learning-book-card '+(selected?'is-selected':'')+'">'+
+      bookCover(book,true)+
+      '<div class="learning-book-copy"><div class="learning-book-topline"><span class="eyebrow">'+esc(subject.name.toUpperCase())+'</span>'+
+      (selected&&supported?'<span class="learning-selected-mark">Выбран</span>':'')+'</div>'+
+      '<h2>'+esc(book.title)+'</h2>'+
+      '<p class="learning-book-authors">'+esc(book.authors||"Авторский коллектив не указан")+'</p>'+
+      '<div class="learning-book-publisher">'+esc(book.publisher||"Издательство не указано")+' · '+esc(book.year||"")+'</div>'+
+      '<div class="book-status">'+esc(curriculum.label)+'</div>'+
+      '<p class="learning-book-note">'+esc(book.note||"")+'</p>'+
+      (supported?'<button class="btn '+(selected?'outline':'')+'" data-book-choice="'+esc(subject.id)+'::'+esc(bookId)+'">'+(selected?'Продолжить с этим учебником':'Выбрать этот учебник')+' →</button>':'<button class="btn outline" disabled>Курс готовится</button>')+
+      '<a class="text-link" href="'+esc(book.source||"#")+'" target="_blank" rel="noopener noreferrer">Карточка издателя ↗</a></div></article>';
+  }
+  function booksPage() {
+    const s=currentSubject();
+    if(!s)return coursesPage();
+    const available=booksFor(s);
+    return journeyNav(2)+
+      '<button class="back-link" data-page="courses">← Все предметы</button>'+
+      header("Выбери учебник",s.name+" · выбери издание, по которому учишься.",available.length+" "+(available.length===1?"вариант":"варианта"))+
+      '<div class="learning-book-list">'+available.map(function(book){return bookChoiceCard(s,book);}).join("")+'</div>'+
+      '<section class="section notice">Выбранный учебник будет закреплён за этим предметом. Если у издания есть отдельная программа, она не подменяется материалами другой учебной линии.</section>';
+  }
+
     function statsMarkup() {
     return '<div class="stats-row">'+
       '<div class="stat-card"><div class="stat-icon">◎</div><div><div class="stat-value">'+state.progress.completedTopics+'</div><div class="stat-label">тем сдано по тесту</div></div></div>'+
@@ -726,23 +662,19 @@
       '<span class="subject-meta"><strong>'+esc(subject.name)+'</strong><small>'+total+' тем · '+done+' тестов сдано</small></span><span class="subject-arrow">›</span></button>';
   }
   function header(title, subtitle, badge) {
-    return '<div class="page-heading"><div><div class="eyebrow">6 КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
+    return '<div class="page-heading"><div><div class="eyebrow">'+state.grade+' КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
   }
   function homePage() {
-    if (state.grade!==6) {
-      return '<section class="hero"><div class="hero-copy"><div class="eyebrow">ЗНАРИУМ · ОБУЧЕНИЕ</div><h1>Начинаем с шестого класса.</h1><p>Курсы 7–9 классов будут подключаться после проверки учебников и программ. Каталог 6 класса уже доступен.</p><button class="btn light" data-grade="6">Открыть 6 класс →</button></div><div class="hero-art"><div class="hero-book">З</div></div></section>'+
-      '<section class="section">'+gradeGrid()+'</section>';
-    }
-    return '<section class="hero"><div class="hero-copy"><div class="eyebrow">ТВОЯ УЧЕБНАЯ СРЕДА</div><h1>Учись с пониманием.<br>Проверяй себя.</h1><p>Учебный маршрут по основным темам 6 класса: учебники, отдельные теоретические материалы, наглядные схемы, практика и тесты.</p><button class="btn light" data-page="courses">Открыть предметы <span>→</span></button></div><div class="hero-art"><span class="hero-spark one">✦</span><div class="hero-book">З</div><span class="hero-spark two">✧</span></div></section>'+
-      '<section class="section"><div class="section-head"><div><h2>Твой класс</h2><p>Сейчас доступен каталог 6 класса.</p></div><span class="pill">6–9 классы</span></div>'+gradeGrid()+'</section>'+
-      '<section class="section"><div class="section-head"><div><h2>Прогресс обучения</h2><p>Результаты сохраняются на этом устройстве.</p></div><button class="text-link" data-page="progress">Подробно →</button></div>'+statsMarkup()+'</section>'+
-      '<section class="section"><div class="section-head"><div><h2>Предметы 6 класса</h2><p>'+DATA.subjects.length+' учебных направлений · '+DATA.subjects.reduce(function(n,s){return n+s.units.reduce(function(m,u){return m+u.topics.length;},0);},0)+' тем с проверочными заданиями.</p></div><button class="text-link" data-page="courses">Весь каталог →</button></div><div class="subject-grid">'+DATA.subjects.map(subjectCard).join("")+'</div></section>'+
-      '<section class="section notice"><strong>Основа курса:</strong> федеральная образовательная программа. Объяснения, примеры и тесты созданы для Знариума самостоятельно. Содержание может отличаться от порядка параграфов конкретного учебника.</section>';
+    return journeyNav(0)+
+      '<section class="selection-intro"><div class="eyebrow">ШАГ 1 · НАЧАЛО ОБУЧЕНИЯ</div><h1>Выбери класс</h1><p>Сначала выбери свой класс. Затем откроется каталог предметов, учебников и уроков.</p></section>'+
+      gradeGrid()+
+      '<section class="section notice"><strong>Сейчас доступен:</strong> полный учебный маршрут 6 класса. Курсы остальных классов появятся после подготовки и проверки программ.</section>';
   }
   function coursesPage() {
-    return header("Предметы 6 класса","Открой предмет, выбери учебник и переходи к разделам и урокам.",DATA.subjects.length+" предметов")+
-      '<div class="subject-grid">'+DATA.subjects.map(subjectCard).join("")+'</div>'+
-      '<section class="section notice"><strong>Школьная программа:</strong> состав дополнительных предметов зависит от учебного плана. Каталог обязательных направлений не подменяется региональными и школьными курсами.</section>';
+    return journeyNav(1)+
+      '<button class="back-link" data-page="home">← Выбор класса</button>'+
+      header("Выбери предмет","Шаг 2. Выбери предмет, по которому хочешь заниматься.",DATA.subjects.length+" предметов")+
+      '<div class="subject-grid">'+DATA.subjects.map(subjectCard).join("")+'</div>';
   }
   function libraryPage() {
     const extrasList=(DATA.additionalBooks||[]).filter(function(book){return !String(book.category||"").includes("региональный учебник");});
@@ -766,25 +698,26 @@
       const count=u.topics.length;
       const done=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,ui,ti)?1:0);},0);
       const percent=Math.round(done/Math.max(1,count)*100);
-      return '<button class="unit-card" data-unit="'+ui+'"><span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span><span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' тем · '+done+' тестов сдано</small><span class="mini-progress"><i style="width:'+percent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
+      return '<button class="unit-card" data-unit="'+ui+'"><span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span><span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' уроков · '+done+' пройдено</small><span class="mini-progress"><i style="width:'+percent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
     }).join("");
-    return '<button class="back-link" data-page="courses">← Все предметы</button>'+
-      header(s.name,s.description,s.units.length+" раздела")+
-      '<div class="subject-book-panel">'+bookCover(b,false)+'<div class="book-panel-info"><div class="eyebrow">УЧЕБНИК ДЛЯ КУРСА</div><h2>'+esc(b.title)+'</h2><p>'+esc(b.authors)+'</p><p class="book-publisher">'+esc(b.publisher)+' · '+esc(b.year)+'</p><div class="book-status">'+esc(b.fpu)+'</div><p class="book-note">'+esc(b.note)+'</p><div class="button-row"><a class="btn outline" href="'+esc(b.source)+'" target="_blank" rel="noopener noreferrer">Источник издателя ↗</a><button class="btn" data-unit="0">Начать курс →</button></div></div></div>'+
-      '<section class="section"><div class="section-head"><div><h2>Разделы курса</h2><p>В каждом разделе темы разложены на отдельные теоретические материалы, примеры, схемы и проверочные задания.</p></div></div><div class="unit-list">'+units+'</div></section>';
+    return journeyNav(3)+
+      '<button class="back-link" data-page="books">← Выбор учебника</button>'+
+      header("Выбери раздел",s.name+" · "+b.title,s.units.length+" раздела")+
+      '<div class="selected-book-strip">'+bookCover(b,true)+'<div><div class="eyebrow">ТВОЙ УЧЕБНИК</div><strong>'+esc(b.title)+'</strong><small>'+esc(b.authors||"")+'</small><button class="text-link" data-page="books">Сменить учебник</button></div></div>'+
+      '<section class="section"><div class="section-head"><div><h2>Разделы учебника</h2><p>Выбери нужный раздел, чтобы открыть список уроков.</p></div></div><div class="unit-list">'+units+'</div></section>';
   }
     function unitPage() {
     const s=currentSubject(),u=currentUnit(); if(!s||!u)return coursesPage();
     const rows=u.topics.map(function(t,ti){
       const done=topicIsDone(s.id,state.unitIndex,ti);
       const materials=getTheoryArticles(s,state.unitIndex,ti,t).length;
-      return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' теоретических материалов · '+t.questions.length+' вопросов · '+(done?'тест сдан':'тест не сдан')+'</small></span><span class="subject-arrow">›</span></button>';
+      return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' материалов · '+t.questions.length+' вопросов · '+(done?'тест сдан':'не пройден')+'</small></span><span class="subject-arrow">›</span></button>';
     }).join("");
     const allQuestions=u.topics.reduce(function(n,t){return n+t.questions.length;},0);
-    const allMaterials=u.topics.reduce(function(n,t,ti){return n+getTheoryArticles(s,state.unitIndex,ti,t).length;},0);
-    return '<button class="back-link" data-page="subject">← '+esc(s.name)+'</button>'+
-      header(u.title,"Раздел курса · "+s.name,u.topics.length+" тем")+
-      '<div class="unit-intro"><div><strong>Содержание раздела</strong><p>'+u.topics.length+' тем, '+allMaterials+' отдельных теоретических материалов, доступных без отметок о прочтении.</p></div><button class="btn" data-unit-test="1">Итоговый тест · '+allQuestions+' вопросов</button></div>'+
+    return journeyNav(4)+
+      '<button class="back-link" data-page="subject">← Все разделы</button>'+
+      header("Выбери урок",u.title+" · "+s.name,u.topics.length+" уроков")+
+      '<div class="unit-intro"><div><strong>Уроки раздела</strong><p>Выбери тему для изучения. Внутри каждого урока можно переключаться между теорией, практикой и тестом.</p></div><button class="btn" data-unit-test="1">Тест по разделу · '+allQuestions+' вопросов</button></div>'+
       '<div class="topic-list-large">'+rows+'</div>';
   }
 
@@ -927,7 +860,7 @@
         '<button class="btn test-start" data-topic-test="1">Начать тест по теме →</button>'+
         '<p class="test-separation">Теоретические материалы, практика и результат теста существуют отдельно. К объяснениям можно вернуться в любой момент.</p>';
     }
-    return '<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
+    return journeyNav(4)+'<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
       '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Тема '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
       '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
       '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Тест</span><strong>'+(done?'Сдан ✓':'Не сдан')+'</strong></div></div>'+
@@ -956,7 +889,7 @@
   function quizPage() {
     const quiz=state.quiz;if(!quiz)return coursesPage();
     const s=subjectById(quiz.subjectId);
-    let html='<button class="back-link" data-page="'+(quiz.kind==="topic"?"lesson":"unit")+'">← Вернуться к материалу</button>'+
+    let html=journeyNav(4)+'<button class="back-link" data-page="'+(quiz.kind==="topic"?"lesson":"unit")+'">← Вернуться к материалу</button>'+
       '<div class="quiz-header"><div><div class="eyebrow">ПРОВЕРОЧНАЯ РАБОТА</div><h1>'+esc(quiz.title)+'</h1><p class="subtitle">'+(quiz.kind==="topic"?"Тест по одной теме":"Итоговая проверка раздела · "+esc(s.name))+'</p></div><span class="pill">'+quiz.questions.length+' вопросов</span></div>';
     if(quiz.saved) {
       const good=quiz.questions.reduce(function(n,q,i){return n+(state.answers[i]===q.answer?1:0);},0);
