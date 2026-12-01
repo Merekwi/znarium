@@ -433,6 +433,81 @@
     }
     return articles;
   }
+  function renderTheoryDiagram(diagramId) {
+    if(!diagramId)return "";
+    const diagrams={
+      "math-map":{
+        title:"Как работать с математическим материалом",
+        nodes:[["Условие","Выдели данные и вопрос"],["Правило","Выбери нужное свойство или формулу"],["Решение","Выполни действия по порядку"],["Проверка","Оцени ответ и проверь вычисления"]],
+        caption:"От понимания условия к обоснованному результату."
+      },
+      "language-map":{
+        title:"Как анализировать языковое явление",
+        nodes:[["Контекст","Прочитай слово или предложение"],["Признак","Найди нужную языковую особенность"],["Правило","Определи подходящее правило"],["Применение","Объясни написание или форму"]],
+        caption:"Языковое правило лучше проверять на примере в контексте."
+      },
+      "english-map":{
+        title:"Как строится языковая практика",
+        nodes:[["Ситуация","Пойми, о чём нужно сказать"],["Модель","Выбери выражение или грамматическую форму"],["Пример","Составь собственную фразу"],["Общение","Используй её в подходящем контексте"]],
+        caption:"Слова и грамматика закрепляются через осмысленное использование."
+      },
+      "history-map":{
+        title:"Как разбирать историческое событие",
+        nodes:[["Предпосылки","Что происходило раньше"],["Событие","Что именно произошло"],["Последствия","Что изменилось после"],["Оценка","Почему событие важно"]],
+        caption:"Исторические факты связываются в причинно-следственную цепочку."
+      },
+      "geography-map":{
+        title:"Как изучать географический объект",
+        nodes:[["Положение","Где расположен объект"],["Особенности","Каковы его свойства"],["Причины","Почему они возникли"],["Связи","Как объект влияет на другие процессы"]],
+        caption:"Место, природные условия и взаимосвязи помогают объяснить географию."
+      },
+      "biology-map":{
+        title:"Как объяснять биологический процесс",
+        nodes:[["Структура","Какие части участвуют"],["Функция","Что делает каждая часть"],["Процесс","Как они взаимодействуют"],["Результат","К чему приводит взаимодействие"]],
+        caption:"В биологии строение часто помогает понять функцию."
+      },
+      "literature-map":{
+        title:"Как анализировать произведение",
+        nodes:[["Текст","Найди эпизод или деталь"],["Наблюдение","Определи, что изображено"],["Смысл","Объясни авторский приём"],["Вывод","Подкрепи мысль текстом"]],
+        caption:"Вывод об авторском замысле должен опираться на текст."
+      },
+      "art-map":{
+        title:"Как анализировать художественную работу",
+        nodes:[["Наблюдение","Заметь детали и композицию"],["Средства","Определи цвет, форму и ритм"],["Впечатление","Объясни их действие"],["Интерпретация","Сформулируй обоснованный вывод"]],
+        caption:"Визуальный анализ соединяет наблюдение и объяснение."
+      },
+      "music-map":{
+        title:"Как слушать и анализировать музыку",
+        nodes:[["Слушание","Заметь характер произведения"],["Средства","Определи темп, ритм и динамику"],["Изменения","Проследи развитие музыки"],["Вывод","Объясни созданное впечатление"]],
+        caption:"Музыкальное впечатление можно раскрыть через выразительные средства."
+      },
+      "technology-map":{
+        title:"Как выполнять практический проект",
+        nodes:[["Задача","Определи цель и требования"],["План","Подбери материалы и инструменты"],["Работа","Выполни этапы безопасно"],["Оценка","Проверь качество результата"]],
+        caption:"Планирование и проверка делают практическую работу осознанной."
+      },
+      "pe-map":{
+        title:"Как организовать физическую нагрузку",
+        nodes:[["Подготовка","Оцени самочувствие и разомнись"],["Техника","Выполняй движение правильно"],["Нагрузка","Соблюдай подходящий темп"],["Восстановление","Заверши упражнение спокойно"]],
+        caption:"Безопасная нагрузка учитывает технику, состояние и восстановление."
+      },
+      "study-map":{
+        title:"Как освоить новую тему",
+        nodes:[["Понять","Разберись в ключевой идее"],["Увидеть","Изучи конкретный пример"],["Применить","Выполни задание самостоятельно"],["Проверить","Объясни, почему ответ верен"]],
+        caption:"Надёжное понимание складывается из объяснения, примера и самостоятельной работы."
+      }
+    };
+    let diagram=diagrams[diagramId];
+    if(!diagram&&String(diagramId).indexOf("english-")===0)diagram=diagrams["english-map"];
+    if(!diagram&&String(diagramId).indexOf("history-")===0)diagram=diagrams["history-map"];
+    if(!diagram&&String(diagramId).indexOf("biology-")===0)diagram=diagrams["biology-map"];
+    if(!diagram)diagram=diagrams["study-map"];
+    const nodes=diagram.nodes.map(function(node,index){
+      return (index?'<span class="scheme-arrow" aria-hidden="true">→</span>':"")+
+        '<div class="scheme-node '+(index===1?'scheme-node-accent':'')+'"><b>'+esc(node[0])+'</b><small>'+esc(node[1])+'</small></div>';
+    }).join("");
+    return '<figure class="original-scheme" aria-label="'+esc(diagram.title)+'"><figcaption>'+esc(diagram.title)+'</figcaption><div class="scheme-flow">'+nodes+'</div><div class="scheme-caption">'+esc(diagram.caption)+'</div></figure>';
+  }
   function renderTheoryArticle(article,index,total,subject,unitIndex,topicIndex,articles) {
     const kindLabels={theory:"ТЕОРИЯ И ПОНЯТИЯ",practice:"ПРИМЕНЕНИЕ И ПРИМЕРЫ",review:"ЗАКРЕПЛЕНИЕ"};
     const kind=String(article.kind||"theory");
@@ -454,9 +529,9 @@
       ?'<div class="theory-key-terms">'+article.keyTerms.map(function(term){return '<span>'+esc(term)+'</span>';}).join("")+'</div>':'';
     const next=articles[index+1];
     const nextButton=next
-      ?'<button class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>'
+      ?'<button type="button" class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>'
       :'<button class="btn soft" data-back-theory="1">Все материалы темы</button>';
-    return '<div class="theory-article-head"><button class="back-link" data-back-theory="1">← Все материалы темы</button><div class="theory-article-meta"><span class="eyebrow">'+esc(kindLabels[kind]||kindLabels.theory)+'</span><span class="theory-article-counter">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</span></div><h2>'+esc(article.title)+'</h2>'+(article.summary?'<p>'+esc(article.summary)+'</p>':'')+keyTerms+'</div>'+
+    return '<div class="theory-article-head"><button type="button" class="back-link" data-back-theory="1">← Все материалы темы</button><div class="theory-article-meta"><span class="eyebrow">'+esc(kindLabels[kind]||kindLabels.theory)+'</span><span class="theory-article-counter">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</span></div><h2>'+esc(article.title)+'</h2>'+(article.summary?'<p>'+esc(article.summary)+'</p>':'')+keyTerms+'</div>'+
       renderTheoryDiagram(article.diagram)+
       '<div class="theory-article-body">'+sections+example+takeaway+'</div>'+
       '<div class="theory-article-footer"><button class="btn outline" data-back-theory="1">← К списку теории</button>'+nextButton+'</div>';
@@ -478,7 +553,7 @@
       {id:"review",title:"Закрепление и самопроверка",description:"Типичные ошибки, способы запоминания и проверка понимания.",tag:"ЗАКРЕПЛЕНИЕ"}
     ];
     const card=function(article,index,tag){
-      return '<button class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small><em>Открыть материал <span>→</span></em></span></button>';
+      return '<button type="button" class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small><em>Открыть материал <span>→</span></em></span></button>';
     };
     const body=groups.map(function(group){
       const items=articles.filter(function(article){return classify(article)===group.id;});
