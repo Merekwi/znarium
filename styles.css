@@ -383,3 +383,15 @@
   .theory-article-counter{font-size:8px}
   .theory-comparison th,.theory-comparison td{padding:9px 10px;font-size:10px}
 }
+
+.theory-library-copy small{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+}
+.theory-library-card:focus-visible{
+  outline:3px solid rgba(112,101,218,.24);
+  outline-offset:3px;
+}
+.theory-group{scroll-margin-top:20px}
