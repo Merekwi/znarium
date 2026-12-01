@@ -656,8 +656,8 @@
   function renderTheoryLibrary(articles,subject,unitIndex,topicIndex) {
     const classify=function(article){
       const key=String(article.id||"")+" "+String(article.title||"");
-      if(/error|mistake|memory|self|check|review|ошибк|самопроверк|запомин|повторен/i.test(key))return "review";
-      if(/example|step|application|worked|practice|алгоритм|пример|применен|практик|разбор|решени/i.test(key))return "practice";
+      if(/error|mistake|memory|self|check|review|ошибк|самопроверк|запомин|повторен|итог|вывод|повтори/i.test(key))return "review";
+      if(/example|step|application|worked|practice|analysis|listening|design|progress|project|planning|алгоритм|пример|применен|практик|разбор|решени|анализ|слуша|сравнен|проект|планирован|защит|составлен|организ|прогресс|создан/i.test(key))return "practice";
       return "theory";
     };
     const groups=[
