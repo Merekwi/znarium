@@ -397,6 +397,7 @@
       seenBodies[body]=true;
       const firstParagraph=(article.sections||[]).reduce(function(all,section){return all.concat(section.paragraphs||[]);},[])[0]||"";
       article.summary=String(article.summary||firstParagraph).trim();
+      if(article.summary.length>190)article.summary=article.summary.slice(0,187).trimEnd()+"…";
       article.kind=article.kind||inferKind(article.id,article.title);
       if(!article.summary&&article.takeaway)article.summary=String(article.takeaway);
       articles.push(article);
