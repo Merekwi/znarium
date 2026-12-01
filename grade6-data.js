@@ -827,26 +827,6 @@
     ]
     }
   ];
-  /* Удаляем повторно добавленные темы, не входящие в карту оглавлений.
-     Индексы указаны до очистки; все исходные ссылки на 189 тем остаются неизменными. */
-  const duplicateTopicIndexes = {
-    russian: {1:[5,6],2:[3],4:[4,5]},
-    math: {0:[3],1:[7,8,9,10],2:[4],3:[6,7,8]},
-    "history-russia": {0:[4,5],1:[4,5],2:[4,5],3:[6,7,8,9]},
-    "world-history": {0:[3],1:[3],2:[4,5],3:[6,7,8,9],5:[0,1,2]},
-    geography: {0:[3],1:[5,6,7],2:[4],3:[4,5]},
-    biology: {0:[4,5],1:[7,8,9,10],2:[5,6,7],3:[4,5]}
-  };
-  subjects.forEach(function(subject){
-    const removeByUnit=duplicateTopicIndexes[subject.id]||{};
-    subject.units=subject.units.map(function(unit,unitIndex){
-      const remove=removeByUnit[unitIndex]||[];
-      return Object.assign({},unit,{
-        topics:unit.topics.filter(function(topic,topicIndex){return remove.indexOf(topicIndex)<0;})
-      });
-    }).filter(function(unit){return unit.topics.length>0;});
-  });
-
   const additionalBooks = [
     {
       id:"german-primary",
@@ -1296,6 +1276,27 @@
       ])
     ])
   );
+
+
+  /* Удаляем повторно добавленные темы, не входящие в карту оглавлений.
+     Индексы указаны до очистки; все исходные ссылки на 189 тем остаются неизменными. */
+  const duplicateTopicIndexes = {
+    russian: {1:[5,6],2:[3],4:[4,5]},
+    math: {0:[3],1:[7,8,9,10],2:[4],3:[6,7,8]},
+    "history-russia": {0:[4,5],1:[4,5],2:[4,5],3:[6,7,8,9]},
+    "world-history": {0:[3],1:[3],2:[4,5],3:[6,7,8,9],5:[0,1,2]},
+    geography: {0:[3],1:[5,6,7],2:[4],3:[4,5]},
+    biology: {0:[4,5],1:[7,8,9,10],2:[5,6,7],3:[4,5]}
+  };
+  subjects.forEach(function(subject){
+    const removeByUnit=duplicateTopicIndexes[subject.id]||{};
+    subject.units=subject.units.map(function(unit,unitIndex){
+      const remove=removeByUnit[unitIndex]||[];
+      return Object.assign({},unit,{
+        topics:unit.topics.filter(function(topic,topicIndex){return remove.indexOf(topicIndex)<0;})
+      });
+    }).filter(function(unit){return unit.topics.length>0;});
+  });
 
 
   /* Подробные авторские конспекты ключевых тем. Не являются копией учебника. */
