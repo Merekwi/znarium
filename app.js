@@ -436,6 +436,12 @@
 
   }
   function getTheoryArticles(subject,unitIndex,topicIndex,topic) {
+    const inferKind=function(id,title){
+      const label=String(id||"")+" "+String(title||"");
+      if(/error|mistake|memory|self|check|review|ошибк|самопроверк|запомин|повторен|итог|вывод|повтори/i.test(label))return "review";
+      if(/example|step|application|worked|practice|analysis|listening|design|progress|project|planning|алгоритм|пример|применен|практик|разбор|решени|анализ|слуша|сравнен|проект|планирован|защит|составлен|организ|прогресс|создан/i.test(label))return "practice";
+      return "theory";
+    };
     const key=subject.id+":"+unitIndex+":"+topicIndex;
     const library=window.ZNARIUM_THEORY_LIBRARY||{};
     const authored=Array.isArray(library[key])?library[key]:[];
@@ -467,7 +473,7 @@
         example:block.example||null,
         diagram:block.diagram||null,
         takeaway:block.takeaway||block.conclusion||"",
-        kind:block.kind||(/example|practice|worked|application|пример|практик|применен/i.test(String(block.id||"")+" "+String(block.title||""))?"practice":"theory")
+        kind:block.kind||inferKind(block.id,block.title)
       });
     });
 
@@ -510,7 +516,7 @@
       seenBodies[body]=true;
       const firstParagraph=(article.sections||[]).reduce(function(all,section){return all.concat(section.paragraphs||[]);},[])[0]||"";
       article.summary=String(article.summary||firstParagraph).trim();
-      article.kind=article.kind||"theory";
+      article.kind=article.kind||inferKind(article.id,article.title);
       if(!article.summary&&article.takeaway)article.summary=String(article.takeaway);
       articles.push(article);
     });
