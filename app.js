@@ -441,47 +441,77 @@
     const authored=Array.isArray(library[key])?library[key]:[];
     const deepLibrary=window.ZNARIUM_DEEP_THEORY||{};
     const deep=Array.isArray(deepLibrary[key])?deepLibrary[key]:[];
-    const diagramBySubject={
-      math:"math-map",russian:"language-map",english:"english-map",
-      literature:"literature-map","history-russia":"history-map",
-      "world-history":"history-map",geography:"geography-map",
-      biology:"biology-map",art:"art-map",music:"music-map",
-      technology:"technology-map",pe:"pe-map"
-    };
+
     const generated=getStudyBlocks(subject,topic).map(function(block,index){
-      const paragraphs=Array.isArray(block.text)?block.text:[String(block.text||"")];
-      return {
-        id:block.id||("material-"+index),
-        title:block.title||("Теоретический материал "+(index+1)),
-        summary:paragraphs[0]||"Краткое объяснение темы.",
-        sections:[{title:"Разбираем подробнее",paragraphs:paragraphs}],
-        example:block.id==="example"?{title:"Пример",text:paragraphs.join(" ")}:null,
-        diagram:index===2?"study-steps":null,
-        takeaway:paragraphs[paragraphs.length-1]||""
-      };
-    }).filter(function(article){
-      const text=(article.sections||[]).reduce(function(all,section){
+      const rawText=Array.isArray(block.text)?block.text:
+        (typeof block.text==="string"?[block.text]:[]);
+      const sections=Array.isArray(block.sections)&&block.sections.length
+        ?block.sections.map(function(section){
+          return {
+            title:section.title||block.sectionTitle||block.title||topic.title,
+            paragraphs:Array.isArray(section.paragraphs)?section.paragraphs:
+              (Array.isArray(section.text)?section.text:[String(section.text||"")]).filter(Boolean),
+            bullets:Array.isArray(section.bullets)?section.bullets:undefined,
+            callout:section.callout||undefined
+          };
+        })
+        :[{title:block.sectionTitle||block.title||topic.title,paragraphs:rawText}];
+      const paragraphs=sections.reduce(function(all,section){
         return all.concat(section.paragraphs||[]);
-      },[]).join(" ");
-      return text.trim().length>0&&!/Для этой темы пример будет добавлен отдельно/.test(text);
+      },[]);
+      return Object.assign({},block,{
+        id:block.id||("topic-material-"+index),
+        title:block.title||("Материал по теме: "+topic.title),
+        summary:block.summary||paragraphs[0]||"",
+        sections:sections,
+        example:block.example||null,
+        diagram:block.diagram||null,
+        takeaway:block.takeaway||block.conclusion||"",
+        kind:block.kind||(/example|practice|worked|application|пример|практик|применен/i.test(String(block.id||"")+" "+String(block.title||""))?"practice":"theory")
+      });
     });
-    let articles;
-    if(!authored.length&&!deep.length){
-      articles=generated;
-    }else{
-      const seen=Object.create(null);
-      const curated=authored.concat(deep);
-      curated.forEach(function(article){seen[article.id||article.title]=true;});
-      articles=curated.concat(generated.filter(function(article){
-        const id=article.id||article.title;
-        if(seen[id])return false;
-        seen[id]=true;
-        return true;
-      }));
-    }
-    if(articles.length&&!articles[0].diagram){
-      articles[0].diagram=diagramBySubject[subject.id]||"study-map";
-    }
+
+    const candidates=authored.concat(deep,generated);
+    const seenIds=Object.create(null);
+    const seenBodies=Object.create(null);
+    const articles=[];
+    const normalize=function(value){
+      return String(value||"").toLocaleLowerCase("ru")
+        .replace(/ё/g,"е")
+        .replace(/\s+/g," ")
+        .replace(/[«»„“”"'.,:;!?()[\]{}]/g,"")
+        .trim();
+    };
+    candidates.forEach(function(source,index){
+      if(!source||typeof source!=="object")return;
+      const article=Object.assign({},source);
+      article.id=String(article.id||("topic-article-"+index));
+      if(seenIds[article.id])return;
+      article.title=String(article.title||("Материал по теме: "+topic.title));
+      article.sections=Array.isArray(article.sections)?article.sections:[];
+      article.sections=article.sections.map(function(section){
+        return Object.assign({},section,{
+          title:section.title||article.title,
+          paragraphs:Array.isArray(section.paragraphs)?section.paragraphs:
+            (Array.isArray(section.text)?section.text:[String(section.text||"")]).filter(Boolean)
+        });
+      });
+      const body=normalize(article.sections.map(function(section){
+        return [section.title,section.paragraphs,section.bullets,section.callout].flat(Infinity).join(" ");
+      }).concat([
+        article.summary,
+        article.example&&article.example.title,
+        article.example&&article.example.text,
+        article.takeaway
+      ]).join(" "));
+      if(body.length<24)return;
+      if(seenBodies[body])return;
+      seenIds[article.id]=true;
+      seenBodies[body]=true;
+      article.summary=String(article.summary||"");
+      article.kind=article.kind||"theory";
+      articles.push(article);
+    });
     return articles;
   }
   function renderTheoryDiagram(key) {
