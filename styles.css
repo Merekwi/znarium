@@ -497,3 +497,11 @@
   .learning-book-copy .btn{width:100%;margin:7px 0 0}
   .learning-book-copy .text-link{margin-top:7px}
 }
+
+
+/* Section assessment lives on the section page, not inside an individual lesson. */
+.unit-test-panel{margin:24px 0 8px;padding:18px;background:#f8f8ff;border:1px solid #e8e5fb;border-radius:20px}
+.unit-test-panel .test-intro{background:#fff}
+.unit-test-panel .test-specs{margin:12px 0}
+.unit-test-panel .test-separation{margin-bottom:0}
+@media(max-width:600px){.unit-test-panel{padding:12px}.unit-test-panel .test-intro{align-items:flex-start;padding:15px}.unit-test-panel .test-specs{gap:7px}.unit-test-panel .test-specs>div{padding:10px 6px}}
