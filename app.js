@@ -325,6 +325,18 @@
       return "theory";
     };
     const key=subject.id+":"+unitIndex+":"+topicIndex;
+    const topicDiagramByKey={
+      "english:0:0":"english-family-map","english:0:1":"english-personal-map","english:0:2":"english-country-map",
+      "english:1:0":"english-celebration-map","english:1:1":"english-home-map","english:1:2":"english-directions-map",
+      "english:2:0":"english-road-map","english:2:1":"english-transport-map","english:2:2":"english-comparison-map",
+      "english:3:0":"english-routine-map","english:3:1":"english-suggestion-map","english:3:2":"english-day-map",
+      "english:4:0":"english-festive-map","english:4:1":"english-invitation-map","english:4:2":"english-special-days-map",
+      "english:5:0":"english-hobby-map","english:5:1":"english-sport-map","english:5:2":"english-leisure-map",
+      "english:6:0":"english-past-map","english:6:1":"english-halloween-map","english:6:2":"english-biography-map",
+      "english:7:0":"english-rules-map","english:7:1":"english-shall-map","english:7:2":"english-imperative-map",
+      "english:8:0":"english-food-map","english:8:1":"english-menu-map","english:8:2":"english-recipe-map",
+      "english:9:0":"english-future-map","english:9:1":"english-weather-map","english:9:2":"english-weekend-map"
+    };
     const library=window.ZNARIUM_THEORY_LIBRARY||{};
     const authored=Array.isArray(library[key])?library[key]:[];
     const deepLibrary=window.ZNARIUM_DEEP_THEORY||{};
@@ -353,7 +365,7 @@
         summary:block.summary||paragraphs[0]||"",
         sections:sections,
         example:block.example||null,
-        diagram:block.diagram||null,
+        diagram:block.diagram||(index===0?topicDiagramByKey[key]||null:null),
         takeaway:block.takeaway||block.conclusion||"",
         kind:block.kind||inferKind(block.id,block.title)
       });
