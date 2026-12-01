@@ -508,8 +508,10 @@
       if(seenBodies[body])return;
       seenIds[article.id]=true;
       seenBodies[body]=true;
-      article.summary=String(article.summary||"");
+      const firstParagraph=(article.sections||[]).reduce(function(all,section){return all.concat(section.paragraphs||[]);},[])[0]||"";
+      article.summary=String(article.summary||firstParagraph).trim();
       article.kind=article.kind||"theory";
+      if(!article.summary&&article.takeaway)article.summary=String(article.takeaway);
       articles.push(article);
     });
     return articles;
@@ -592,23 +594,39 @@
     return key&&diagrams[key]?'<figure class="original-scheme"><figcaption>СХЕМА ДЛЯ ЗАПОМИНАНИЯ</figcaption>'+diagrams[key]+'</figure>':'';
   }
   function renderTheoryArticle(article,index,total,subject,unitIndex,topicIndex,articles) {
-    const sections=(article.sections||[]).map(function(section){
-      const paragraphs=(section.paragraphs||[]).map(function(p){return '<p>'+esc(p)+'</p>';}).join("");
-      const bullets=Array.isArray(section.bullets)&&section.bullets.length?'<ul class="theory-bullets">'+section.bullets.map(function(item){return '<li>'+esc(item)+'</li>';}).join("")+'</ul>':'';
-      const callout=section.callout?'<div class="theory-callout"><span>ВАЖНО</span><p>'+esc(section.callout)+'</p></div>':'';
-      return '<section class="theory-section"><h3>'+esc(section.title)+'</h3>'+paragraphs+bullets+callout+'</section>';
+    const kindLabels={theory:"ТЕОРИЯ И ПОНЯТИЯ",practice:"ПРИМЕНЕНИЕ И ПРИМЕРЫ",review:"ЗАКРЕПЛЕНИЕ"};
+    const kind=String(article.kind||"theory");
+    const sections=(article.sections||[]).map(function(section,sectionIndex){
+      const paragraphs=(section.paragraphs||[]).filter(Boolean).map(function(p){return '<p>'+esc(p)+'</p>';}).join("");
+      const bullets=Array.isArray(section.bullets)&&section.bullets.length
+        ?'<ul class="theory-bullets">'+section.bullets.map(function(item){return '<li>'+esc(item)+'</li>';}).join("")+'</ul>':'';
+      const callout=section.callout
+        ?'<div class="theory-callout"><span>ВАЖНО</span><p>'+esc(section.callout)+'</p></div>':'';
+      const table=section.table&&Array.isArray(section.table.rows)
+        ?'<div class="theory-comparison"><table><thead><tr>'+(section.table.headers||[]).map(function(cell){return '<th>'+esc(cell)+'</th>';}).join("")+'</tr></thead><tbody>'+section.table.rows.map(function(row){return '<tr>'+row.map(function(cell){return '<td>'+esc(cell)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>':'';
+      return '<section class="theory-section"><div class="theory-section-heading"><span>'+String(sectionIndex+1).padStart(2,"0")+'</span><h3>'+esc(section.title||article.title)+'</h3></div>'+paragraphs+bullets+table+callout+'</section>';
     }).join("");
-    const example=article.example?'<section class="theory-example"><div class="eyebrow">ПРИМЕР ИЗ ПРАКТИКИ</div><h3>'+esc(article.example.title||"Пример")+'</h3><p>'+esc(article.example.text||"")+'</p></section>':'';
-    const takeaway=article.takeaway?'<aside class="theory-takeaway"><div class="eyebrow">ГЛАВНОЕ</div><p>'+esc(article.takeaway)+'</p></aside>':'';
+    const example=article.example
+      ?'<section class="theory-example"><div class="eyebrow">ПРИМЕР ИЗ ПРАКТИКИ</div><h3>'+esc(article.example.title||"Пример")+'</h3><p>'+esc(article.example.text||"")+'</p></section>':'';
+    const takeaway=article.takeaway
+      ?'<aside class="theory-takeaway"><div class="eyebrow">ГЛАВНОЕ</div><p>'+esc(article.takeaway)+'</p></aside>':'';
+    const keyTerms=Array.isArray(article.keyTerms)&&article.keyTerms.length
+      ?'<div class="theory-key-terms">'+article.keyTerms.map(function(term){return '<span>'+esc(term)+'</span>';}).join("")+'</div>':'';
     const next=articles[index+1];
-    const nextButton=next?'<button class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>':'<button class="btn soft" data-back-theory="1">Все материалы изучены</button>';
-    return '<div class="theory-article-head"><button class="back-link" data-back-theory="1">← Все материалы темы</button><div class="eyebrow">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</div><h2>'+esc(article.title)+'</h2><p>'+esc(article.summary||"Подробное объяснение темы с примерами и схемами.")+'</p></div>'+
+    const nextButton=next
+      ?'<button class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>'
+      :'<button class="btn soft" data-back-theory="1">Все материалы темы</button>';
+    return '<div class="theory-article-head"><button class="back-link" data-back-theory="1">← Все материалы темы</button><div class="theory-article-meta"><span class="eyebrow">'+esc(kindLabels[kind]||kindLabels.theory)+'</span><span class="theory-article-counter">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</span></div><h2>'+esc(article.title)+'</h2>'+(article.summary?'<p>'+esc(article.summary)+'</p>':'')+keyTerms+'</div>'+
       renderTheoryDiagram(article.diagram)+
       '<div class="theory-article-body">'+sections+example+takeaway+'</div>'+
       '<div class="theory-article-footer"><button class="btn outline" data-back-theory="1">← К списку теории</button>'+nextButton+'</div>';
   }
   function renderTheoryLibrary(articles,subject,unitIndex,topicIndex) {
     const classify=function(article){
+      const explicit=String(article.kind||"").toLowerCase();
+      if(explicit==="practice"||explicit==="application")return "practice";
+      if(explicit==="review"||explicit==="recall")return "review";
+      if(explicit==="theory"||explicit==="concept")return "theory";
       const key=String(article.id||"")+" "+String(article.title||"");
       if(/error|mistake|memory|self|check|review|ошибк|самопроверк|запомин|повторен|итог|вывод|повтори/i.test(key))return "review";
       if(/example|step|application|worked|practice|analysis|listening|design|progress|project|planning|алгоритм|пример|применен|практик|разбор|решени|анализ|слуша|сравнен|проект|планирован|защит|составлен|организ|прогресс|создан/i.test(key))return "practice";
@@ -620,7 +638,7 @@
       {id:"review",title:"Закрепление и самопроверка",description:"Типичные ошибки, способы запоминания и проверка понимания.",tag:"ЗАКРЕПЛЕНИЕ"}
     ];
     const card=function(article,index,tag){
-      return '<button class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"Подробное объяснение, примеры и ключевые понятия.")+'</small><em>Открыть материал <span>→</span></em></span></button>';
+      return '<button class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small><em>Открыть материал <span>→</span></em></span></button>';
     };
     const body=groups.map(function(group){
       const items=articles.filter(function(article){return classify(article)===group.id;});
