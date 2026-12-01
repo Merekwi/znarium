@@ -10,11 +10,18 @@
   function loadProgress() {
     try {
       const raw = JSON.parse(localStorage.getItem("znarium_progress") || "{}");
+      let completed = Array.isArray(raw.completed) ? raw.completed : [];
+      const courseVersion = "spotlight6-modules-10-v1";
+      const savedCourseVersion = localStorage.getItem("znarium_english_course_version");
+      if(savedCourseVersion!==courseVersion){
+        completed=completed.filter(function(key){return !String(key).startsWith("english:");});
+        localStorage.setItem("znarium_english_course_version",courseVersion);
+      }
       return {
-        completedTopics: Number(raw.completedTopics) || 0,
+        completedTopics: completed.length,
         testsPassed: Number(raw.testsPassed) || 0,
         minutes: Number(raw.minutes) || 0,
-        completed: Array.isArray(raw.completed) ? raw.completed : [],
+        completed: completed,
         history: Array.isArray(raw.history) ? raw.history : []
       };
     } catch (e) {
