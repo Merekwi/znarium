@@ -651,9 +651,14 @@
   }
   function activeBook(subject) {
     const id=state.selectedBooks[subject.id];
+    if(subject.id==="english"&&id==="english-advanced")return subject.book;
     return booksFor(subject).find(function(book){return (book.id||"main")===id;}) || subject.book;
   }
   function chooseBook(subjectId,bookId) {
+    if(subjectId==="english"&&bookId==="english-advanced"){
+      notify("Для углублённой линии «Звёздный английский» ещё готовится отдельный курс. Сейчас доступен базовый Spotlight 6.");
+      return;
+    }
     state.selectedBooks[subjectId]=bookId;
     save();
     render();
