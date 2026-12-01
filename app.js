@@ -853,7 +853,7 @@
     return journeyNav(4)+'<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
       '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Урок '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
       '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
-      '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Практических заданий</span><strong>'+practiceCount+'</strong></div></div>'+
+      '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Вопросов для тренировки</span><strong>'+practiceCount+'</strong></div></div>'+
       '<nav class="lesson-tabs" aria-label="Материалы урока"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория</button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button></nav>'+
       '<div class="lesson-content">'+content+'</div>'+
       '<div class="lesson-bottom-nav"><button class="btn outline" data-prev-topic="1" '+(state.topicIndex===0?'disabled':'')+'>← Предыдущий урок</button><button class="btn soft" data-page="unit">К списку уроков</button><button class="btn outline" data-next-topic="1" '+(state.topicIndex===u.topics.length-1?'disabled':'')+'>Следующий урок →</button></div>';
@@ -863,7 +863,7 @@
     if(!s||!u)return;
     const all=[];
     u.topics.forEach(function(t,ti){
-      t.questions.forEach(function(q,qi){
+      (t.questions||[]).forEach(function(q,qi){
         all.push({q:q.q,options:q.options,answer:q.answer,why:q.why,topicIndex:ti,questionIndex:qi});
       });
     });
@@ -878,7 +878,7 @@
     if(quiz.saved) {
       const good=quiz.questions.reduce(function(n,q,i){return n+(state.answers[i]===q.answer?1:0);},0);
       const percent=Math.round(good/quiz.questions.length*100);
-      html+='<div class="result-banner '+(percent>=60?'passed':'retry')+'"><div class="result-score">'+percent+'%</div><div><strong>'+(percent>=60?'Проверка пройдена':'Нужно повторить материал')+'</strong><p>'+good+' из '+quiz.questions.length+' правильных ответов. '+(percent>=60?'Результат сохранён в прогрессе.':'Вернись к уроку и попробуй ещё раз.')+'</p></div></div>';
+      html+='<div class="result-banner '+(percent>=60?'passed':'retry')+'"><div class="result-score">'+percent+'%</div><div><strong>'+(percent>=60?'Проверка пройдена':'Нужно повторить материал')+'</strong><p>'+good+' из '+quiz.questions.length+' правильных ответов. '+(percent>=60?'Результат сохранён в прогрессе.':'Вернись к урокам раздела и попробуй ещё раз.')+'</p></div></div>';
     }
     html+='<div class="quiz-list">';
     quiz.questions.forEach(function(q,i){
