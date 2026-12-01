@@ -857,7 +857,7 @@
         steps:["Нарисуй эскиз или схему будущего изделия/решения и подпиши основные элементы.","Перечисли материалы или инструменты и составь план из пяти последовательных шагов.","Укажи два возможных риска и правила безопасной работы."],
         checks:["Эскиз понятен и соответствует задаче.","План можно выполнить по порядку; материалы подходят проекту.","Правила безопасности относятся к выбранным инструментам и действиям."]
       },
-      "physical-education":{
+      "pe":{
         title:"Практика двигательного навыка",
         prompt:"Отработай безопасный двигательный навык, связанный с темой «"+title+"». Выбирай умеренную нагрузку и не выполняй упражнения через боль.",
         steps:["Сначала подготовься: проверь свободное пространство, одежду и обувь, выполни спокойную разминку.","Отработай технику движения в медленном темпе, сосредоточившись на положении корпуса и точности.","Запиши три наблюдения: что получилось, что нужно исправить и какое правило безопасности важно соблюдать."],
@@ -877,10 +877,10 @@
       const paragraphs=(section.paragraphs||[]).filter(Boolean).map(function(p){return "<p>"+esc(p)+"</p>";}).join("");
       const bullets=Array.isArray(section.bullets)&&section.bullets.length
         ?"<ul>"+section.bullets.map(function(item){return "<li>"+esc(item)+"</li>";}).join("")+"</ul>":"";
-      const callout=section.callout?"<div class=\\"practice-note\\"><strong>Важно</strong><p>"+esc(section.callout)+"</p></div>":"";
+      const callout=section.callout?"<div class=\"practice-note\"><strong>Важно</strong><p>"+esc(section.callout)+"</p></div>":"";
       return "<section><h4>"+esc(section.title||article.title)+"</h4>"+paragraphs+bullets+callout+"</section>";
     }).join("");
-    return "<article class=\\"practice-resource\\"><div class=\\"eyebrow\\">"+(article.kind==="review"?"ЗАКРЕПЛЕНИЕ":"ПРАКТИЧЕСКИЙ РАЗБОР")+"</div><h3>"+esc(article.title)+"</h3>"+(article.summary?"<p class=\\"practice-resource-summary\\">"+esc(article.summary)+"</p>":"")+sections+(article.takeaway?"<div class=\\"practice-note\\"><strong>Главное</strong><p>"+esc(article.takeaway)+"</p></div>":"")+"</article>";
+    return "<article class=\"practice-resource\"><div class=\"eyebrow\">"+(article.kind==="review"?"ЗАКРЕПЛЕНИЕ":"ПРАКТИЧЕСКИЙ РАЗБОР")+"</div><h3>"+esc(article.title)+"</h3>"+(article.summary?"<p class=\"practice-resource-summary\">"+esc(article.summary)+"</p>":"")+sections+(article.takeaway?"<div class=\"practice-note\"><strong>Главное</strong><p>"+esc(article.takeaway)+"</p></div>":"")+"</article>";
   }
   function renderPracticeTab(subject,topic,articles) {
     const assignment=practiceAssignmentFor(subject,topic);
@@ -888,25 +888,25 @@
       return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");
     });
     const questions=(topic.questions||[]).map(function(q,i){
-      return "<article class=\\"practice-task practice-question\\">"+
-        "<span class=\\"question-number\\">ТРЕНИРОВКА "+(i+1)+"</span>"+
+      return "<article class=\"practice-task practice-question\">"+
+        "<span class=\"question-number\">ТРЕНИРОВКА "+(i+1)+"</span>"+
         "<h3>"+esc(q.q)+"</h3>"+
-        "<div class=\\"practice-options\\">"+q.options.map(function(option,oi){
-          return "<label class=\\"practice-option\\"><input type=\\"radio\\" name=\\"practice-q-"+i+"\\" value=\\""+oi+"\\"><span>"+esc(option)+"</span></label>";
+        "<div class=\"practice-options\">"+q.options.map(function(option,oi){
+          return "<label class=\"practice-option\"><input type=\"radio\" name=\"practice-q-"+i+"\" value=\""+oi+"\"><span>"+esc(option)+"</span></label>";
         }).join("")+"</div>"+
-        "<div class=\\"practice-question-actions\\"><button class=\\"btn soft small\\" data-practice-check=\\""+i+"\\">Проверить ответ</button></div>"+
-        "<div class=\\"practice-feedback\\" data-practice-feedback=\\""+i+"\\" hidden aria-live=\\"polite\\"></div>"+
+        "<div class=\"practice-question-actions\"><button class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить ответ</button></div>"+
+        "<div class=\"practice-feedback\" data-practice-feedback=\""+i+"\" hidden aria-live=\"polite\"></div>"+
       "</article>";
     }).join("");
     const articleMarkup=practiceArticles.length
-      ?"<section class=\\"practice-library\\"><div class=\\"section-head\\"><div><h2>Практические разборы по теме</h2><p>Дополнительные алгоритмы, разборы ошибок и способы применения материала.</p></div><span class=\\"pill\\">"+practiceArticles.length+" материалов</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>"
+      ?"<section class=\"practice-library\"><div class=\"section-head\"><div><h2>Практические разборы по теме</h2><p>Дополнительные алгоритмы, разборы ошибок и способы применения материала.</p></div><span class=\"pill\">"+practiceArticles.length+" материалов</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>"
       :"";
-    return "<section class=\\"practice-lead\\"><div class=\\"eyebrow\\">ПРАКТИКА · "+esc(subject.name.toUpperCase())+"</div><h2>Примени знания, а не просто перечитай правило</h2><p>Сначала посмотри разбор, затем выполни самостоятельное задание и проверь себя на вопросах. Ответы сопровождаются объяснением.</p></section>"+
-      "<article class=\\"practice-example\\"><div class=\\"eyebrow\\">РАЗОБРАННЫЙ ПРИМЕР</div><h3>"+esc(topic.title)+"</h3><p>"+esc(topic.example||"Вернись к теории и выпиши пример, в котором применяется основное правило темы.")+"</p><div class=\\"practice-note\\"><strong>Как разбирать пример</strong><p>Найди правило или понятие, объясни каждый шаг и проверь, почему полученный результат верен.</p></div></article>"+
-      "<article class=\\"practice-application\\"><div class=\\"eyebrow\\">САМОСТОЯТЕЛЬНАЯ РАБОТА</div><h3>"+esc(assignment.title)+"</h3><p>"+esc(assignment.prompt)+"</p><ol>"+assignment.steps.map(function(step){return "<li>"+esc(step)+"</li>";}).join("")+"</ol><details class=\\"practice-checklist\\"><summary>Критерии самопроверки</summary><ul>"+assignment.checks.map(function(item){return "<li>"+esc(item)+"</li>";}).join("")+"</ul></details></article>"+
-      "<section class=\\"practice-tasks\\"><div class=\\"section-head\\"><div><h2>Короткая тренировка</h2><p>Выбери ответ и получи мгновенную проверку с пояснением.</p></div><span class=\\"pill\\">"+questions.length+" задания</span></div>"+questions+"</section>"+
+    return "<section class=\"practice-lead\"><div class=\"eyebrow\">ПРАКТИКА · "+esc(subject.name.toUpperCase())+"</div><h2>Примени знания, а не просто перечитай правило</h2><p>Сначала посмотри разбор, затем выполни самостоятельное задание и проверь себя на вопросах. Ответы сопровождаются объяснением.</p></section>"+
+      "<article class=\"practice-example\"><div class=\"eyebrow\">РАЗОБРАННЫЙ ПРИМЕР</div><h3>"+esc(topic.title)+"</h3><p>"+esc(topic.example||"Вернись к теории и выпиши пример, в котором применяется основное правило темы.")+"</p><div class=\"practice-note\"><strong>Как разбирать пример</strong><p>Найди правило или понятие, объясни каждый шаг и проверь, почему полученный результат верен.</p></div></article>"+
+      "<article class=\"practice-application\"><div class=\"eyebrow\">САМОСТОЯТЕЛЬНАЯ РАБОТА</div><h3>"+esc(assignment.title)+"</h3><p>"+esc(assignment.prompt)+"</p><ol>"+assignment.steps.map(function(step){return "<li>"+esc(step)+"</li>";}).join("")+"</ol><details class=\"practice-checklist\"><summary>Критерии самопроверки</summary><ul>"+assignment.checks.map(function(item){return "<li>"+esc(item)+"</li>";}).join("")+"</ul></details></article>"+
+      "<section class=\"practice-tasks\"><div class=\"section-head\"><div><h2>Короткая тренировка</h2><p>Выбери ответ и получи мгновенную проверку с пояснением.</p></div><span class=\"pill\">"+questions.length+" задания</span></div>"+questions+"</section>"+
       articleMarkup+
-      "<div class=\\"reading-finish\\"><div><strong>Готов к итоговой проверке?</strong><p>В тесте вопросы перемешиваются, а результат сохраняется в прогрессе.</p></div><button class=\\"btn\\" data-lesson-tab=\\"test\\">Перейти к тесту →</button></div>";
+      "<div class=\"reading-finish\"><div><strong>Готов к итоговой проверке?</strong><p>В тесте вопросы перемешиваются, а результат сохраняется в прогрессе.</p></div><button class=\"btn\" data-lesson-tab=\"test\">Перейти к тесту →</button></div>";
   }
 
     function lessonPage() {
