@@ -395,3 +395,40 @@
   outline-offset:3px;
 }
 .theory-group{scroll-margin-top:20px}
+
+
+/* Расширенная практика: задания, интерактивная проверка и материалы для применения. */
+.practice-application,.practice-resource{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px 21px;margin:0 0 14px}
+.practice-application h3,.practice-resource h3{font-size:14px;line-height:1.5;margin:7px 0}
+.practice-application>p,.practice-resource-summary{font-size:11px;line-height:1.8;color:#68728f;margin:8px 0 12px}
+.practice-application ol{padding-left:20px;margin:12px 0;color:#58627f}
+.practice-application ol li,.practice-checklist li{font-size:11px;line-height:1.75;margin:6px 0;padding-left:3px}
+.practice-checklist{margin-top:14px;border-top:1px solid #edf0f6;padding-top:11px}
+.practice-checklist summary{font-size:10px;font-weight:800;color:#6258bd;cursor:pointer;list-style-position:inside}
+.practice-checklist ul{margin:8px 0 0;padding-left:20px;color:#68728f}
+.practice-question h3{font-size:12px;line-height:1.65;margin:8px 0 12px}
+.practice-options{display:grid;gap:7px;margin:10px 0}
+.practice-option{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid #e9ecf4;border-radius:11px;background:#fcfcff;cursor:pointer;transition:border-color .15s,background .15s}
+.practice-option:hover{border-color:#bdb7f3;background:#f8f7ff}
+.practice-option input{flex:0 0 auto;margin:2px 0 0;accent-color:#7669df}
+.practice-option span{font-size:11px;line-height:1.55;color:#4e5875}
+.practice-question-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.practice-feedback{margin-top:11px;border-radius:11px;padding:12px 14px;font-size:11px;line-height:1.65}
+.practice-feedback[hidden]{display:none}
+.practice-feedback strong{display:block;margin-bottom:4px}
+.practice-feedback p{margin:0}
+.practice-feedback.is-correct{background:#effaf4;border:1px solid #cfeedd;color:#246c4b}
+.practice-feedback.is-incorrect{background:#fff5f2;border:1px solid #f3d7ce;color:#914b3e}
+.practice-library{margin:18px 0}
+.practice-resource{padding:17px 19px}
+.practice-resource section{padding:11px 0;border-top:1px solid #eef0f6}
+.practice-resource section:first-of-type{margin-top:10px}
+.practice-resource h4{font-size:11px;color:#414b6b;margin:0 0 7px}
+.practice-resource section p{font-size:11px;line-height:1.75;color:#64708e;margin:7px 0}
+.practice-resource section ul{padding-left:18px;color:#64708e}
+.practice-resource section li{font-size:11px;line-height:1.7;margin:5px 0}
+@media(max-width:640px){
+  .practice-application,.practice-resource{padding:15px}
+  .practice-question-actions{justify-content:stretch}
+  .practice-question-actions .btn{width:100%}
+}
