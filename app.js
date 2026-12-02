@@ -907,13 +907,91 @@
       const wi=questions[0].options.findIndex(function(v,i){return i!==questions[0].answer;});
       if(wi>=0)wrong=questions[0].options[wi];
     }
-    const common=[
-      {title:"Объясни главную мысль",prompt:"В 3–5 предложениях объясни своими словами, что изучается в уроке «"+title+"». Назови главное понятие или правило и два признака, по которым его можно распознать.",checks:["Объяснение написано своими словами.","Названо главное понятие или правило.","Приведены два точных признака или шага."]},
-      {title:"Разбери учебный пример",prompt:"Разбери пример: «"+example+"». Укажи, какая его часть иллюстрирует тему, и последовательно объясни, почему пример подходит.",checks:["Выделена конкретная часть примера.","Объяснение связано с содержанием урока.","Вывод подкреплён правилом, признаком или расчётом."]},
-      {title:"Придумай собственный пример",prompt:"Создай собственный пример по теме «"+title+"», которого нет в объяснении урока. Подпиши, какое правило или понятие он иллюстрирует, и объясни свой выбор.",checks:["Пример не скопирован из теории.","Он действительно относится к теме.","Выбор объяснён."]},
-      {title:"Найди ошибку в чужом ответе",prompt:"Ученик ответил на вопрос «"+related+"» так: «"+wrong+"». Объясни, почему это не подходит. Затем сформулируй правильную мысль и укажи, на какое правило или факт ты опирался.",checks:["Показано, что именно неверно.","Дан правильный вариант или объяснение.","Использован факт из темы."]},
-      {title:"Составь схему или алгоритм",prompt:"Сделай схему по теме «"+title+"»: запиши 4–6 последовательных шагов, признаков или связей. Добавь стрелки, нумерацию или подписи.",checks:["Есть 4–6 содержательных пунктов.","Порядок пунктов логичен.","Связи понятны и точны."]}
-    ];
+    const lessonKey=subject.id+":"+state.unitIndex+":"+state.topicIndex;
+    const deepArticles=(window.ZNARIUM_DEEP_THEORY||{})[lessonKey]||[];
+    const authoredArticles=(window.ZNARIUM_THEORY_LIBRARY||{})[lessonKey]||[];
+    const articlePool=deepArticles.concat(authoredArticles);
+    const sectionParagraphs=function(section){
+      const values=[];
+      if(Array.isArray(section.paragraphs))values.push.apply(values,section.paragraphs);
+      if(Array.isArray(section.text))values.push.apply(values,section.text);
+      else if(typeof section.text==="string")values.push(section.text);
+      if(Array.isArray(section.bullets))values.push.apply(values,section.bullets);
+      return values.map(function(value){return String(value||"").trim();}).filter(Boolean);
+    };
+    const cleanText=function(value){
+      return String(value||"").replace(/\s+/g," ").trim();
+    };
+    const subjectChecks={
+      russian:["Разбор опирается на конкретную языковую форму и контекст.","Правило применено к примеру без орфографических и грамматических ошибок.","Собственный пример объяснён, а не просто приведён."],
+      math:["Видны все этапы решения и причины выбора действий.","Использованы подходящие свойства и корректные вычисления.","Ответ проверен обратным действием, оценкой или подстановкой."],
+      literature:["Вывод подтверждён конкретной деталью произведения.","Анализ не подменён пересказом.","Объяснено, как художественный приём влияет на смысл."],
+      english:["Использованы нужные слова и грамматические конструкции.","Сообщение соответствует ситуации и понятно адресату.","Проверены порядок слов, формы глаголов и написание."],
+      "history-russia":["Факты соответствуют периоду и территории.","Причины, события и последствия не смешаны.","Вывод подкреплён историческими сведениями."],
+      "world-history":["Факты относятся к нужному региону и периоду.","Сравнение проведено по одинаковым признакам.","Показаны причинные связи и последствия."],
+      geography:["Термины и географические названия употреблены точно.","Описание или схема показывает реальные связи.","Вывод опирается на карту, данные или природный процесс."],
+      biology:["Биологические признаки и термины указаны правильно.","Показана связь строения, функции и условий среды.","Вывод основан на наблюдаемых признаках."],
+      art:["Решение связано с художественной задачей.","Названы конкретные средства выразительности.","Объяснено влияние формы, цвета, линии или света."],
+      music:["Описание опирается на слышимые признаки.","Музыкальные термины использованы по смыслу.","Объяснена роль выразительных средств."],
+      technology:["Решение соответствует назначению изделия или процесса.","Учтены материалы, этапы и безопасность.","Качество проверяется по конкретным критериям."],
+      pe:["Техника и правила описаны безопасно.","Учтены подготовка и постепенность нагрузки.","Предложено улучшение без риска и перегрузки."]
+    };
+    const checks=subjectChecks[subject.id]||subjectChecks.russian;
+    let tailored=[];
+    const storedTasks=articlePool.reduce(function(all,article){
+      return all.concat(Array.isArray(article.practiceTasks)?article.practiceTasks:[]);
+    },[]);
+    if(storedTasks.length>=5){
+      tailored=storedTasks.slice(0,5).map(function(task){
+        return {
+          title:cleanText(task.title)||"Практическое задание по теме",
+          prompt:cleanText(task.prompt)||("Выполни исследование по теме «"+title+"», используя пример из урока: "+example),
+          checks:Array.isArray(task.checks)&&task.checks.length?task.checks.slice():checks.slice()
+        };
+      });
+    }else{
+      let selectedArticle=articlePool.find(function(article){
+        return Array.isArray(article.sections)&&article.sections.filter(function(section){return sectionParagraphs(section).length>0;}).length>=2;
+      });
+      const sections=selectedArticle&&Array.isArray(selectedArticle.sections)
+        ?selectedArticle.sections.filter(function(section){return sectionParagraphs(section).length>0;})
+        :[];
+      const first=sections[0]||{title:"Основная идея урока",paragraphs:[topic.theory||""]};
+      const second=sections[1]||{title:"Пример и применение",paragraphs:[example]};
+      const third=sections[2]||first;
+      const articleTitle=selectedArticle?cleanText(selectedArticle.title):title;
+      const firstIdea=cleanText(sectionParagraphs(first).join(" "));
+      const secondIdea=cleanText(sectionParagraphs(second).join(" "));
+      const thirdIdea=cleanText(sectionParagraphs(third).join(" "));
+      const short=function(value){return value.length>185?value.slice(0,182).trimEnd()+"…":value;};
+      tailored=[
+        {
+          title:"Разбор: "+cleanText(first.title||articleTitle),
+          prompt:"Прочитай материал «"+cleanText(first.title||articleTitle)+"» в теории урока «"+title+"». Перескажи его смысл своими словами, выдели ключевое понятие и объясни, почему оно важно. Опирайся на эту мысль из статьи: «"+short(firstIdea)+"». Заверши своим примером.",
+          checks:checks.slice()
+        },
+        {
+          title:"Сопоставь: "+cleanText(first.title||"первая идея")+" и "+cleanText(second.title||"второй аспект"),
+          prompt:"Сравни две части урока: «"+cleanText(first.title||articleTitle)+"» и «"+cleanText(second.title||"Пример и применение")+"». Найди одну связь и одно отличие. Используй конкретную деталь из каждой части: «"+short(firstIdea)+"» и «"+short(secondIdea)+"».",
+          checks:checks.slice()
+        },
+        {
+          title:"Примени идею «"+cleanText(second.title||articleTitle)+"»",
+          prompt:"Придумай новую ситуацию, которой нет в теории, но в которой пригодится материал раздела «"+cleanText(second.title||articleTitle)+"». Объясни решение по шагам и свяжи его с примером урока: «"+example+"».",
+          checks:checks.slice()
+        },
+        {
+          title:"Проверь спорное утверждение",
+          prompt:"Составь одно правдоподобное, но ошибочное утверждение по разделу «"+cleanText(third.title||articleTitle)+"». Затем разберись с ним как редактор: найди неточность, исправь её и обоснуй исправление с помощью материала «"+short(thirdIdea)+"».",
+          checks:checks.slice()
+        },
+        {
+          title:"Исследование по теме «"+title+"»",
+          prompt:"Предложи мини-исследование или практическую задачу по теме «"+title+"». Укажи вопрос, нужные данные или материалы, последовательность действий и ожидаемый результат. Используй в плане не менее двух идей из теории урока.",
+          checks:checks.slice()
+        }
+      ];
+    }
     const domain={
       russian:[
         ["Мини-редактор","Напиши четыре предложения с материалом урока. Подчеркни нужные языковые формы и объясни один важный выбор."],
@@ -1024,9 +1102,14 @@
         ["Командная работа","Опиши, как участники команды помогают друг другу. Приведи три примера честного и уважительного поведения."]
       ]
     };
-    return common.concat((domain[subject.id]||domain.russian).map(function(item){
-      return {title:item[0],prompt:item[1]+" Свяжи ответ с уроком «"+title+"».",checks:["Задание выполнено полностью и относится к теме урока.","Объяснение конкретное и последовательное.","Результат можно сверить с теорией или примером."]};
-    }));
+    const domainTasks=(domain[subject.id]||domain.russian).map(function(item){
+      return {
+        title:item[0],
+        prompt:item[1]+" Выполни работу на конкретном материале урока «"+title+"». Используй пример «"+example+"» или объясни, почему для выбранной задачи нужен другой пример.",
+        checks:checks.slice()
+      };
+    });
+    return tailored.concat(domainTasks);
   }
   function renderWrittenPracticeTask(task, number, fieldName, savedAnswers, total) {
     const value=savedAnswers[fieldName]||"";
