@@ -876,6 +876,23 @@
       steps:["Выдели главное понятие или правило темы.","Приведи собственный пример и объясни его.","Сделай вывод и проверь, что он опирается на изученный материал."],
       checks:["Понятия употреблены правильно.","Пример относится к теме и объяснён.","Вывод подтверждается рассуждением."]
     };
+    const key=subject.id+":"+state.unitIndex+":"+state.topicIndex;
+    const topicArticles=((window.ZNARIUM_DEEP_THEORY||{})[key]||[]).concat((window.ZNARIUM_THEORY_LIBRARY||{})[key]||[]);
+    const theoryArticle=topicArticles.find(function(article){return Array.isArray(article.sections)&&article.sections.length>=2;});
+    if(theoryArticle){
+      const names=theoryArticle.sections.slice(0,3).map(function(section){return String(section.title||"").trim();}).filter(Boolean);
+      const paragraphs=theoryArticle.sections.slice(0,2).map(function(section){
+        const source=Array.isArray(section.paragraphs)?section.paragraphs:[];
+        return source.join(" ");
+      }).filter(Boolean);
+      const evidence=paragraphs.join(" ").replace(/\s+/g," ").trim();
+      const evidenceShort=evidence.length>230?evidence.slice(0,227).trimEnd()+"…":evidence;
+      fallback.prompt+=" В этой работе обязательно используй материалы подразделов: "+names.map(function(name){return "«"+name+"»";}).join(", ")+". Разбери их связь и покажи результат на новом примере, не повторяя готовый пример из теории.";
+      if(evidenceShort)fallback.steps.push("Сверь вывод с конкретной мыслью из статьи: «"+evidenceShort+"».");
+      fallback.checks.push("В работе использованы конкретные подразделы и показана связь между ними.");
+    }else{
+      fallback.prompt+=" Не повторяй готовый пример из теории: придумай новую ситуацию именно для этой темы и объясни, чем она отличается.";
+    }
     return fallback;
   }
   function renderPracticeArticle(article) {
@@ -942,7 +959,7 @@
       return all.concat(Array.isArray(article.practiceTasks)?article.practiceTasks:[]);
     },[]);
     if(storedTasks.length>=5){
-      tailored=storedTasks.slice(0,5).map(function(task){
+      tailored=storedTasks.slice(0,12).map(function(task){
         return {
           title:cleanText(task.title)||"Практическое задание по теме",
           prompt:cleanText(task.prompt)||("Выполни исследование по теме «"+title+"», используя пример из урока: "+example),
@@ -1102,14 +1119,26 @@
         ["Командная работа","Опиши, как участники команды помогают друг другу. Приведи три примера честного и уважительного поведения."]
       ]
     };
-    const domainTasks=(domain[subject.id]||domain.russian).map(function(item){
+    const taskArticle=articlePool.find(function(article){
+      return Array.isArray(article.sections)&&article.sections.length;
+    });
+    const taskSections=taskArticle?taskArticle.sections.filter(function(section){return sectionParagraphs(section).length;}):[];
+    const taskContext=function(section){
+      const paragraph=section?cleanText(sectionParagraphs(section).join(" ")):"";
+      return paragraph.length>155?paragraph.slice(0,152).trimEnd()+"…":paragraph;
+    };
+    const domainTasks=(domain[subject.id]||domain.russian).map(function(item,index){
+      const section=taskSections.length?taskSections[index%taskSections.length]:null;
+      const sectionName=section?cleanText(section.title):title;
+      const evidence=taskContext(section);
       return {
-        title:item[0],
-        prompt:item[1]+" Выполни работу на конкретном материале урока «"+title+"». Используй пример «"+example+"» или объясни, почему для выбранной задачи нужен другой пример.",
+        title:item[0]+(sectionName&&sectionName!==title?" · "+sectionName:""),
+        prompt:item[1]+" Выполни работу на конкретном материале урока «"+title+"». Используй пример «"+example+"». Также опирайся на подраздел «"+sectionName+"»"+(evidence?" и его мысль: «"+evidence+"».":".")+" Не ограничивайся общим рассуждением: покажи свой результат, объясни ход работы и сделай вывод.",
         checks:checks.slice()
       };
     });
-    return tailored.concat(domainTasks);
+    if(tailored.length>=12)return tailored.slice(0,12);
+    return tailored.concat(domainTasks).slice(0,12);
   }
   function renderWrittenPracticeTask(task, number, fieldName, savedAnswers, total) {
     const value=savedAnswers[fieldName]||"";
