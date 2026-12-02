@@ -954,6 +954,17 @@
       pe:["Техника и правила описаны безопасно.","Учтены подготовка и постепенность нагрузки.","Предложено улучшение без риска и перегрузки."]
     };
     const checks=subjectChecks[subject.id]||subjectChecks.russian;
+    const qualityTasks=(window.ZNARIUM_LESSON_QUALITY_TASKS||{})[lessonKey];
+    if(Array.isArray(qualityTasks)&&qualityTasks.length>=12){
+      return qualityTasks.slice(0,12).map(function(task){
+        return {
+          title:cleanText(task.title)||"Практическая работа по теме",
+          prompt:cleanText(task.prompt)||("Выполни задание по теме «"+title+"»."),
+          steps:Array.isArray(task.steps)?task.steps.slice():[],
+          checks:Array.isArray(task.checks)&&task.checks.length?task.checks.slice():checks.slice()
+        };
+      });
+    }
     let tailored=[];
     const storedTasks=articlePool.reduce(function(all,article){
       return all.concat(Array.isArray(article.practiceTasks)?article.practiceTasks:[]);
