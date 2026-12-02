@@ -6,8 +6,8 @@
   window.ZNARIUM_BOOK_CURRICULUM = {
   "schemaVersion": 1,
   "grade": 6,
-  "generated": "2026-11-30",
-  "description": "Связь каждой карточки учебника с разделами и темами Знариума. Статусы не маскируют отсутствие сверенного оглавления.",
+  "generated": "2026-12-02",
+  "description": "Полная навигационная карта разделов и уроков для основных учебных линий 6 класса. topicRef связывает каждый урок с материалом в grade6-data.js; карта сохраняет честный статус сверки конкретного печатного оглавления.",
   "books": [
     {
       "id": "russian",
@@ -187,6 +187,102 @@
                 "subjectId": "russian",
                 "unitIndex": 4,
                 "topicIndex": 3
+              }
+            }
+          ]
+        },
+        {
+          "title": "Дополнительные темы языка и речи",
+          "order": 6,
+          "topics": [
+            {
+              "title": "Лексическое значение слова",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Синонимы, антонимы и омонимы",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Фразеологизмы и их значение",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Словари и точность словоупотребления",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Н и НН в прилагательных",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Сложные прилагательные",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Склонение количественных числительных",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Правописание НЕ и НИ с местоимениями",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 7
+              }
+            },
+            {
+              "title": "Правописание глаголов: -тся и -ться",
+              "order": 9,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 8
+              }
+            },
+            {
+              "title": "НЕ с глаголами и личные окончания",
+              "order": 10,
+              "topicRef": {
+                "subjectId": "russian",
+                "unitIndex": 5,
+                "topicIndex": 9
               }
             }
           ]
@@ -400,6 +496,66 @@
               "topicRef": {
                 "subjectId": "math",
                 "unitIndex": 3,
+                "topicIndex": 5
+              }
+            }
+          ]
+        },
+        {
+          "title": "Дополнительная вычислительная практика",
+          "order": 5,
+          "topics": [
+            {
+              "title": "Простые и составные числа",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "math",
+                "unitIndex": 4,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Приведение дробей к общему знаменателю",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "math",
+                "unitIndex": 4,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Сложение и вычитание смешанных чисел",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "math",
+                "unitIndex": 4,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Задачи на проценты в несколько действий",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "math",
+                "unitIndex": 4,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Модуль числа и координатная прямая",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "math",
+                "unitIndex": 4,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Проверка уравнения и математической модели",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "math",
+                "unitIndex": 4,
                 "topicIndex": 5
               }
             }
@@ -723,6 +879,84 @@
                 "subjectId": "literature",
                 "unitIndex": 12,
                 "topicIndex": 1
+              }
+            }
+          ]
+        },
+        {
+          "title": "Дополнительные произведения и читательская практика",
+          "order": 14,
+          "topics": [
+            {
+              "title": "Обрядовый фольклор и календарные песни",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Пословицы, поговорки и загадки",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Иван Крылов и жанр басни",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Лирика Пушкина: «Узник» и «Зимнее утро»",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Поэзия Лермонтова: образы и мотивы",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Алексей Кольцов и народно-песенная интонация",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Образ рассказчика и точка зрения в прозе",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Выразительное чтение и читательский комментарий",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "literature",
+                "unitIndex": 13,
+                "topicIndex": 7
               }
             }
           ]
@@ -1066,6 +1300,111 @@
               }
             }
           ]
+        },
+        {
+          "title": "Дополнительное чтение и культурные материалы Spotlight 6",
+          "order": 11,
+          "topics": [
+            {
+              "title": "Culture and identity: family traditions",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Homes and neighbourhoods around the world",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Transport and road safety",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Daily routines and healthy habits",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Festivals and celebrations",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Leisure, sports and fair play",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "People and events in the past",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Rules, instructions and polite requests",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 7
+              }
+            },
+            {
+              "title": "Food traditions and healthy choices",
+              "order": 9,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 8
+              }
+            },
+            {
+              "title": "Holiday plans, weather and travel",
+              "order": 10,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 9
+              }
+            },
+            {
+              "title": "Functional English: phrasal verbs",
+              "order": 11,
+              "topicRef": {
+                "subjectId": "english",
+                "unitIndex": 10,
+                "topicIndex": 10
+              }
+            }
+          ]
         }
       ]
     },
@@ -1259,6 +1598,84 @@
                 "subjectId": "history-russia",
                 "unitIndex": 3,
                 "topicIndex": 5
+              }
+            }
+          ]
+        },
+        {
+          "title": "Отдельные параграфы истории Руси",
+          "order": 5,
+          "topics": [
+            {
+              "title": "Наследники Ярослава Мудрого",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Русь при Владимире Мономахе",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Владимиро-Суздальская земля",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Новгородская земля",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Галицко-Волынская земля",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Культура и быт Руси IX — начала XIII века",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Русь и Великое княжество Литовское",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Северо-Восточная Русь в конце XIII — начале XIV века",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "history-russia",
+                "unitIndex": 4,
+                "topicIndex": 7
               }
             }
           ]
@@ -1473,6 +1890,81 @@
               }
             }
           ]
+        },
+        {
+          "title": "Цивилизации и культура Средневековья",
+          "order": 6,
+          "topics": [
+            {
+              "title": "Япония в Средние века",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 5,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Индия в Средние века",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 5,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Народы и государства Африки",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 5,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Цивилизации доколумбовой Америки",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 5,
+                "topicIndex": 3
+              }
+            }
+          ]
+        },
+        {
+          "title": "Позднее Средневековье",
+          "order": 7,
+          "topics": [
+            {
+              "title": "Чума, Столетняя война и кризис XIV века",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 6,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Падение Византии и возвышение Османов",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 6,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Европа на пороге Нового времени",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "world-history",
+                "unitIndex": 6,
+                "topicIndex": 2
+              }
+            }
+          ]
         }
       ]
     },
@@ -1648,6 +2140,165 @@
                 "subjectId": "geography",
                 "unitIndex": 3,
                 "topicIndex": 3
+              }
+            }
+          ]
+        },
+        {
+          "title": "Подробные параграфы и практикумы по географии",
+          "order": 5,
+          "topics": [
+            {
+              "title": "Как люди открывали Землю",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Солнечная система и место Земли",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Солнечный свет и тепло на Земле",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Ориентирование на местности",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "План местности и условные знаки",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Заселение Земли и народы мира",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Строение литосферы и земная кора",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Горные породы, минералы и полезные ископаемые",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 7
+              }
+            },
+            {
+              "title": "Равнины, горы и формы рельефа",
+              "order": 9,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 8
+              }
+            },
+            {
+              "title": "Состав и строение гидросферы",
+              "order": 10,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 9
+              }
+            },
+            {
+              "title": "Реки: исток, русло, притоки и устье",
+              "order": 11,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 10
+              }
+            },
+            {
+              "title": "Речное питание и режим рек",
+              "order": 12,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 11
+              }
+            },
+            {
+              "title": "Озёра, болота, подземные воды и ледники",
+              "order": 13,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 12
+              }
+            },
+            {
+              "title": "Гидросфера и человек",
+              "order": 14,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 13
+              }
+            },
+            {
+              "title": "Состав и строение атмосферы",
+              "order": 15,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 14
+              }
+            },
+            {
+              "title": "Тепло в атмосфере и температура воздуха",
+              "order": 16,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 15
+              }
+            },
+            {
+              "title": "Погода, климат и наблюдения",
+              "order": 17,
+              "topicRef": {
+                "subjectId": "geography",
+                "unitIndex": 4,
+                "topicIndex": 16
               }
             }
           ]
@@ -1865,6 +2516,48 @@
               }
             }
           ]
+        },
+        {
+          "title": "Методы исследования и разнообразие растений",
+          "order": 5,
+          "topics": [
+            {
+              "title": "Наблюдение и лабораторные исследования растений",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "biology",
+                "unitIndex": 4,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Разнообразие водорослей и мхов",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "biology",
+                "unitIndex": 4,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Папоротники, хвощи и плауны",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "biology",
+                "unitIndex": 4,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Голосеменные и покрытосеменные растения",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "biology",
+                "unitIndex": 4,
+                "topicIndex": 3
+              }
+            }
+          ]
         }
       ]
     },
@@ -1944,6 +2637,147 @@
                 "subjectId": "art",
                 "unitIndex": 2,
                 "topicIndex": 1
+              }
+            }
+          ]
+        },
+        {
+          "title": "Подробные уроки по четырём частям изобразительного искусства",
+          "order": 4,
+          "topics": [
+            {
+              "title": "Виды пространственных искусств и материалы",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Рисунок, линия и ритм линий",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Пятно как средство выражения",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Основы цветоведения и цветовой круг",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Цвет и колорит в живописи",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Объёмные изображения в скульптуре",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Изображение предметного мира",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Линейная перспектива и изображение объёма",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 7
+              }
+            },
+            {
+              "title": "Свет и тень в натюрморте",
+              "order": 9,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 8
+              }
+            },
+            {
+              "title": "Натюрморт в графике и цвете",
+              "order": 10,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 9
+              }
+            },
+            {
+              "title": "Конструкция головы и пропорции человека",
+              "order": 11,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 10
+              }
+            },
+            {
+              "title": "Портрет в скульптуре и сатирические образы",
+              "order": 12,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 11
+              }
+            },
+            {
+              "title": "Образные возможности освещения в портрете",
+              "order": 13,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 12
+              }
+            },
+            {
+              "title": "Пейзаж, настроение и городское пространство",
+              "order": 14,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 13
+              }
+            },
+            {
+              "title": "Виды и жанры искусства XX века",
+              "order": 15,
+              "topicRef": {
+                "subjectId": "art",
+                "unitIndex": 3,
+                "topicIndex": 14
               }
             }
           ]
@@ -2029,6 +2863,84 @@
               }
             }
           ]
+        },
+        {
+          "title": "Дополнительные музыкальные жанры и формы",
+          "order": 4,
+          "topics": [
+            {
+              "title": "Духовная музыка и хоровые традиции",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Романс и камерная вокальная музыка",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Авторская песня",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Джаз: ритм и импровизация",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Камерная инструментальная музыка",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Симфоническая музыка и программная увертюра",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Музыка в кино и театре",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Музыкальный проект: анализ произведения",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "music",
+                "unitIndex": 3,
+                "topicIndex": 7
+              }
+            }
+          ]
         }
       ]
     },
@@ -2111,6 +3023,102 @@
               }
             }
           ]
+        },
+        {
+          "title": "Прикладные технологии, материалы и инженерные системы",
+          "order": 4,
+          "topics": [
+            {
+              "title": "Свойства материалов и выбор технологии обработки",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Ручные инструменты и безопасная обработка древесины",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Текстильные материалы и основы швейной технологии",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Вязание и текстильные изделия",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 3
+              }
+            },
+            {
+              "title": "Основы пищевых технологий и гигиена",
+              "order": 5,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 4
+              }
+            },
+            {
+              "title": "Интерьер, освещение и эргономика",
+              "order": 6,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 5
+              }
+            },
+            {
+              "title": "Умный дом и автоматизация",
+              "order": 7,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 6
+              }
+            },
+            {
+              "title": "Электрическая цепь и бытовые приборы",
+              "order": 8,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 7
+              }
+            },
+            {
+              "title": "Робототехника и исполнительные механизмы",
+              "order": 9,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 8
+              }
+            },
+            {
+              "title": "Проектирование, испытание и улучшение изделия",
+              "order": 10,
+              "topicRef": {
+                "subjectId": "technology",
+                "unitIndex": 3,
+                "topicIndex": 9
+              }
+            }
+          ]
         }
       ]
     },
@@ -2190,6 +3198,48 @@
                 "subjectId": "pe",
                 "unitIndex": 2,
                 "topicIndex": 1
+              }
+            }
+          ]
+        },
+        {
+          "title": "Виды двигательной деятельности и спортивные игры",
+          "order": 4,
+          "topics": [
+            {
+              "title": "Бег, прыжки и метания",
+              "order": 1,
+              "topicRef": {
+                "subjectId": "pe",
+                "unitIndex": 3,
+                "topicIndex": 0
+              }
+            },
+            {
+              "title": "Баскетбол: передача и ведение мяча",
+              "order": 2,
+              "topicRef": {
+                "subjectId": "pe",
+                "unitIndex": 3,
+                "topicIndex": 1
+              }
+            },
+            {
+              "title": "Волейбол: подача, приём и командное взаимодействие",
+              "order": 3,
+              "topicRef": {
+                "subjectId": "pe",
+                "unitIndex": 3,
+                "topicIndex": 2
+              }
+            },
+            {
+              "title": "Футбол: пас, удар и командная тактика",
+              "order": 4,
+              "topicRef": {
+                "subjectId": "pe",
+                "unitIndex": 3,
+                "topicIndex": 3
               }
             }
           ]
