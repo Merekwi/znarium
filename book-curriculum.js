@@ -681,7 +681,7 @@
               }
             },
             {
-              "title": "Былины и народные песни",
+              "title": "Русские былины: герои и композиция",
               "order": 2,
               "topicRef": {
                 "subjectId": "literature",
@@ -1859,11 +1859,11 @@
           ]
         },
         {
-          "title": "Позднее Средневековье",
+          "title": "Цивилизации и культура Средневековья",
           "order": 5,
           "topics": [
             {
-              "title": "Чума, Столетняя война и кризис XIV века",
+              "title": "Католическая церковь и духовенство",
               "order": 1,
               "topicRef": {
                 "subjectId": "world-history",
@@ -1872,7 +1872,7 @@
               }
             },
             {
-              "title": "Падение Византии и возвышение Османов",
+              "title": "Западноевропейская культура XI–XIV веков",
               "order": 2,
               "topicRef": {
                 "subjectId": "world-history",
@@ -1881,68 +1881,62 @@
               }
             },
             {
-              "title": "Европа на пороге Нового времени",
+              "title": "Китай в Средние века",
               "order": 3,
               "topicRef": {
                 "subjectId": "world-history",
                 "unitIndex": 4,
                 "topicIndex": 2
               }
-            }
-          ]
-        },
-        {
-          "title": "Цивилизации и культура Средневековья",
-          "order": 6,
-          "topics": [
+            },
             {
               "title": "Япония в Средние века",
-              "order": 1,
+              "order": 4,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 5,
-                "topicIndex": 0
+                "unitIndex": 4,
+                "topicIndex": 3
               }
             },
             {
               "title": "Индия в Средние века",
-              "order": 2,
+              "order": 5,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 5,
-                "topicIndex": 1
+                "unitIndex": 4,
+                "topicIndex": 4
               }
             },
             {
               "title": "Народы и государства Африки",
-              "order": 3,
+              "order": 6,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 5,
-                "topicIndex": 2
+                "unitIndex": 4,
+                "topicIndex": 5
               }
             },
             {
               "title": "Цивилизации доколумбовой Америки",
-              "order": 4,
+              "order": 7,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 5,
-                "topicIndex": 3
+                "unitIndex": 4,
+                "topicIndex": 6
               }
             }
           ]
         },
         {
           "title": "Позднее Средневековье",
-          "order": 7,
+          "order": 6,
           "topics": [
             {
               "title": "Чума, Столетняя война и кризис XIV века",
               "order": 1,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 6,
+                "unitIndex": 5,
                 "topicIndex": 0
               }
             },
@@ -1951,7 +1945,7 @@
               "order": 2,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 6,
+                "unitIndex": 5,
                 "topicIndex": 1
               }
             },
@@ -1960,7 +1954,7 @@
               "order": 3,
               "topicRef": {
                 "subjectId": "world-history",
-                "unitIndex": 6,
+                "unitIndex": 5,
                 "topicIndex": 2
               }
             }
