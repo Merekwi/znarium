@@ -870,6 +870,53 @@
         checks:["Перед основной частью выполнена разминка.","Техника описана конкретно, без спешки и опасных усложнений.","Указано правило безопасности; упражнение прекращается при боли или плохом самочувствии."]
       }
     };
+    const supplementaryPlans={
+      "german-primary": {
+        title:"Коммуникативная задача на немецком",
+        prompt:"Подготовь связный диалог или сообщение на немецком по теме «"+title+"». Используй лексику урока и проверь положение глагола, артикли и формы существительных.",
+        steps:["Определи адресата и ситуацию общения.","Составь 8–10 связанных реплик или короткое сообщение.","Проверь порядок слов, формы глаголов и согласование артиклей."],
+        checks:["Использованы слова из конкретной темы.","Порядок слов и грамматические формы проверены.","Высказывание подходит выбранной ситуации."]
+      },
+      "german-second": {
+        title:"Первая самостоятельная ситуация на немецком",
+        prompt:"Составь короткий диалог на немецком по теме «"+title+"». Используй простые полные фразы, вопрос и ответ; добавь перевод, чтобы можно было проверить смысл.",
+        steps:["Выбери повседневную ситуацию.","Напиши 6–8 коротких реплик.","Проверь формы sein/haben или глагола из урока и порядок слов."],
+        checks:["Фразы соответствуют теме урока.","Вопросы и ответы построены понятно.","Перевод совпадает со смыслом."]
+      },
+      "french-primary": {
+        title:"Коммуникативная задача на французском",
+        prompt:"Подготовь короткий текст или диалог на французском по теме «"+title+"». Используй лексику урока и проверь артикли, род и число существительных, а также согласование.",
+        steps:["Определи адресата и цель высказывания.","Составь 8–10 реплик или связный текст.","Проверь артикли, формы глаголов и согласование."]
+        ,checks:["Использована тематическая лексика.","Род, число и артикли согласованы.","Текст соответствует ситуации общения."]
+      },
+      "french-second": {
+        title:"Знакомство и общение на французском",
+        prompt:"Составь простой диалог на французском по теме «"+title+"». Используй короткие фразы, уместное обращение и конструкции из урока; добавь перевод.",
+        steps:["Выбери понятную бытовую ситуацию.","Напиши 6–8 реплик с вопросом и ответом.","Проверь être/avoir, артикли и порядок слов там, где они нужны."],
+        checks:["Фразы опираются на лексику урока.","Грамматические формы соответствуют смыслу.","Перевод передаёт содержание диалога."]
+      },
+      "english-second": {
+        title:"Everyday English task",
+        prompt:"Prepare a short dialogue or message in English about “"+title+"”. Use words from the lesson and the grammar patterns practised in class.",
+        steps:["Choose a real-life situation and the speakers.","Write 6–8 connected lines.","Check word order, verb forms and the lesson vocabulary."],
+        checks:["The task uses vocabulary from the topic.","Questions and statements have correct word order.","The message fits the chosen situation."]
+      },
+      "english-advanced": {
+        title:"Extended English communication",
+        prompt:"Prepare a 100–120 word response or dialogue in English on “"+title+"”. Develop one clear idea, support it with details and use the target structures and linking expressions from the unit.",
+        steps:["Choose an audience and a clear communicative purpose.","Write a coherent response with developed details.","Review grammar, collocations, linking devices and register."],
+        checks:["The response develops a relevant idea rather than listing facts.","Target grammar and collocations are used accurately.","The structure and register fit the audience."]
+      },
+      "chinese-second": {
+        title:"Коммуникация на китайском языке",
+        prompt:"Подготовь короткий диалог на китайском по теме «"+title+"». Используй изученные иероглифы и конструкции, а для каждой реплики добавь пиньинь и перевод.",
+        steps:["Определи участников и цель диалога.","Составь 6–8 коротких реплик с вопросом и ответом.","Проверь иероглифы, тоны в пиньине и порядок слов."],
+        checks:["Использованы иероглифы из темы.","Пиньинь и тоны записаны корректно по материалу урока.","Перевод передаёт смысл реплик."]
+      }
+    };
+    Object.keys(supplementaryPlans).forEach(function(id){plans[id]=supplementaryPlans[id];});
+    plans["russian-native"]=plans.russian;
+    plans["native-literature"]=plans.literature;
     const fallback=plans[subject.id]||{
       title:"Практическое задание",
       prompt:"Примени знания из темы «"+title+"» в небольшой самостоятельной работе.",
