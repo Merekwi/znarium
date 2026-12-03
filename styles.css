@@ -30,6 +30,67 @@
 .cover-fallback span{font-size:48px;font-weight:800;opacity:.9}
 .cover-fallback b{font-size:18px;line-height:1.25}
 .cover-fallback small{font-size:9px;opacity:.75}
+/* Авторские макеты обложек для учебников, у которых нет подтверждённого изображения издателя. */
+.cover-generated{
+  --cover-a:#183e50;--cover-b:#397b83;--cover-accent:#d8c99a;
+  position:relative;isolation:isolate;overflow:hidden;align-items:stretch;justify-content:space-between;
+  padding:15px 13px 10px;color:#fff;
+  background:linear-gradient(150deg,var(--cover-a),var(--cover-b));
+}
+.cover-generated:before,.cover-generated:after{content:"";position:absolute;pointer-events:none;z-index:0;border:1px solid rgba(255,255,255,.2);border-radius:50%}
+.cover-generated:before{width:160%;height:72%;right:-75%;top:24%;transform:rotate(-25deg);box-shadow:0 0 0 9px rgba(255,255,255,.035),0 0 0 23px rgba(255,255,255,.025)}
+.cover-generated:after{width:68%;aspect-ratio:1;right:-18%;bottom:14%;box-shadow:0 0 0 8px rgba(255,255,255,.045),0 0 0 18px rgba(255,255,255,.025)}
+.cover-generated-top,.cover-generated-title,.cover-generated-bottom,.cover-generated-disclaimer{position:relative;z-index:1}
+.cover-generated-top{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.cover-generated-brand{font-size:8px!important;letter-spacing:1.6px;font-weight:800;opacity:.95!important}
+.cover-generated-kicker{font-size:6px!important;letter-spacing:1.1px;font-weight:800;opacity:.68!important}
+.cover-generated-art{position:absolute;z-index:0;right:-9%;top:33%;width:78%;height:42%;border:1px solid rgba(255,255,255,.23);border-radius:50%;transform:rotate(-24deg);pointer-events:none}
+.cover-generated-art:before,.cover-generated-art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.2);border-radius:50%}
+.cover-generated-art:before{inset:12% 18%}
+.cover-generated-art:after{inset:28% 35%;background:var(--cover-accent);opacity:.2}
+.cover-generated-art i{position:absolute;width:7px;height:7px;left:22%;top:22%;border-radius:50%;background:var(--cover-accent);box-shadow:28px 40px 0 rgba(255,255,255,.65),56px 10px 0 rgba(255,255,255,.35)}
+.cover-generated-art b{position:absolute;width:1px;height:90%;left:50%;top:5%;background:rgba(255,255,255,.2);transform:rotate(35deg)}
+.cover-generated-art em{position:absolute;width:1px;height:90%;left:50%;top:5%;background:rgba(255,255,255,.18);transform:rotate(-35deg)}
+.cover-generated-title{display:flex;flex-direction:column;gap:7px;max-width:92%;margin-top:auto;margin-bottom:12px}
+.cover-generated-title strong{display:block;font-size:17px;line-height:1.12;letter-spacing:-.35px;font-weight:800}
+.cover-generated-title span{display:block;font-size:10px;line-height:1.35;font-weight:700;color:var(--cover-accent);opacity:1}
+.cover-generated-dnkr .cover-generated-title strong{font-size:14px;max-width:100%}
+.cover-generated-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:5px}
+.cover-generated-grade{display:flex;align-items:flex-end;gap:4px}
+.cover-generated-grade strong{font-size:39px;line-height:.8;letter-spacing:-2px;font-weight:800}
+.cover-generated-grade span{font-size:7px!important;letter-spacing:1px;font-weight:800;opacity:.85!important}
+.cover-generated-edition{font-size:6px!important;letter-spacing:.7px;text-align:right;max-width:66px;line-height:1.3;opacity:.7!important}
+.cover-generated-disclaimer{display:block;font-size:5px!important;letter-spacing:.45px;line-height:1.2;margin-top:8px;opacity:.62!important}
+.book-cover-small .cover-generated{padding:10px 8px 7px}
+.book-cover-small .cover-generated-brand{font-size:6px!important;letter-spacing:1px}
+.book-cover-small .cover-generated-kicker{font-size:4px!important;letter-spacing:.55px}
+.book-cover-small .cover-generated-title{gap:4px;margin-bottom:8px}
+.book-cover-small .cover-generated-title strong{font-size:13px}
+.book-cover-small .cover-generated-title span{font-size:8px}
+.book-cover-small .cover-generated-dnkr .cover-generated-title strong{font-size:11px}
+.book-cover-small .cover-generated-grade strong{font-size:31px}
+.book-cover-small .cover-generated-grade span{font-size:5px!important}
+.book-cover-small .cover-generated-edition{font-size:5px!important;max-width:54px}
+.book-cover-small .cover-generated-disclaimer{font-size:4px!important;margin-top:5px}
+.selected-book-strip .cover-generated{padding:5px 4px}
+.selected-book-strip .cover-generated-brand,.selected-book-strip .cover-generated-kicker,.selected-book-strip .cover-generated-art,.selected-book-strip .cover-generated-edition,.selected-book-strip .cover-generated-disclaimer{display:none}
+.selected-book-strip .cover-generated-title{gap:2px;margin:0}
+.selected-book-strip .cover-generated-title strong{font-size:7px;line-height:1.05}
+.selected-book-strip .cover-generated-title span{font-size:5px;line-height:1.1}
+.selected-book-strip .cover-generated-grade strong{font-size:21px}
+.selected-book-strip .cover-generated-grade span{font-size:4px!important}
+@media(max-width:480px){
+  .library-card .cover-generated{padding:7px 6px 6px}
+  .library-card .cover-generated-brand{font-size:5px!important;letter-spacing:.65px}
+  .library-card .cover-generated-kicker{font-size:4px!important;letter-spacing:.3px}
+  .library-card .cover-generated-title{gap:3px;margin-bottom:6px}
+  .library-card .cover-generated-title strong{font-size:10px}
+  .library-card .cover-generated-title span{font-size:7px}
+  .library-card .cover-generated-dnkr .cover-generated-title strong{font-size:9px}
+  .library-card .cover-generated-grade strong{font-size:26px}
+  .library-card .cover-generated-edition{font-size:4px!important}
+  .library-card .cover-generated-disclaimer{font-size:3.5px!important;margin-top:3px}
+}
 .book-panel-info{min-width:0;padding:5px 0}
 .book-panel-info h2{font-size:24px;line-height:1.3;margin:9px 0 10px}
 .book-panel-info>p{color:#65708e;font-size:12px;line-height:1.65;margin:0 0 7px}
