@@ -1136,6 +1136,23 @@
     }).join("");
     return "<article class=\"practice-resource\"><div class=\"eyebrow\">"+(article.kind==="review"?"ЗАКРЕПЛЕНИЕ":"ПРАКТИЧЕСКИЙ РАЗБОР")+"</div><h3>"+esc(article.title)+"</h3>"+(article.summary?"<p class=\"practice-resource-summary\">"+esc(article.summary)+"</p>":"")+sections+(article.takeaway?"<div class=\"practice-note\"><strong>Главное</strong><p>"+esc(article.takeaway)+"</p></div>":"")+"</article>";
   }
+  function practiceChecksKey() {
+    return "znarium_practice_checks_v1:" + state.subjectId + ":" + state.unitIndex + ":" + state.topicIndex;
+  }
+  function loadPracticeChecks() {
+    try {
+      const value=JSON.parse(localStorage.getItem(practiceChecksKey())||"{}");
+      return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+    } catch(e) { return {}; }
+  }
+  function savePracticeChecks(value) {
+    try { localStorage.setItem(practiceChecksKey(),JSON.stringify(value)); } catch(e) {}
+  }
+  function setPracticeCheck(index,selected,checked) {
+    const saved=loadPracticeChecks();
+    saved[String(index)]={selected:Number(selected),checked:Boolean(checked)};
+    savePracticeChecks(saved);
+  }
   function practiceTextAnswerKey() {
     return "znarium_practice_answers:" + state.subjectId + ":" + state.unitIndex + ":" + state.topicIndex;
   }
@@ -1393,25 +1410,55 @@
   function renderPracticeTab(subject,topic,articles) {
     const assignment=practiceAssignmentFor(subject,topic);
     const practiceArticles=articles.filter(function(a){return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");});
+    const saved=loadPracticeTextAnswers(), savedChecks=loadPracticeChecks();
     const questions=(topic.questions||[]).map(function(q,i){
-      return "<article class=\"practice-task practice-question\"><span class=\"question-number\">ЗАДАНИЕ "+(i+1)+" ИЗ 15 · АВТОПРОВЕРКА</span>"+
-        "<h3>"+esc(q.q)+"</h3><div class=\"practice-options\">"+q.options.map(function(option,oi){return "<label class=\"practice-option\"><input type=\"radio\" name=\"practice-q-"+i+"\" value=\""+oi+"\"><span>"+esc(option)+"</span></label>";}).join("")+"</div>"+
-        "<div class=\"practice-question-actions\"><button class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить ответ</button></div><div class=\"practice-feedback\" data-practice-feedback=\""+i+"\" hidden aria-live=\"polite\"></div></article>";
+      const qState=savedChecks[String(i)]||{};
+      const hasSelection=typeof qState.selected==="number";
+      const isChecked=Boolean(qState.checked)&&hasSelection;
+      const isCorrect=isChecked&&qState.selected===q.answer;
+      return "<article class=\"practice-task practice-question\"><span class=\"question-number\">ВОПРОС "+(i+1)+" ИЗ "+(topic.questions||[]).length+" · ПРОВЕРКА ПО ТЕМЕ</span>"+
+        "<h3>"+esc(q.q)+"</h3><div class=\"practice-options\">"+q.options.map(function(option,oi){return "<label class=\"practice-option\"><input type=\"radio\" name=\"topic-practice-q-"+i+"\" data-practice-q=\""+i+"\" value=\""+oi+"\" "+(qState.selected===oi?"checked":"")+"><span>"+esc(option)+"</span></label>";}).join("")+"</div>"+
+        "<div class=\"practice-question-actions\"><button class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить ответ</button></div>"+
+        "<div class=\"practice-feedback "+(isChecked?(isCorrect?"is-correct":"is-incorrect"):"")+"\" data-practice-feedback=\""+i+"\" "+(isChecked?"":"hidden")+">"+
+        (isChecked?"<strong>"+(isCorrect?"Верно!":"Пока неверно. Правильный ответ: "+esc(q.options[q.answer])+".")+"</strong><p>"+esc(q.why||"Вернись к объяснению и попробуй ещё раз.")+"</p>":"")+
+        "</div></article>";
     }).join("");
-    const saved=loadPracticeTextAnswers(), total=questions.length+13;
+    const total=questions.length+13;
     const project={title:assignment.title,prompt:assignment.prompt,steps:assignment.steps,checks:assignment.checks};
     const projectMarkup=renderWrittenPracticeTask(project,questions.length+1,"project",saved,total)
       .replace("<article class=\"practice-task practice-written-task\">","<article class=\"practice-task practice-written-task practice-project-task\">")
       .replace("<span class=\"written-task-type\">ПИСЬМЕННАЯ ПРАКТИКА</span>","<span class=\"written-task-type\">КОМПЛЕКСНАЯ РАБОТА</span>");
     const written=writtenPracticeTasksFor(subject,topic).map(function(task,i){return renderWrittenPracticeTask(task,questions.length+2+i,String(i+1),saved,total);}).join("");
+    const questionTest="<section class=\"practice-knowledge-test\"><div class=\"knowledge-test-heading\"><div class=\"eyebrow\">ФИНАЛЬНЫЙ ЭТАП УРОКА</div><h2>Проверка знаний по теме</h2><p>Ответь самостоятельно. После проверки увидишь не только правильный вариант, но и объяснение, почему он верен.</p></div>"+questions+"</section>";
     const articleMarkup=practiceArticles.length?"<section class=\"practice-library\"><div class=\"section-head\"><div><h2>Дополнительные практические разборы</h2><p>Разборы ошибок, алгоритмы и дополнительные способы применения материала.</p></div><span class=\"pill\">"+practiceArticles.length+" материалов</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>":"";
-    return "<section class=\"practice-lead\"><div class=\"eyebrow\">ПРАКТИКА · "+esc(subject.name.toUpperCase())+"</div><h2>Полная практика по уроку</h2><p>В этом уроке "+total+" задания: вопросы с автоматической проверкой, комплексная самостоятельная работа и упражнения на применение знаний. Письменные ответы сохраняются в браузере.</p><div class=\"practice-workbook-summary\"><strong>"+total+" заданий</strong><span>"+questions.length+" с автопроверкой</span><span>13 письменных и прикладных</span></div></section>"+
-      "<article class=\"practice-example\"><div class=\"eyebrow\">РАЗОБРАННЫЙ ПРИМЕР</div><h3>"+esc(topic.title)+"</h3><p>"+esc(topic.example||"Вернись к теории и выпиши пример, в котором применяется основное правило темы.")+"</p><div class=\"practice-note\"><strong>Как разбирать пример</strong><p>Найди правило или понятие, объясни каждый шаг и проверь, почему полученный результат верен.</p></div></article>"+
-      "<section class=\"practice-tasks\"><div class=\"section-head\"><div><h2>Задания урока</h2><p>Сначала выполни вопросы с автоматической проверкой, затем переходи к письменным упражнениям.</p></div><span class=\"pill\">"+total+" из "+total+"</span></div>"+questions+projectMarkup+written+"</section>"+
-      articleMarkup+"<div class=\"reading-finish\"><div><strong>Практика по уроку завершена?</strong><p>Итоговое тестирование на странице раздела по-прежнему проверяет знания по всем урокам раздела целиком.</p></div><button class=\"btn outline\" data-page=\"unit\">Вернуться к разделу →</button></div>";
+    return "<section class=\"practice-lead\"><div class=\"eyebrow\">ПРАКТИКА · "+esc(subject.name.toUpperCase())+"</div><h2>Отработай тему самостоятельно</h2><p>Сначала выполни комплексную и письменные работы, затем пройди короткую проверку по теме. Ответы в полях сохраняются в этом браузере.</p><div class=\"practice-workbook-summary\"><strong>"+total+" заданий</strong><span>13 письменных и прикладных</span><span>"+questions.length+" вопросов с автопроверкой</span></div></section>"+
+      "<article class=\"practice-example\"><div class=\"eyebrow\">ОБРАЗЕЦ ДЛЯ РАЗБОРА</div><h3>"+esc(topic.title)+"</h3><p>"+esc(topic.example||"Вернись к теории и выпиши пример, в котором применяется основное правило темы.")+"</p><div class=\"practice-note\"><strong>Как разбирать пример</strong><p>Найди правило или понятие, объясни каждый шаг и проверь, почему полученный результат верен.</p></div></article>"+
+      "<section class=\"practice-tasks\"><div class=\"section-head\"><div><h2>Самостоятельные задания</h2><p>Покажи ход рассуждений и запиши собственные решения. Короткий тест находится в конце этой же практики.</p></div><span class=\"pill\">"+total+" заданий</span></div>"+projectMarkup+written+questionTest+"</section>"+
+      articleMarkup+"<div class=\"reading-finish\"><div><strong>Практика по уроку завершена?</strong><p>Итоговая работа на странице раздела дополнительно проверит, как усвоены все темы раздела.</p></div><button class=\"btn outline\" data-page=\"unit\">Вернуться к разделу →</button></div>";
   }
 
-    function lessonPage() {
+  function renderLessonLearningGuide(topic,articles) {
+    const theory=(articles||[]).filter(function(article){return article.kind==="theory";});
+    const lead=theory[0]||(articles||[])[0]||null;
+    const leadSection=lead&&Array.isArray(lead.sections)?lead.sections.find(function(section){return Array.isArray(section.paragraphs)&&section.paragraphs.length;}):null;
+    const plainTheory=plainText(topic.theory||"");
+    const shorten=function(value,max){
+      const text=String(value||"").replace(/\s+/g," ").trim();
+      return text.length>max?text.slice(0,max-1).trimEnd()+"…":text;
+    };
+    const idea=shorten(lead&&(lead.summary||(leadSection&&leadSection.paragraphs[0]))||plainTheory[0]||("Разберись, что означает тема «"+topic.title+"» и как её основные понятия связаны между собой."),270);
+    const example=shorten(topic.example||"Придумай собственную ситуацию, в которой можно применить правило или понятие из этой темы.",270);
+    const firstQuestion=topic.questions&&topic.questions[0];
+    const check=shorten(firstQuestion&&firstQuestion.q||"Сформулируй объяснение темы своими словами и приведи пример.",220);
+    return "<section class=\"lesson-learning-guide\" aria-label=\"План самостоятельного изучения темы\">"+
+      "<div class=\"learning-guide-title\"><div class=\"eyebrow\">МАРШРУТ САМОСТОЯТЕЛЬНОГО ОБУЧЕНИЯ</div><h2>Как освоить эту тему</h2><p>Не нужно угадывать, с чего начать: двигайся от объяснения к примеру, а затем проверь понимание.</p></div>"+
+      "<div class=\"learning-guide-grid\">"+
+      "<article class=\"learning-guide-step\"><span>01 · РАЗОБРАТЬСЯ</span><strong>"+esc(lead&&lead.title||topic.title)+"</strong><p>"+esc(idea)+"</p></article>"+
+      "<article class=\"learning-guide-step\"><span>02 · ПРИМЕНИТЬ</span><strong>Разобрать пример</strong><p>"+esc(example)+"</p></article>"+
+      "<article class=\"learning-guide-step\"><span>03 · ПРОВЕРИТЬ</span><strong>Ответить без подсказки</strong><p>"+esc(check)+"</p></article>"+
+      "</div><p class=\"learning-guide-foot\">После теории открой практику: сначала письменные задания, затем короткая проверка с объяснением ответов.</p></section>";
+  }
+  function lessonPage() {
     const s=currentSubject(),u=currentUnit(),t=currentTopic(); if(!s||!u||!t)return coursesPage();
     const articles=getTheoryArticles(s,state.unitIndex,state.topicIndex,t);
     const selected=state.selectedTheoryArticle?articles.find(function(item){return item.id===state.selectedTheoryArticle;}):null;
@@ -1421,12 +1468,13 @@
     const content=tab==="practice"
       ?renderPracticeTab(s,t,articles)
       :(selected?renderTheoryArticle(selected,selectedIndex,articles.length,s,state.unitIndex,state.topicIndex,articles):renderTheoryLibrary(articles,s,state.unitIndex,state.topicIndex));
+    const learningGuide=tab==="theory"?renderLessonLearningGuide(t,articles):"";
     return journeyNav(4)+'<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
       '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Урок '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
       '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
-      '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Вопросов для тренировки</span><strong>'+practiceCount+'</strong></div></div>'+
+      '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Заданий для отработки</span><strong>'+practiceCount+'</strong></div></div>'+
       '<nav class="lesson-tabs" aria-label="Материалы урока"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория</button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button></nav>'+
-      '<div class="lesson-content">'+content+'</div>'+
+      '<div class="lesson-content">'+learningGuide+content+'</div>'+
       '<div class="lesson-bottom-nav"><button class="btn outline" data-prev-topic="1" '+(state.topicIndex===0?'disabled':'')+'>← Предыдущий урок</button><button class="btn soft" data-page="unit">К списку уроков</button><button class="btn outline" data-next-topic="1" '+(state.topicIndex===u.topics.length-1?'disabled':'')+'>Следующий урок →</button></div>';
   }
   function startUnitTest() {
@@ -1441,6 +1489,23 @@
     state.quiz={kind:"unit",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:null,title:u.title,questions:makeQuizVariant(all),saved:false};
     state.answers={};state.page="quiz";render();
   }
+  function renderUnitQuizTopicResults(quiz) {
+    const subject=subjectById(quiz.subjectId);
+    const unit=subject&&subject.units[quiz.unitIndex];
+    if(!unit)return "";
+    const rows=unit.topics.map(function(topic,topicIndex){
+      let total=0,correct=0;
+      quiz.questions.forEach(function(question,questionIndex){
+        if(question.topicIndex===topicIndex){
+          total++;
+          if(state.answers[questionIndex]===question.answer)correct++;
+        }
+      });
+      const mastered=total>0&&correct===total;
+      return "<article class=\"topic-result-row "+(mastered?"is-mastered":"needs-review")+"\"><div class=\"topic-result-info\"><strong>"+esc(topic.title)+"</strong><small>"+correct+" из "+total+" правильных ответов · "+(mastered?"вопросы по теме решены верно":"стоит вернуться к объяснению")+"</small></div><button class=\"btn outline small\" data-review-topic=\""+topicIndex+"\">Открыть тему</button></article>";
+    }).join("");
+    return "<section class=\"unit-topic-results\"><div class=\"section-head\"><div><h2>Результат по каждой теме</h2><p>Здесь видно, какие темы уже получились, а какие лучше повторить отдельно.</p></div></div>"+rows+"</section>";
+  }
   function quizPage() {
     const quiz=state.quiz;if(!quiz)return coursesPage();
     const s=subjectById(quiz.subjectId);
@@ -1450,6 +1515,7 @@
       const good=quiz.questions.reduce(function(n,q,i){return n+(state.answers[i]===q.answer?1:0);},0);
       const percent=Math.round(good/quiz.questions.length*100);
       html+='<div class="result-banner '+(percent>=60?'passed':'retry')+'"><div class="result-score">'+percent+'%</div><div><strong>'+(percent>=60?'Проверка пройдена':'Нужно повторить материал')+'</strong><p>'+good+' из '+quiz.questions.length+' правильных ответов. '+(percent>=60?'Результат сохранён в прогрессе.':'Вернись к урокам раздела и попробуй ещё раз.')+'</p></div></div>';
+      if(quiz.kind==="unit")html+=renderUnitQuizTopicResults(quiz);
     }
     html+='<div class="quiz-list">';
     quiz.questions.forEach(function(q,i){
@@ -1480,17 +1546,24 @@
     quiz.saved=true;
     if(!quiz.savedCounted) {
       state.progress.testsPassed+=1;
-      if(percent>=60) {
-        if(quiz.kind==="topic") {
-          const key=topicKey(quiz.subjectId,quiz.unitIndex,quiz.topicIndex);
-          if(state.progress.completed.indexOf(key)<0)state.progress.completed.push(key);
-        } else {
-          const subj=subjectById(quiz.subjectId),unit=subj.units[quiz.unitIndex];
-          unit.topics.forEach(function(t,ti){
-            const key=topicKey(quiz.subjectId,quiz.unitIndex,ti);
+      if(quiz.kind==="topic"&&percent>=60) {
+        const key=topicKey(quiz.subjectId,quiz.unitIndex,quiz.topicIndex);
+        if(state.progress.completed.indexOf(key)<0)state.progress.completed.push(key);
+      } else if(quiz.kind==="unit") {
+        const topicScores={};
+        quiz.questions.forEach(function(question,questionIndex){
+          const index=String(question.topicIndex);
+          if(!topicScores[index])topicScores[index]={total:0,correct:0};
+          topicScores[index].total++;
+          if(state.answers[questionIndex]===question.answer)topicScores[index].correct++;
+        });
+        Object.keys(topicScores).forEach(function(index){
+          const result=topicScores[index];
+          if(result.total>0&&result.correct===result.total) {
+            const key=topicKey(quiz.subjectId,quiz.unitIndex,Number(index));
             if(state.progress.completed.indexOf(key)<0)state.progress.completed.push(key);
-          });
-        }
+          }
+        });
       }
       state.progress.completedTopics=state.progress.completed.length;
       state.progress.history.unshift({title:quiz.title,subject:subjectById(quiz.subjectId).name,kind:quiz.kind,score:good,total:quiz.questions.length,date:new Date().toLocaleDateString("ru-RU")});
@@ -1532,11 +1605,12 @@
       const index=Number(practiceCheck.dataset.practiceCheck);
       const topic=currentTopic();
       const question=topic&&topic.questions?topic.questions[index]:null;
-      const selected=root.querySelector('input[name="practice-q-'+index+'"]:checked');
+      const selected=root.querySelector('input[name="topic-practice-q-'+index+'"]:checked');
       const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
       if(!question||!feedback)return;
       if(!selected){notify("Сначала выбери один ответ.");return;}
       const isCorrect=Number(selected.value)===question.answer;
+      setPracticeCheck(index,Number(selected.value),true);
       feedback.className="practice-feedback "+(isCorrect?"is-correct":"is-incorrect");
       feedback.innerHTML="<strong>"+(isCorrect?"Верно!":"Пока неверно. Правильный ответ: "+esc(question.options[question.answer])+".")+"</strong><p>"+esc(question.why||"Перечитай объяснение и попробуй ещё раз.")+"</p>";
       feedback.hidden=false;
@@ -1551,6 +1625,17 @@
     if(event.target.closest("[data-back-theory]")){state.selectedTheoryArticle=null;window.scrollTo(0,0);render();return;}
     if(event.target.closest("[data-prev-topic]")){if(state.topicIndex>0){state.topicIndex--;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
     if(event.target.closest("[data-next-topic]")){const u=currentUnit();if(u&&state.topicIndex<u.topics.length-1){state.topicIndex++;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
+    const reviewTopic=event.target.closest("[data-review-topic]");
+    if(reviewTopic&&state.quiz) {
+      state.subjectId=state.quiz.subjectId;
+      state.unitIndex=state.quiz.unitIndex;
+      state.topicIndex=Number(reviewTopic.dataset.reviewTopic);
+      state.lessonTab="theory";
+      state.selectedTheoryArticle=null;
+      state.page="lesson";
+      render();
+      return;
+    }
     const page=event.target.closest("[data-page]");
     if(page){setPage(page.dataset.page);return;}
     const grade=event.target.closest("[data-grade]");
@@ -1578,6 +1663,16 @@
   root.addEventListener("change",function(event){
     const input=event.target;
     if(input.matches("input[type=radio][data-q]"))state.answers[Number(input.dataset.q)]=Number(input.value);
+    if(input.matches("input[type=radio][data-practice-q]")) {
+      const index=Number(input.dataset.practiceQ);
+      setPracticeCheck(index,Number(input.value),false);
+      const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
+      if(feedback) {
+        feedback.hidden=true;
+        feedback.className="practice-feedback";
+        feedback.innerHTML="";
+      }
+    }
   });
   document.querySelectorAll(".nav-item").forEach(function(btn){btn.addEventListener("click",function(){setPage(btn.dataset.page);});});
   document.querySelector(".brand").addEventListener("click",function(event){event.preventDefault();setPage("home");});
@@ -1606,6 +1701,57 @@
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();search.focus();}
     if(event.key==="Escape")document.getElementById("sidebar").classList.remove("open");
   });
+  function runSelfStudyAudit() {
+    const report={grade:6,subjects:0,lessons:0,theoryWords:0,practiceTasks:0,lessonsWithShortTheory:[],lessonsWithWeakQuestions:[],lessonsWithMissingExamples:[],lessonsWithWrongPracticeCount:[],bookCards:BOOK_MAP.books.length,exactOutlines:0};
+    const previous={subjectId:state.subjectId,unitIndex:state.unitIndex,topicIndex:state.topicIndex};
+    const countWords=function(value){return (String(value||"").match(/[A-Za-zА-Яа-яЁё0-9]+(?:[-’'][A-Za-zА-Яа-яЁё0-9]+)*/g)||[]).length;};
+    try {
+      report.subjects=DATA.subjects.length;
+      report.exactOutlines=BOOK_MAP.books.filter(function(book){return book.exactOutlineVerified===true||book.status==="verified-exact-outline";}).length;
+      DATA.subjects.forEach(function(subject){
+        subject.units.forEach(function(unit,unitIndex){
+          unit.topics.forEach(function(topic,topicIndex){
+            report.lessons++;
+            state.subjectId=subject.id;
+            state.unitIndex=unitIndex;
+            state.topicIndex=topicIndex;
+            const articles=getTheoryArticles(subject,unitIndex,topicIndex,topic);
+            const theory=articles.filter(function(article){return article.kind==="theory";});
+            const theoryText=theory.map(function(article){
+              const body=(article.sections||[]).map(function(section){
+                return [section.title,section.paragraphs,section.bullets,section.callout,section.table&&section.table.headers,section.table&&section.table.rows].flat(Infinity).join(" ");
+              }).join(" ")+" "+[article.summary,article.example&&article.example.text,article.takeaway,article.keyTerms].flat(Infinity).join(" ");
+              return body;
+            }).join(" ");
+            const words=countWords(theoryText);
+            report.theoryWords+=words;
+            if(words<500)report.lessonsWithShortTheory.push({subject:subject.name,lesson:topic.title,words:words});
+            const questions=Array.isArray(topic.questions)?topic.questions:[];
+            const weak=questions.length<2||questions.some(function(question){
+              return !question.q||!Array.isArray(question.options)||question.options.length<2||
+                !Number.isInteger(question.answer)||question.answer<0||question.answer>=question.options.length||
+                String(question.why||"").trim().length<12;
+            });
+            if(weak)report.lessonsWithWeakQuestions.push({subject:subject.name,lesson:topic.title,questions:questions.length});
+            if(!String(topic.example||"").trim()||String(topic.example||"").trim().length<35)
+              report.lessonsWithMissingExamples.push({subject:subject.name,lesson:topic.title});
+            const practiceCount=lessonPracticeTaskCount(topic);
+            report.practiceTasks+=practiceCount;
+            if(practiceCount<15||practiceCount>20)report.lessonsWithWrongPracticeCount.push({subject:subject.name,lesson:topic.title,count:practiceCount});
+          });
+        });
+      });
+    } finally {
+      state.subjectId=previous.subjectId;
+      state.unitIndex=previous.unitIndex;
+      state.topicIndex=previous.topicIndex;
+    }
+    report.averageTheoryWords=report.lessons?Math.round(report.theoryWords/report.lessons):0;
+    report.issues=report.lessonsWithShortTheory.length+report.lessonsWithWeakQuestions.length+
+      report.lessonsWithMissingExamples.length+report.lessonsWithWrongPracticeCount.length;
+    return report;
+  }
+  window.ZNARIUM_RUN_SELF_STUDY_AUDIT=runSelfStudyAudit;
   save();
   render();
 })();
