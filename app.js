@@ -604,10 +604,38 @@
   }
   function bookCover(book, small) {
     const title=esc(book.title);
+    const category=String(book.category||"").toLowerCase();
+    const isRegional=category.indexOf("региональный учебник")!==-1;
+    const isDnkr=book.id==="dnkr-2027" || /духовно-нравственной культуры россии/i.test(book.title||"");
+    let fallback='';
+    if(!book.cover && (isRegional || isDnkr)) {
+      const palettes=[
+        ["#183e50","#397b83","#d8c99a"],["#403a70","#756db0","#d9c4ed"],
+        ["#315745","#78a18b","#ded09b"],["#704638","#b87559","#f0d1a2"],
+        ["#264c75","#5d87a8","#d2dfa9"],["#4b506d","#8797aa","#edc38e"],
+        ["#63455f","#a67891","#ead0b3"],["#354f69","#5e9ba1","#e2c58a"]
+      ];
+      let hash=0;
+      const key=String(book.id||book.title||"znarium");
+      for(let i=0;i<key.length;i++) hash=(hash*31+key.charCodeAt(i))>>>0;
+      const palette=isDnkr?["#25405f","#6e779d","#edcf92"]:palettes[hash%palettes.length];
+      const match=String(book.title||"").match(/^История нашего края\.\s*([^.]*)/i);
+      const region=match?match[1]:"История региона";
+      const heading=isRegional?"История нашего края":"Духовно-нравственная культура России";
+      const subheading=isRegional?region:"Россия";
+      const kicker=isRegional?"РЕГИОНАЛЬНАЯ ИСТОРИЯ":"НОВЫЙ ШКОЛЬНЫЙ ПРЕДМЕТ";
+      const edition=isDnkr?"ПЛАН ИЗДАНИЯ · 2027/28":"УЧЕБНАЯ СЕРИЯ";
+      fallback='<div class="cover-fallback cover-generated '+(isDnkr?'cover-generated-dnkr':'cover-generated-regional')+'" style="--cover-a:'+palette[0]+';--cover-b:'+palette[1]+';--cover-accent:'+palette[2]+'">'+
+        '<div class="cover-generated-top"><span class="cover-generated-brand">ЗНАРИУМ</span><span class="cover-generated-kicker">'+kicker+'</span></div>'+
+        '<div class="cover-generated-art" aria-hidden="true"><i></i><b></b><em></em></div>'+
+        '<div class="cover-generated-title"><strong>'+esc(heading)+'</strong><span>'+esc(subheading)+'</span></div>'+
+        '<div class="cover-generated-bottom"><div class="cover-generated-grade"><strong>6</strong><span>КЛАСС</span></div><small class="cover-generated-edition">'+edition+'</small></div>'+
+        '<small class="cover-generated-disclaimer">МАКЕТ «ЗНАРИУМА» · НЕ ОБЛОЖКА ИЗДАТЕЛЯ</small></div>';
+    } else {
+      fallback='<div class="cover-fallback"'+(book.cover?' hidden':'')+'><span>З</span><b>'+title+'</b><small>'+esc(book.publisher||"Знариум")+'</small></div>';
+    }
     const cover=book.cover ? '<img src="'+esc(book.cover)+'" alt="'+title+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' : '';
-    const hidden=book.cover ? ' hidden' : '';
-    return '<div class="book-cover '+(small?'book-cover-small':'')+' '+(!book.cover?'fallback-only':'')+'">'+cover+
-      '<div class="cover-fallback"'+hidden+'><span>З</span><b>'+title+'</b><small>'+esc(book.publisher)+'</small></div></div>';
+    return '<div class="book-cover '+(small?'book-cover-small':'')+' '+(!book.cover?'fallback-only':'')+'">'+cover+fallback+'</div>';
   }
   function booksFor(subject) {
     return [subject.book].concat(subject.book.alternatives || []);
@@ -658,7 +686,8 @@
     const action=subjectId
       ? '<button class="btn '+(isActive?'outline':'soft')+' small" data-book-choice="'+esc(subjectId)+'::'+esc(book.id||"main")+'">'+(isActive?'Выбран для курса':'Выбрать для курса')+'</button>'
       : '<a class="btn soft small" href="'+esc(book.source)+'" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>';
-    return '<article class="library-card">'+bookCover(book,false)+'<div class="library-info">'+badge+'<h3>'+esc(book.title)+'</h3><p>'+esc(book.authors)+'</p><small>'+esc(book.publisher)+' · '+esc(book.year)+'</small><div class="book-meta-row"><span>ISBN: '+esc(book.isbn||"не указан")+'</span></div><div class="book-status">'+esc(book.fpu)+'</div><div class="book-meta-row"><strong>'+esc(curriculum.label)+'</strong>'+(curriculum.count?' · '+curriculum.count+' тем в карте':'')+'</div>'+(book.cover?'':'<div class="book-meta-row">Обложка уточняется</div>')+'<a class="text-link" href="'+esc(book.source)+'" target="_blank" rel="noopener noreferrer">Карточка источника ↗</a>'+action+'</div></article>';
+    const coverNote=book.cover?'':'<div class="book-meta-row cover-note">Авторский макет «Знариума» · оригинал издателя не подтверждён</div>';
+    return '<article class="library-card">'+bookCover(book,false)+'<div class="library-info">'+badge+'<h3>'+esc(book.title)+'</h3><p>'+esc(book.authors)+'</p><small>'+esc(book.publisher)+' · '+esc(book.year)+'</small><div class="book-meta-row"><span>ISBN: '+esc(book.isbn||"не указан")+'</span></div><div class="book-status">'+esc(book.fpu)+'</div><div class="book-meta-row"><strong>'+esc(curriculum.label)+'</strong>'+(curriculum.count?' · '+curriculum.count+' тем в карте':'')+'</div>'+coverNote+'<a class="text-link" href="'+esc(book.source)+'" target="_blank" rel="noopener noreferrer">Карточка источника ↗</a>'+action+'</div></article>';
   }
   function gradeGrid() {
     let html='<div class="grade-grid">'; 
@@ -754,7 +783,7 @@
       '<div class="library-grid">'+cards+'</div>'+
       '<section class="section"><div class="section-head"><div><h2>Дополнительные и альтернативные учебники</h2><p>Второй иностранный язык, родной язык и литература, углублённые линии и предметы будущего учебного плана.</p></div><span class="pill">'+extrasList.length+' позиции</span></div><div class="library-grid">'+extras+'</div></section>'+
       '<section class="section"><div class="section-head"><div><h2>История нашего края</h2><p>Региональные учебники выбираются по субъекту Российской Федерации, в котором учится школьник.</p></div><span class="pill">'+regionalList.length+' региональных карточек</span></div><div class="library-grid">'+regional+'</div></section>'+
-      '<section class="section notice"><strong>Важно:</strong> федеральный перечень включает региональные истории, родные и государственные языки республик, родную литературу и другие позиции. Их нельзя автоматически назначить всем ученикам России: нужно учитывать регион и учебный план конкретной школы. Обложки региональных книг, которые не удалось надёжно подтвердить, показаны как макет, а не подменены случайным изображением.</section>';
+      '<section class="section notice"><strong>Важно:</strong> федеральный перечень включает региональные истории, родные и государственные языки республик, родную литературу и другие позиции. Их нельзя автоматически назначить всем ученикам России: нужно учитывать регион и учебный план конкретной школы. Для карточек без подтверждённого изображения создан индивидуальный макет «Знариума»; он явно помечен и не выдаётся за оригинальную обложку издателя.</section>';
   }
     function subjectPage() {
     const s=currentSubject(); if(!s)return coursesPage();
