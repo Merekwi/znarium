@@ -610,3 +610,39 @@
  .practice-workbook-summary{gap:6px}
  .practice-workbook-summary strong,.practice-workbook-summary span{font-size:9px}
 }
+
+
+/* Самостоятельное освоение темы: цели, применение и проверка знаний. */
+.lesson-overview{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.lesson-learning-guide{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px 20px;margin:0 0 16px}
+.learning-guide-title h2{font-size:18px;margin:6px 0}
+.learning-guide-title>p{font-size:11px;line-height:1.65;color:#7f88a2;margin:0 0 14px}
+.learning-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.learning-guide-step{min-width:0;border:1px solid #eceef5;background:#fbfcff;border-radius:13px;padding:13px}
+.learning-guide-step>span{display:block;font-size:8px;letter-spacing:.65px;font-weight:800;color:#8178c9;margin-bottom:8px}
+.learning-guide-step>strong{display:block;font-size:11px;line-height:1.45;color:#343b5b}
+.learning-guide-step>p{font-size:10px;line-height:1.65;color:#737d98;margin:7px 0 0}
+.learning-guide-foot{font-size:10px;line-height:1.6;color:#858da5;margin:13px 0 0;padding-top:11px;border-top:1px solid #eef0f6}
+.practice-knowledge-test{margin-top:19px;padding:16px;background:#fbfaff;border:1px solid #e8e5fb;border-radius:16px}
+.knowledge-test-heading{padding:2px 3px 8px}
+.knowledge-test-heading h2{font-size:17px;margin:6px 0}
+.knowledge-test-heading p{font-size:10px;line-height:1.65;color:#7d86a0;margin:0 0 9px;max-width:680px}
+.practice-knowledge-test .practice-task:last-child{margin-bottom:0}
+.unit-topic-results{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:0 0 18px}
+.unit-topic-results .section-head{margin-bottom:10px}
+.unit-topic-results .section-head h2{font-size:16px;margin:0 0 5px}
+.unit-topic-results .section-head p{font-size:10px;color:#8991a8;line-height:1.55;margin:0}
+.topic-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #eef0f6}
+.topic-result-info{min-width:0;display:grid;gap:4px}
+.topic-result-info strong{font-size:11px;line-height:1.5;color:#39415f}
+.topic-result-info small{font-size:9px;line-height:1.5;color:#929ab0}
+.topic-result-row .btn{flex:0 0 auto}
+.topic-result-row.is-mastered .topic-result-info small{color:#43836a}
+@media(max-width:640px){
+ .learning-guide-grid{grid-template-columns:1fr}
+ .lesson-learning-guide{padding:15px}
+ .practice-knowledge-test{padding:12px}
+ .unit-topic-results{padding:13px}
+ .topic-result-row{align-items:flex-start;flex-direction:column}
+ .topic-result-row .btn{width:100%}
+}
