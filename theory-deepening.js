@@ -23,14 +23,18 @@
       return true;
     });
   };
+  const list = function (value) {
+    if (Array.isArray(value)) return value;
+    if (typeof value === "string" && value.trim()) return [value];
+    return [];
+  };
   const sectionTexts = function (article) {
     const result = [];
     (article.sections || []).forEach(function (section) {
       if (section.title) result.push(clean(section.title));
-      (section.paragraphs || []).forEach(function (p) { result.push(clean(p)); });
-      if (Array.isArray(section.text)) section.text.forEach(function (p) { result.push(clean(p)); });
-      else if (section.text) result.push(clean(section.text));
-      (section.bullets || []).forEach(function (p) { result.push(clean(p)); });
+      list(section.paragraphs).forEach(function (p) { result.push(clean(p)); });
+      list(section.text).forEach(function (p) { result.push(clean(p)); });
+      list(section.bullets).forEach(function (p) { result.push(clean(p)); });
       if (section.callout) result.push(clean(section.callout));
     });
     return result.filter(Boolean);
@@ -64,9 +68,7 @@
     pool.forEach(function (article) {
       if (article.summary) notes.push(clean(article.summary));
       (article.sections || []).forEach(function (section) {
-        const paragraphs = (section.paragraphs || []).concat(
-          Array.isArray(section.text) ? section.text : (section.text ? [section.text] : [])
-        );
+        const paragraphs = list(section.paragraphs).concat(list(section.text), list(section.bullets));
         if (paragraphs.length) notes.push(clean(paragraphs.join(" ")));
       });
       if (article.takeaway) notes.push(clean(article.takeaway));
