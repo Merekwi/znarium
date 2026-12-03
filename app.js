@@ -46,7 +46,157 @@
   const search = document.getElementById("globalSearch");
   const toast = document.getElementById("toast");
   let toastTimer = null;
+  const THEORY_READ_STORAGE_KEY = "znarium_theory_read_v1";
+  let theoryReadState = loadTheoryReadState();
+  let theoryReadingSession = null;
 
+  function loadTheoryReadState() {
+    try {
+      const value=JSON.parse(localStorage.getItem(THEORY_READ_STORAGE_KEY)||"{}");
+      return value && typeof value==="object" && !Array.isArray(value) ? value : {};
+    } catch(e) { return {}; }
+  }
+  function theoryReadTopicKey(subjectId,unitIndex,topicIndex) {
+    return String(subjectId)+"::"+String(unitIndex)+"::"+String(topicIndex);
+  }
+  function theoryReadArticleId(article) {
+    return String(article && (article.id||article.title) || "unknown-article");
+  }
+  function isTheoryArticleRead(subjectId,unitIndex,topicIndex,article) {
+    const topic=theoryReadState[theoryReadTopicKey(subjectId,unitIndex,topicIndex)]||{};
+    return Boolean(topic[theoryReadArticleId(article)]);
+  }
+  function theoryArticlesReadCount(articles,subjectId,unitIndex,topicIndex) {
+    return (articles||[]).reduce(function(count,article){
+      return count+(isTheoryArticleRead(subjectId,unitIndex,topicIndex,article)?1:0);
+    },0);
+  }
+  function saveTheoryArticleRead(session) {
+    const key=session.topicKey;
+    if(!theoryReadState[key])theoryReadState[key]={};
+    theoryReadState[key][session.articleId]=new Date().toISOString();
+    try { localStorage.setItem(THEORY_READ_STORAGE_KEY,JSON.stringify(theoryReadState)); } catch(e) {}
+    session.isRead=true;
+  }
+  function stopTheoryReading() {
+    if(!theoryReadingSession)return;
+    const session=theoryReadingSession;
+    clearInterval(session.timer);
+    window.removeEventListener("scroll",session.onActivity);
+    window.removeEventListener("wheel",session.onActivity);
+    window.removeEventListener("touchstart",session.onActivity);
+    root.removeEventListener("pointermove",session.onActivity);
+    root.removeEventListener("pointerdown",session.onActivity);
+    document.removeEventListener("keydown",session.onActivity);
+    document.removeEventListener("visibilitychange",session.onVisibility);
+    theoryReadingSession=null;
+  }
+  function readingTimeLabel(seconds) {
+    const minutes=Math.floor(seconds/60);
+    const rest=seconds%60;
+    return minutes ? minutes+":"+String(rest).padStart(2,"0") : rest+" сек.";
+  }
+  function getTheoryReadingCoverage(body) {
+    if(!body)return 0;
+    const rect=body.getBoundingClientRect();
+    const height=Math.max(body.scrollHeight||0,rect.height||0,1);
+    const absoluteTop=rect.top+(window.scrollY||window.pageYOffset||0);
+    const visibleBottom=(window.scrollY||window.pageYOffset||0)+(window.innerHeight||0);
+    return Math.max(0,Math.min(1,(visibleBottom-absoluteTop)/height));
+  }
+  function updateTheoryReadingPanel(session) {
+    const panel=root.querySelector("[data-theory-reading-panel]");
+    if(!panel)return;
+    const title=panel.querySelector("[data-theory-reading-title]");
+    const description=panel.querySelector("[data-theory-reading-description]");
+    const status=panel.querySelector("[data-theory-reading-status]");
+    if(session.isRead) {
+      panel.classList.add("is-read");
+      if(title)title.textContent="Материал прочитан";
+      if(description)description.textContent="Прочтение засчитано автоматически. Отметки вручную не нужны.";
+      if(status)status.textContent="Прочитано ✓";
+      return;
+    }
+    const seconds=Math.floor(session.activeMs/1000);
+    const left=Math.max(0,session.requiredSeconds-seconds);
+    const coverage=Math.round(session.maxCoverage*100);
+    if(title)title.textContent="Автозасчитывание включено";
+    if(description) {
+      if(seconds>=session.requiredSeconds && coverage<88) {
+        description.textContent="Время чтения набрано. Просмотри оставшуюся часть материала, чтобы система могла засчитать его.";
+      } else {
+        description.textContent="Учитываю активное время и просмотр текста. Ничего нажимать не нужно.";
+      }
+    }
+    if(status) {
+      status.textContent=seconds>=session.requiredSeconds
+        ? "Просмотрено "+coverage+"% · дочитай"
+        : "Чтение "+readingTimeLabel(seconds)+" / "+readingTimeLabel(session.requiredSeconds);
+    }
+  }
+  function configureTheoryAutoRead() {
+    const isArticleView=state.page==="lesson" && state.lessonTab!=="practice" && Boolean(state.selectedTheoryArticle);
+    if(!isArticleView) { stopTheoryReading(); return; }
+    const subject=currentSubject();
+    const body=root.querySelector("[data-theory-reading-body]");
+    const articleHead=root.querySelector(".theory-article-head");
+    const statusPanel=root.querySelector("[data-theory-reading-panel]");
+    if(!subject||!body||!articleHead||!statusPanel) { stopTheoryReading(); return; }
+    const articleKey=String(state.selectedTheoryArticle);
+    const topicKey=theoryReadTopicKey(subject.id,state.unitIndex,state.topicIndex);
+    const sessionKey=topicKey+"::"+articleKey;
+    if(theoryReadingSession && theoryReadingSession.key===sessionKey && theoryReadingSession.body===body) return;
+    stopTheoryReading();
+    const articles=getTheoryArticles(subject,state.unitIndex,state.topicIndex,currentTopic());
+    const article=articles.find(function(item){return String(item.id)===articleKey;});
+    if(!article)return;
+    const articleId=theoryReadArticleId(article);
+    if(isTheoryArticleRead(subject.id,state.unitIndex,state.topicIndex,article)) {
+      const done={isRead:true,activeMs:0,requiredSeconds:0,maxCoverage:1};
+      updateTheoryReadingPanel(done);
+      return;
+    }
+    const words=(body.innerText||body.textContent||"").match(/[A-Za-zА-Яа-яЁё0-9]+/g)||[];
+    const requiredSeconds=Math.max(8,Math.min(180,Math.ceil(words.length/200*60)));
+    const session={
+      key:sessionKey,topicKey:topicKey,articleId:articleId,body:body,
+      requiredSeconds:requiredSeconds,activeMs:0,maxCoverage:getTheoryReadingCoverage(body),
+      lastActivity:Date.now(),isRead:false,timer:null,onActivity:null,onVisibility:null
+    };
+    session.onActivity=function(){
+      session.lastActivity=Date.now();
+      session.maxCoverage=Math.max(session.maxCoverage,getTheoryReadingCoverage(session.body));
+      updateTheoryReadingPanel(session);
+    };
+    session.onVisibility=function(){
+      if(document.visibilityState==="visible")session.lastActivity=Date.now();
+      updateTheoryReadingPanel(session);
+    };
+    theoryReadingSession=session;
+    window.addEventListener("scroll",session.onActivity,{passive:true});
+    window.addEventListener("wheel",session.onActivity,{passive:true});
+    window.addEventListener("touchstart",session.onActivity,{passive:true});
+    root.addEventListener("pointermove",session.onActivity,{passive:true});
+    root.addEventListener("pointerdown",session.onActivity,{passive:true});
+    document.addEventListener("keydown",session.onActivity);
+    document.addEventListener("visibilitychange",session.onVisibility);
+    session.timer=setInterval(function(){
+      if(theoryReadingSession!==session || session.isRead)return;
+      const rect=session.body.getBoundingClientRect();
+      const bodyVisible=rect.bottom>0 && rect.top<(window.innerHeight||0);
+      const recentlyActive=Date.now()-session.lastActivity<90000;
+      if(document.visibilityState==="visible" && bodyVisible && recentlyActive)session.activeMs+=1000;
+      session.maxCoverage=Math.max(session.maxCoverage,getTheoryReadingCoverage(session.body));
+      if(session.activeMs/1000>=session.requiredSeconds && session.maxCoverage>=0.88) {
+        saveTheoryArticleRead(session);
+        updateTheoryReadingPanel(session);
+        clearInterval(session.timer);
+        return;
+      }
+      updateTheoryReadingPanel(session);
+    },1000);
+    updateTheoryReadingPanel(session);
+  }
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g,function(ch){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
@@ -531,9 +681,11 @@
     const nextButton=next
       ?'<button type="button" class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>'
       :'<button class="btn soft" data-back-theory="1">Все материалы темы</button>';
+    const wasRead=isTheoryArticleRead(subject.id,unitIndex,topicIndex,article);
+    const autoReadPanel='<div class="article-read-panel article-read-panel-auto '+(wasRead?'is-read':'')+'" data-theory-reading-panel><div><strong data-theory-reading-title>'+(wasRead?'Материал прочитан':'Автозасчитывание включено')+'</strong><p data-theory-reading-description>'+(wasRead?'Прочтение засчитано автоматически. Отметки вручную не нужны.':'Учитываю активное время и просмотр текста. Ничего нажимать не нужно.')+'</p></div><span class="article-read-status" data-theory-reading-status>'+(wasRead?'Прочитано ✓':'Ожидает чтения')+'</span></div>';
     return '<div class="theory-article-head"><button type="button" class="back-link" data-back-theory="1">← Все материалы темы</button><div class="theory-article-meta"><span class="eyebrow">'+esc(kindLabels[kind]||kindLabels.theory)+'</span><span class="theory-article-counter">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</span></div><h2>'+esc(article.title)+'</h2>'+(article.summary?'<p>'+esc(article.summary)+'</p>':'')+keyTerms+'</div>'+
-      renderTheoryDiagram(article.diagram)+
-      '<div class="theory-article-body">'+sections+example+takeaway+'</div>'+
+      '<div class="theory-reading-content" data-theory-reading-body>'+renderTheoryDiagram(article.diagram)+'<div class="theory-article-body">'+sections+example+takeaway+'</div></div>'+
+      autoReadPanel+
       '<div class="theory-article-footer"><button class="btn outline" data-back-theory="1">← К списку теории</button>'+nextButton+'</div>';
   }
   function renderTheoryLibrary(articles,subject,unitIndex,topicIndex) {
@@ -552,15 +704,18 @@
       {id:"practice",title:"Алгоритмы и примеры",description:"Пошаговое применение знаний и разбор конкретных ситуаций.",tag:"ПРИМЕНЕНИЕ"},
       {id:"review",title:"Закрепление и самопроверка",description:"Типичные ошибки, способы запоминания и проверка понимания.",tag:"ЗАКРЕПЛЕНИЕ"}
     ];
+    const readCount=theoryArticlesReadCount(articles,subject.id,unitIndex,topicIndex);
+    const readPercent=Math.round(readCount/Math.max(1,articles.length)*100);
     const card=function(article,index,tag){
-      return '<button type="button" class="theory-library-card" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small><em>Открыть материал <span>→</span></em></span></button>';
+      const wasRead=isTheoryArticleRead(subject.id,unitIndex,topicIndex,article);
+      return '<button type="button" class="theory-library-card '+(wasRead?'theory-library-card-read':'')+'" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+(wasRead?'✓':String(index+1).padStart(2,"0"))+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small><em>'+(wasRead?'Прочитано автоматически':'Открыть материал')+' <span>'+(wasRead?'✓':'→')+'</span></em></span></button>';
     };
     const body=groups.map(function(group){
       const items=articles.filter(function(article){return classify(article)===group.id;});
       if(!items.length)return "";
       return '<section class="theory-group"><div class="theory-group-head"><div><h3>'+group.title+'</h3><p>'+group.description+'</p></div><span class="theory-group-count">'+items.length+' материалов</span></div><div class="theory-library-grid">'+items.map(function(article,index){return card(article,index,group.tag);}).join("")+'</div></section>';
     }).join("");
-    return '<section class="theory-library-intro"><div><div class="eyebrow">'+esc(subject.name)+' · ТЕОРЕТИЧЕСКИЙ РАЗДЕЛ</div><h2>Материалы темы</h2><p>Сначала разберись в понятиях, затем посмотри алгоритмы и примеры, а после закрепи материал и проверь себя.</p><div class="theory-library-meta"><strong>'+articles.length+' учебных материалов</strong><span>Все доступны сразу</span></div></div><div class="theory-library-mark">Aa</div></section>'+body;
+    return '<section class="theory-library-intro"><div><div class="eyebrow">'+esc(subject.name)+' · ТЕОРЕТИЧЕСКИЙ РАЗДЕЛ</div><h2>Материалы темы</h2><p>Сначала разберись в понятиях, затем посмотри алгоритмы и примеры, а после закрепи материал и проверь себя.</p><div class="theory-auto-progress"><div class="theory-auto-progress-head"><strong>Прочитано автоматически</strong><span>'+readCount+' из '+articles.length+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+readPercent+'%"></div></div><small>Система учитывает время на странице и просмотр основной части материала. Ничего отмечать вручную не нужно.</small></div></div><div class="theory-library-mark">Aa</div></section>'+body;
   }
   function setPage(page) {
     state.page=page;
@@ -1365,6 +1520,7 @@
     const titles={home:"Выбор класса",courses:"Выбор предмета",books:"Выбор учебника",library:"Библиотека учебников",progress:"Мой прогресс",subject:"Выбор раздела",unit:"Выбор урока",lesson:currentTopic()?currentTopic().title:"Урок",quiz:"Проверочная работа"};
     breadcrumb.textContent=titles[state.page]||titles.home;
     root.innerHTML=(pages[state.page]||homePage)();
+    configureTheoryAutoRead();
     document.querySelectorAll(".nav-item").forEach(function(btn){
       const active=state.page==="home"?"home":(["courses","books","subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
       btn.classList.toggle("active",btn.dataset.page===active);
@@ -1391,8 +1547,8 @@
     const lessonTab=event.target.closest("[data-lesson-tab]");
     if(lessonTab){state.lessonTab=lessonTab.dataset.lessonTab;render();return;}
     const theoryCard=event.target.closest("[data-open-theory]");
-    if(theoryCard){state.selectedTheoryArticle=theoryCard.dataset.openTheory;state.lessonTab="theory";render();return;}
-    if(event.target.closest("[data-back-theory]")){state.selectedTheoryArticle=null;render();return;}
+    if(theoryCard){state.selectedTheoryArticle=theoryCard.dataset.openTheory;state.lessonTab="theory";window.scrollTo(0,0);render();return;}
+    if(event.target.closest("[data-back-theory]")){state.selectedTheoryArticle=null;window.scrollTo(0,0);render();return;}
     if(event.target.closest("[data-prev-topic]")){if(state.topicIndex>0){state.topicIndex--;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
     if(event.target.closest("[data-next-topic]")){const u=currentUnit();if(u&&state.topicIndex<u.topics.length-1){state.topicIndex++;state.lessonTab="theory";state.selectedTheoryArticle=null;render();}return;}
     const page=event.target.closest("[data-page]");
