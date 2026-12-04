@@ -1004,8 +1004,9 @@
     const s=currentSubject(),u=currentUnit(); if(!s||!u)return coursesPage();
     const rows=u.topics.map(function(t,ti){
       const done=topicIsDone(s.id,state.unitIndex,ti);
-      const materials=getTheoryArticles(s,state.unitIndex,ti,t).length;
-      const practiceCount=lessonPracticeTaskCount(t);
+      const topicArticles=getTheoryArticles(s,state.unitIndex,ti,t);
+      const materials=topicArticles.length;
+      const practiceCount=lessonPracticeTaskCount(t,topicArticles);
       return '<button type="button" class="topic-card" data-topic="'+ti+'">'+
         '<span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span>'+
         '<span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' материалов · '+practiceCount+' заданий</small></span>'+
@@ -1200,8 +1201,93 @@
     try { return JSON.parse(localStorage.getItem(practiceTextAnswerKey()) || "{}") || {}; }
     catch (e) { return {}; }
   }
-  function lessonPracticeTaskCount(topic) {
-    return Array.isArray(topic && topic.questions) ? topic.questions.length : 0;
+  function theoryClozePracticeTasks(topic,articles,limit) {
+    const sources=[];
+    const candidates=[];
+    const stopWords=new Set([
+      "когда","чтобы","также","только","может","можно","нужно","этого","этим","этой","который",
+      "которая","которые","которое","которых","которым","которую","котором","если","потому",
+      "поэтому","через","между","после","перед","около","вокруг","вместе","однако","например",
+      "обычно","часто","иногда","сначала","затем","далее","такой","такая","такие","такое",
+      "самый","самая","самые","самое","каждый","каждая","каждое","имеет","имеют","является",
+      "являются","называют","называется","будет","бывает","более","менее","этот","эта","эти",
+      "того","тому","теми","него","нее","есть","быть","были","было","один","одна","одно",
+      "одни","двух","трех","трёх","пяти","шести","семи","восьми","девяти","десяти"
+    ]);
+    function addCandidate(value) {
+      const term=String(value||"").replace(/\s+/g," ").trim().replace(/^[«»"'\s]+|[«»"'\s.,:;!?]+$/g,"");
+      if(term.length<4||term.length>72||!/^[A-Za-zА-Яа-яЁё]/.test(term))return;
+      const normalized=normalizePracticeAnswer(term);
+      if(!normalized||stopWords.has(normalized))return;
+      candidates.push(term);
+    }
+    function addSource(value,title) {
+      const raw=String(value||"").replace(/\s+/g," ").trim();
+      if(raw.length<38)return;
+      raw.split(/(?<=[.!?])\s+/).forEach(function(sentence){
+        const text=sentence.trim();
+        if(text.length>=38&&text.length<=340)sources.push({text:text,title:title||topic.title});
+      });
+    }
+    (articles||[]).forEach(function(article){
+      const articleTitle=String(article.title||topic.title);
+      addCandidate(articleTitle);
+      (Array.isArray(article.keyTerms)?article.keyTerms:[]).forEach(addCandidate);
+      addSource(article.summary,articleTitle);
+      addSource(article.takeaway,articleTitle);
+      (Array.isArray(article.sections)?article.sections:[]).forEach(function(section){
+        addCandidate(section.title);
+        (Array.isArray(section.paragraphs)?section.paragraphs:[]).forEach(function(value){addSource(value,section.title||articleTitle);});
+        (Array.isArray(section.bullets)?section.bullets:[]).forEach(function(value){addSource(value,section.title||articleTitle);});
+        (Array.isArray(section.text)?section.text:(typeof section.text==="string"?[section.text]:[])).forEach(function(value){addSource(value,section.title||articleTitle);});
+      });
+      if(article.example)addSource(article.example.text,articleTitle);
+    });
+    const rawTheory=Array.isArray(topic.theory)?topic.theory:[String(topic.theory||"")];
+    rawTheory.forEach(function(value){addSource(value,topic.title);});
+    addSource(topic.example,topic.title);
+    addCandidate(topic.title);
+    String(topic.title||"").split(/[^A-Za-zА-Яа-яЁё-]+/).forEach(addCandidate);
+
+    const fallbackWords=[];
+    sources.forEach(function(source){
+      const matches=source.text.match(/[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё-]{4,}/g)||[];
+      matches.forEach(function(word){
+        if(!stopWords.has(normalizePracticeAnswer(word)))fallbackWords.push(word);
+      });
+    });
+    fallbackWords.sort(function(a,b){return b.length-a.length;});
+    fallbackWords.forEach(addCandidate);
+
+    const result=[];
+    const used=new Set();
+    candidates.forEach(function(term){
+      if(result.length>=Math.max(0,Number(limit)||13))return;
+      const key=normalizePracticeAnswer(term);
+      if(used.has(key))return;
+      for(let i=0;i<sources.length;i++){
+        const source=sources[i];
+        const index=source.text.toLocaleLowerCase("ru").indexOf(term.toLocaleLowerCase("ru"));
+        if(index<0)continue;
+        const sentence=source.text;
+        const blanked=(sentence.slice(0,index)+"_____ "+sentence.slice(index+term.length)).replace(/\s+/g," ").trim();
+        if(blanked.length<32||blanked===sentence)continue;
+        result.push({
+          prompt:"Впиши пропущенное слово или термин: «"+blanked+"»",
+          expectedAnswers:[term],
+          explanation:"Это понятие используется в материале «"+source.title+"»."
+        });
+        used.add(key);
+        break;
+      }
+    });
+    return result;
+  }
+  function lessonPracticeTaskCount(topic,articles) {
+    const source=Array.isArray(articles)?articles:
+      (currentSubject()&&currentTopic()===topic?getTheoryArticles(currentSubject(),state.unitIndex,state.topicIndex,topic):[]);
+    return (Array.isArray(topic && topic.questions)?topic.questions.length:0)+
+      theoryClozePracticeTasks(topic,source,13).length;
   }
   function writtenPracticeTasksFor(subject, topic) {
     const title=String(topic.title||"тема урока"), example=String(topic.example||"собственный пример по правилу урока");
@@ -1474,6 +1560,7 @@
   function isPracticeAnswerCorrect(question,response) {
     const expected=[];
     if(question && Array.isArray(question.options) && Number.isInteger(question.answer))expected.push(question.options[question.answer]);
+    if(question && Array.isArray(question.expectedAnswers))expected.push.apply(expected,question.expectedAnswers);
     if(question && Array.isArray(question.acceptedAnswers))expected.push.apply(expected,question.acceptedAnswers);
     if(question && Array.isArray(question.aliases))expected.push.apply(expected,question.aliases);
     const actual=normalizePracticeAnswer(response);
@@ -1488,31 +1575,34 @@
   }
   function renderPracticeTab(subject,topic,articles) {
     const savedChecks=loadPracticeChecks();
-    const questions=(topic.questions||[]).map(function(q,i){
+    const clozeTasks=theoryClozePracticeTasks(topic,articles,13);
+    const tasks=(topic.questions||[]).map(function(q){
+      return {prompt:q.q,options:q.options,answer:q.answer,explanation:q.why||"Ответ совпадает с правильным вариантом."};
+    }).concat(clozeTasks);
+    const questions=tasks.map(function(task,i){
       const qState=savedChecks[String(i)]||{};
       const checked=Boolean(qState.checked && typeof qState.text==="string" && qState.text.trim());
       const correct=checked&&Boolean(qState.correct);
       const answer=String(qState.text||"");
+      const expected=Array.isArray(task.options)?task.options[task.answer]:(task.expectedAnswers||[])[0]||"";
       const feedback=checked?(correct
-        ?"<strong>Верно.</strong><p>"+esc(q.why||"Ответ совпадает с правильным вариантом.")+"</p>"
-        :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(q.options[q.answer])+"</b>.</p><p>"+esc(q.why||"Вернись к теории и попробуй ещё раз.")+"</p>"):"";
+        ?"<strong>Верно.</strong><p>"+esc(task.explanation||"Ответ принят.")+"</p>"
+        :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(expected)+"</b>.</p><p>"+esc(task.explanation||"Вернись к теории и попробуй ещё раз.")+"</p>"):"";
       return "<article class=\"practice-task practice-question\">"+
-        "<div class=\"question-number\">ЗАДАНИЕ "+(i+1)+" ИЗ "+(topic.questions||[]).length+"</div>"+
-        "<h3>"+esc(q.q)+"</h3>"+
+        "<div class=\"question-number\">ЗАДАНИЕ "+(i+1)+" ИЗ "+tasks.length+"</div>"+
+        "<h3>"+esc(task.prompt)+"</h3>"+
         "<label class=\"practice-answer-label\"><span class=\"sr-only\">Твой ответ</span>"+
         "<input type=\"text\" class=\"practice-answer-input\" data-practice-answer=\""+i+"\" value=\""+esc(answer)+"\" placeholder=\"Введи ответ\" autocomplete=\"off\" autocapitalize=\"sentences\" spellcheck=\"false\"></label>"+
         "<div class=\"practice-question-actions\"><button type=\"button\" class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить</button></div>"+
-        "<div class=\"practice-feedback "+(checked?(correct?"is-correct":"is-incorrect"):"")+"\" data-practice-feedback=\""+i+"\" "+(checked?"":"hidden")+">"+feedback+"</div>"+
+        "<div class=\"practice-feedback "+(checked?(correct?"is-correct":"is-incorrect"):"")+'" data-practice-feedback="'+i+'" '+(checked?"":"hidden")+">"+feedback+"</div>"+
         "</article>";
     }).join("");
-    const total=(topic.questions||[]).length;
-    const checkedCount=(topic.questions||[]).reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()?1:0);},0);
-    const correctCount=(topic.questions||[]).reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()&&r.correct?1:0);},0);
-    const extraArticles=(articles||[]).filter(function(a){return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");});
+    const total=tasks.length;
+    const checkedCount=tasks.reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()?1:0);},0);
+    const correctCount=tasks.reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()&&r.correct?1:0);},0);
     return '<div class="practice-content">'+
       '<div class="practice-summary"><strong>'+total+' заданий</strong><span>'+checkedCount+' проверено · '+correctCount+' верно</span></div>'+
       '<section class="practice-tasks"><div class="section-head"><h2>Ответь самостоятельно</h2></div>'+questions+'</section>'+
-      (extraArticles.length?'<section class="practice-library"><div class="section-head"><h2>Дополнительные разборы</h2><span class="pill">'+extraArticles.length+'</span></div>'+extraArticles.map(renderPracticeArticle).join("")+'</section>':"")+ 
     '</div>';
   }
 
@@ -1547,7 +1637,7 @@
     const selected=state.selectedTheoryArticle?articles.find(function(item){return item.id===state.selectedTheoryArticle;}):null;
     const selectedIndex=selected?articles.indexOf(selected):0;
     const tab=state.lessonTab==="practice"?"practice":"theory";
-    const practiceCount=lessonPracticeTaskCount(t);
+    const practiceCount=lessonPracticeTaskCount(t,articles);
     const content=tab==="practice"
       ?renderPracticeTab(s,t,articles)
       :(selected?renderTheoryArticle(selected,selectedIndex,articles.length,s,state.unitIndex,state.topicIndex,articles):renderTheoryLibrary(articles,s,state.unitIndex,state.topicIndex));
