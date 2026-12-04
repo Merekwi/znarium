@@ -755,21 +755,25 @@
       return "theory";
     };
     const groups=[
-      {id:"theory",title:"Теория и понятия",description:"Определения, основные идеи, устройство и связи между понятиями.",tag:"ТЕОРИЯ"},
-      {id:"practice",title:"Алгоритмы и примеры",description:"Пошаговое применение знаний и разбор конкретных ситуаций.",tag:"ПРИМЕНЕНИЕ"},
-      {id:"review",title:"Закрепление и самопроверка",description:"Типичные ошибки, способы запоминания и проверка понимания.",tag:"ЗАКРЕПЛЕНИЕ"}
+      {id:"theory",title:"Теория и понятия",tag:"ТЕОРИЯ"},
+      {id:"practice",title:"Алгоритмы и примеры",tag:"ПРИМЕНЕНИЕ"},
+      {id:"review",title:"Закрепление",tag:"ЗАКРЕПЛЕНИЕ"}
     ];
     const card=function(article,index,tag){
-      const wasRead=isTheoryArticleRead(subject.id,unitIndex,topicIndex,article);
-      return '<button type="button" class="theory-library-card '+(wasRead?'theory-library-card-read':'')+'" data-open-theory="'+esc(article.id)+'"><span class="theory-library-number">'+(wasRead?'✓':String(index+1).padStart(2,"0"))+'</span><span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small><em>'+(wasRead?'Прочитано':'Открыть материал')+' <span>'+(wasRead?'✓':'→')+'</span></em></span></button>';
+      return '<button type="button" class="theory-library-card" data-open-theory="'+esc(article.id)+'">'+
+        '<span class="theory-library-number">'+String(index+1).padStart(2,"0")+'</span>'+
+        '<span class="theory-library-copy"><span class="theory-card-kind">'+tag+'</span><strong>'+esc(article.title)+'</strong><small>'+esc(article.summary||"")+'</small></span>'+
+        '<span class="theory-card-arrow">→</span></button>';
     };
     const body=groups.map(function(group){
       const items=articles.filter(function(article){return classify(article)===group.id;});
       if(!items.length)return "";
-      return '<section class="theory-group"><div class="theory-group-head"><div><h3>'+group.title+'</h3><p>'+group.description+'</p></div><span class="theory-group-count">'+items.length+' материалов</span></div><div class="theory-library-grid">'+items.map(function(article,index){return card(article,index,group.tag);}).join("")+'</div></section>';
+      return '<section class="theory-group"><div class="theory-group-head"><h2>'+group.title+'</h2><span class="theory-group-count">'+items.length+'</span></div>'+
+        '<div class="theory-library-grid">'+items.map(function(article,index){return card(article,index,group.tag);}).join("")+'</div></section>';
     }).join("");
-    return '<section class="theory-library-intro"><div><div class="eyebrow">'+esc(subject.name)+' · ТЕОРЕТИЧЕСКИЙ РАЗДЕЛ</div><h2>Материалы темы</h2><p>Сначала разберись в понятиях, затем посмотри алгоритмы и примеры, а после закрепи материал и проверь себя.</p></div><div class="theory-library-mark">Aa</div></section>'+body;
+    return '<div class="theory-library-list">'+body+'</div>';
   }
+
   function setPage(page) {
     state.page=page;
     document.getElementById("sidebar").classList.remove("open");
@@ -908,21 +912,10 @@
     });
     return html+'</div>';
   }
-  function journeyNav(active) {
-    const steps=[
-      {label:"Класс",page:"home"},
-      {label:"Предмет",page:"courses"},
-      {label:"Учебник",page:"books"},
-      {label:"Раздел",page:"subject"},
-      {label:"Урок",page:"unit"}
-    ];
-    return '<nav class="journey-nav" aria-label="Маршрут обучения">'+steps.map(function(step,index){
-      const current=index===active;
-      const complete=index<active;
-      return '<button class="journey-step '+(current?'is-current':(complete?'is-complete':'is-future'))+'" '+(index<=active?'data-page="'+step.page+'"':'disabled')+(current?' aria-current="step"':'')+'>'+
-        '<span class="journey-step-number">'+(complete?'✓':String(index+1))+'</span><span class="journey-step-label">'+step.label+'</span></button>';
-    }).join('<span class="journey-connector"></span>')+'</nav>';
+  function journeyNav() {
+    return "";
   }
+
   function bookChoiceCard(subject,book) {
     const bookId=book.id||"main";
     const supported=!(subject.id==="english"&&bookId==="english-advanced");
@@ -944,14 +937,12 @@
     const s=currentSubject();
     if(!s)return coursesPage();
     const available=booksFor(s);
-    return journeyNav(2)+
-      '<button class="back-link" data-page="courses">← Все предметы</button>'+
-      header("Выбери учебник",s.name+" · выбери издание, по которому учишься.",available.length+" "+(available.length===1?"вариант":"варианта"))+
-      '<div class="learning-book-list">'+available.map(function(book){return bookChoiceCard(s,book);}).join("")+'</div>'+
-      '<section class="section notice">Выбранный учебник будет закреплён за этим предметом. Если у издания есть отдельная программа, она не подменяется материалами другой учебной линии.</section>';
+    return '<button class="back-link" data-page="courses">← Предметы</button>'+
+      header("Учебники",s.name+" · выбери учебник, по которому занимаешься.",available.length+" "+(available.length===1?"вариант":"варианта"))+
+      '<div class="learning-book-list">'+available.map(function(book){return bookChoiceCard(s,book);}).join("")+'</div>';
   }
 
-    function statsMarkup() {
+  function statsMarkup() {
     return '<div class="stats-row">'+
       '<div class="stat-card"><div class="stat-icon">◎</div><div><div class="stat-value">'+state.progress.completedTopics+'</div><div class="stat-label">тем сдано по тесту</div></div></div>'+
       '<div class="stat-card"><div class="stat-icon">◷</div><div><div class="stat-value">'+state.progress.minutes+'</div><div class="stat-label">минут обучения</div></div></div></div>';
@@ -967,58 +958,16 @@
     return '<div class="page-heading"><div><div class="eyebrow">'+state.grade+' КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
   }
   function homePage() {
-    const totalSubjects=DATA.subjects.length;
-    const totalLessons=DATA.subjects.reduce(function(sum,subject){
-      return sum+subject.units.reduce(function(unitSum,unit){return unitSum+unit.topics.length;},0);
-    },0);
-    const lessonSample=DATA.subjects[0]&&DATA.subjects[0].units[0]&&DATA.subjects[0].units[0].topics[0];
-    const practiceCount=lessonSample?lessonPracticeTaskCount(lessonSample):15;
-    return journeyNav(0)+
-      '<section class="home-hero">'+
-        '<div class="home-hero-copy">'+
-          '<div class="home-kicker"><span></span> ПЛАТФОРМА ДЛЯ САМОСТОЯТЕЛЬНОГО ОБУЧЕНИЯ</div>'+
-          '<h1>Понимай тему.<br><em>Уверенно</em> двигайся дальше.</h1>'+
-          '<p>Теория простым языком, понятные примеры и практика с проверкой. Учись в своём темпе и возвращайся к сложным темам, когда это нужно.</p>'+
-          '<div class="home-hero-actions"><button class="btn home-hero-button" data-grade="6">Начать обучение <span>→</span></button><span class="home-hero-note">Сейчас открыт маршрут 6 класса</span></div>'+
-          '<div class="home-hero-metrics">'+
-            '<div><strong>'+totalSubjects+'</strong><span>учебных направлений</span></div>'+
-            '<i></i><div><strong>'+totalLessons+'</strong><span>уроков в каталоге</span></div>'+
-            '<i></i><div><strong>'+practiceCount+'</strong><span>заданий на урок</span></div>'+
-          '</div>'+
-        '</div>'+
-        '<div class="home-hero-visual" aria-hidden="true">'+
-          '<div class="home-orbit home-orbit-one"></div><div class="home-orbit home-orbit-two"></div>'+
-          '<div class="home-hero-spark home-spark-one">✦</div><div class="home-hero-spark home-spark-two">✧</div>'+
-          '<div class="home-study-card">'+
-            '<div class="home-study-card-top"><span>ТВОЙ УРОК</span><span class="home-live-dot"></span></div>'+
-            '<div class="home-study-title">Знания по шагам</div>'+
-            '<div class="home-study-subtitle">От первого объяснения до уверенного ответа</div>'+
-            '<div class="home-study-step"><span class="home-step-icon step-theory">01</span><div><strong>Разобраться</strong><small>Понятная теория и схемы</small></div><b>✓</b></div>'+
-            '<div class="home-study-step"><span class="home-step-icon step-practice">02</span><div><strong>Попрактиковаться</strong><small>Задания по теме</small></div><b>✓</b></div>'+
-            '<div class="home-study-step"><span class="home-step-icon step-check">03</span><div><strong>Проверить себя</strong><small>Ответы и объяснения</small></div><b>→</b></div>'+
-            '<div class="home-study-footer"><span>Свой темп. Понятный результат.</span><div><i></i><i></i><i></i></div></div>'+
-          '</div>'+
-          '<div class="home-floating-note note-theory"><span>✦</span><div><strong>Теория</strong><small>Разберись в теме</small></div></div>'+
-          '<div class="home-floating-note note-practice"><span>✓</span><div><strong>Практика</strong><small>Закрепи знания</small></div></div>'+
-        '</div>'+
-      '</section>'+
-      '<section class="home-grade-section">'+
-        '<div class="home-section-heading"><div><div class="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</div><h2>С чего начнём?</h2><p>Выбери класс, чтобы открыть подходящие предметы и уроки.</p></div><span class="home-heading-mark">01 / 04</span></div>'+
-        gradeGrid()+
-      '</section>'+
-      '<section class="home-feature-row">'+
-        '<article><span class="feature-mark feature-mark-violet">Aa</span><div><strong>Понимай, а не зубри</strong><p>Объяснения, примеры и схемы помогают разобраться в сути.</p></div></article>'+
-        '<article><span class="feature-mark feature-mark-mint">↗</span><div><strong>Тренируйся на практике</strong><p>Письменные задания и проверка с разбором ошибок.</p></div></article>'+
-        '<article><span class="feature-mark feature-mark-amber">✓</span><div><strong>Видь свой результат</strong><p>Проверки по темам и разделам показывают, что стоит повторить.</p></div></article>'+
-      '</section>'+
-      '<section class="home-footnote"><span class="home-footnote-icon">i</span><p><strong>Сейчас доступен учебный маршрут 6 класса.</strong> Курсы остальных классов появятся после подготовки и проверки программ.</p></section>';
+    return '<section class="page-heading home-page-heading"><div><div class="eyebrow">ЗНАРИУМ · 6 КЛАСС</div><h1>Обучение</h1><p class="subtitle">Выбери класс, чтобы перейти к предметам и учебным материалам.</p></div></section>'+
+      '<section class="home-grade-section"><div class="section-head"><h2>Классы</h2></div>'+gradeGrid()+'</section>';
   }
+
   function coursesPage() {
-    return journeyNav(1)+
-      '<button class="back-link" data-page="home">← Выбор класса</button>'+
-      header("Выбери предмет","Шаг 2. Выбери предмет, по которому хочешь заниматься.",DATA.subjects.length+" предметов")+
+    return '<button class="back-link" data-page="home">← Классы</button>'+
+      header("Предметы","Выбери предмет для продолжения обучения.",DATA.subjects.length+" предметов")+
       '<div class="subject-grid">'+DATA.subjects.map(subjectCard).join("")+'</div>';
   }
+
   function libraryPage() {
     const extrasList=(DATA.additionalBooks||[]).filter(function(book){return !String(book.category||"").includes("региональный учебник");});
     const regionalList=(DATA.additionalBooks||[]).filter(function(book){return String(book.category||"").includes("региональный учебник");});
@@ -1041,35 +990,32 @@
       const count=u.topics.length;
       const done=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,ui,ti)?1:0);},0);
       const percent=Math.round(done/Math.max(1,count)*100);
-      return '<button class="unit-card" data-unit="'+ui+'"><span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span><span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' уроков · '+done+' пройдено</small><span class="mini-progress"><i style="width:'+percent+'%"></i></span></span><span class="subject-arrow">›</span></button>';
+      return '<button type="button" class="unit-card" data-unit="'+ui+'">'+
+        '<span class="unit-number">'+String(ui+1).padStart(2,"0")+'</span>'+
+        '<span class="unit-text"><strong>'+esc(u.title)+'</strong><small>'+count+' уроков · '+done+' пройдено</small><span class="mini-progress"><i style="width:'+percent+'%"></i></span></span>'+
+        '<span class="subject-arrow">›</span></button>';
     }).join("");
-    return journeyNav(3)+
-      '<button class="back-link" data-page="books">← Выбор учебника</button>'+
-      header("Выбери раздел",s.name+" · "+b.title,s.units.length+" раздела")+
-      '<div class="selected-book-strip">'+bookCover(b,true)+'<div><div class="eyebrow">ТВОЙ УЧЕБНИК</div><strong>'+esc(b.title)+'</strong><small>'+esc(b.authors||"")+'</small><button class="text-link" data-page="books">Сменить учебник</button></div></div>'+
-      '<section class="section"><div class="section-head"><div><h2>Разделы учебника</h2><p>Выбери нужный раздел, чтобы открыть список уроков.</p></div></div><div class="unit-list">'+units+'</div></section>';
+    return '<button class="back-link" data-page="courses">← Предметы</button>'+
+      header("Разделы",s.name+" · "+b.title,s.units.length+" разделов")+
+      '<div class="unit-list">'+units+'</div>';
   }
-    function unitPage() {
+
+  function unitPage() {
     const s=currentSubject(),u=currentUnit(); if(!s||!u)return coursesPage();
     const rows=u.topics.map(function(t,ti){
       const done=topicIsDone(s.id,state.unitIndex,ti);
       const materials=getTheoryArticles(s,state.unitIndex,ti,t).length;
       const practiceCount=lessonPracticeTaskCount(t);
-      return '<button type="button" class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' теоретических материалов · '+practiceCount+' практических заданий · '+(done?'раздел пройден':'урок не пройден')+'</small></span><span class="subject-arrow">›</span></button>';
+      return '<button type="button" class="topic-card" data-topic="'+ti+'">'+
+        '<span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span>'+
+        '<span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' материалов · '+practiceCount+' заданий</small></span>'+
+        '<span class="subject-arrow">›</span></button>';
     }).join("");
     const allQuestions=u.topics.reduce(function(n,t){return n+(t.questions||[]).length;},0);
-    const completedLessons=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,state.unitIndex,ti)?1:0);},0);
-    return journeyNav(4)+
-      '<button class="back-link" data-page="subject">← Все разделы</button>'+
-      header("Уроки раздела",u.title+" · "+s.name,u.topics.length+" уроков")+
-      '<div class="unit-intro"><div><strong>Материалы раздела</strong><p>Открой любой урок: в нём находятся теория и практика по конкретной теме. Итоговое тестирование проводится отдельно и охватывает весь раздел.</p></div><span class="pill">'+completedLessons+' из '+u.topics.length+' пройдено</span></div>'+
+    return '<button class="back-link" data-page="subject">← Разделы</button>'+
+      header(u.title,s.name+" · "+u.topics.length+" уроков",null)+
       '<div class="topic-list-large">'+rows+'</div>'+
-      '<section class="unit-test-panel">'+
-        '<div class="test-intro"><div class="test-icon">✓</div><div><div class="eyebrow">ИТОГОВАЯ ПРОВЕРКА РАЗДЕЛА</div><h2>Тестирование по всей теме</h2><p>В проверку входят задания из каждого урока этого раздела. Вопросы перемешиваются при каждой попытке, а после завершения сохраняется результат с пояснениями.</p></div></div>'+
-        '<div class="test-specs"><div><strong>'+u.topics.length+'</strong><small>уроков в разделе</small></div><div><strong>'+allQuestions+'</strong><small>вопросов в проверке</small></div><div><strong>60%</strong><small>порог прохождения</small></div></div>'+
-        '<button class="btn test-start" data-unit-test="1">Начать тестирование по разделу →</button>'+
-        '<p class="test-separation">Практика остаётся внутри каждого урока. Итоговый тест проверяет знания по разделу целиком.</p>'+
-      '</section>';
+      '<section class="unit-test-compact"><div><h2>Проверочная работа</h2><p>'+allQuestions+' вопросов · проходной результат 60%</p></div><button class="btn test-start" data-unit-test="1">Начать тест →</button></section>';
   }
 
   function practiceAssignmentFor(subject,topic) {
@@ -1510,7 +1456,7 @@
       const hasSelection=typeof qState.selected==="number";
       const isChecked=Boolean(qState.checked)&&hasSelection;
       const isCorrect=isChecked&&qState.selected===q.answer;
-      return "<article class=\"practice-task practice-question\"><span class=\"question-number\">ВОПРОС "+(i+1)+" ИЗ "+(topic.questions||[]).length+" · ПРОВЕРКА ПО ТЕМЕ</span>"+
+      return "<article class=\"practice-task practice-question\"><span class=\"question-number\">ВОПРОС "+(i+1)+" ИЗ "+(topic.questions||[]).length+"</span>"+
         "<h3>"+esc(q.q)+"</h3><div class=\"practice-options\">"+q.options.map(function(option,oi){return "<label class=\"practice-option\"><input type=\"radio\" name=\"topic-practice-q-"+i+"\" data-practice-q=\""+i+"\" value=\""+oi+"\" "+(qState.selected===oi?"checked":"")+"><span>"+esc(option)+"</span></label>";}).join("")+"</div>"+
         "<div class=\"practice-question-actions\"><button class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить ответ</button></div>"+
         "<div class=\"practice-feedback "+(isChecked?(isCorrect?"is-correct":"is-incorrect"):"")+"\" data-practice-feedback=\""+i+"\" "+(isChecked?"":"hidden")+">"+
@@ -1523,12 +1469,14 @@
       .replace("<article class=\"practice-task practice-written-task\">","<article class=\"practice-task practice-written-task practice-project-task\">")
       .replace("<span class=\"written-task-type\">ПИСЬМЕННАЯ ПРАКТИКА</span>","<span class=\"written-task-type\">КОМПЛЕКСНАЯ РАБОТА</span>");
     const written=writtenPracticeTasksFor(subject,topic).map(function(task,i){return renderWrittenPracticeTask(task,questions.length+2+i,String(i+1),saved,total);}).join("");
-    const questionTest="<section class=\"practice-knowledge-test\"><div class=\"knowledge-test-heading\"><div class=\"eyebrow\">ФИНАЛЬНЫЙ ЭТАП УРОКА</div><h2>Проверка знаний по теме</h2><p>Ответь самостоятельно. После проверки увидишь не только правильный вариант, но и объяснение, почему он верен.</p></div>"+questions+"</section>";
-    const articleMarkup=practiceArticles.length?"<section class=\"practice-library\"><div class=\"section-head\"><div><h2>Дополнительные практические разборы</h2><p>Разборы ошибок, алгоритмы и дополнительные способы применения материала.</p></div><span class=\"pill\">"+practiceArticles.length+" материалов</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>":"";
-    return "<section class=\"practice-lead\"><div class=\"eyebrow\">ПРАКТИКА · "+esc(subject.name.toUpperCase())+"</div><h2>Отработай тему самостоятельно</h2><p>Сначала выполни комплексную и письменные работы, затем пройди короткую проверку по теме. Ответы в полях сохраняются в этом браузере.</p><div class=\"practice-workbook-summary\"><strong>"+total+" заданий</strong><span>13 письменных и прикладных</span><span>"+questions.length+" вопросов с автопроверкой</span></div></section>"+
-      "<article class=\"practice-example\"><div class=\"eyebrow\">ОБРАЗЕЦ ДЛЯ РАЗБОРА</div><h3>"+esc(topic.title)+"</h3><p>"+esc(topic.example||"Вернись к теории и выпиши пример, в котором применяется основное правило темы.")+"</p><div class=\"practice-note\"><strong>Как разбирать пример</strong><p>Найди правило или понятие, объясни каждый шаг и проверь, почему полученный результат верен.</p></div></article>"+
-      "<section class=\"practice-tasks\"><div class=\"section-head\"><div><h2>Самостоятельные задания</h2><p>Покажи ход рассуждений и запиши собственные решения. Короткий тест находится в конце этой же практики.</p></div><span class=\"pill\">"+total+" заданий</span></div>"+projectMarkup+written+questionTest+"</section>"+
-      articleMarkup+"<div class=\"reading-finish\"><div><strong>Практика по уроку завершена?</strong><p>Итоговая работа на странице раздела дополнительно проверит, как усвоены все темы раздела.</p></div><button class=\"btn outline\" data-page=\"unit\">Вернуться к разделу →</button></div>";
+    const questionTest="<section class=\"practice-knowledge-test\"><div class=\"knowledge-test-heading\"><h2>Проверка знаний</h2><p>Выбери ответ. После проверки появится объяснение.</p></div>"+questions+"</section>";
+    const articleMarkup=practiceArticles.length?"<section class=\"practice-library\"><div class=\"section-head\"><h2>Дополнительные разборы</h2><span class=\"pill\">"+practiceArticles.length+"</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>":"";
+    return '<div class="practice-content">'+
+      '<div class="practice-summary"><strong>'+total+' заданий</strong><span>13 письменных и прикладных · '+questions.length+' вопросов с автопроверкой</span></div>'+
+      '<section class="practice-example"><h2>Пример по теме</h2><p>'+esc(topic.example||"Вернись к теории и выпиши пример применения основного правила.")+'</p></section>'+
+      '<section class="practice-tasks"><div class="section-head"><h2>Задания</h2></div>'+projectMarkup+written+questionTest+'</section>'+
+      articleMarkup+
+    '</div>';
   }
 
   function renderLessonLearningGuide(topic,articles) {
@@ -1566,15 +1514,15 @@
     const content=tab==="practice"
       ?renderPracticeTab(s,t,articles)
       :(selected?renderTheoryArticle(selected,selectedIndex,articles.length,s,state.unitIndex,state.topicIndex,articles):renderTheoryLibrary(articles,s,state.unitIndex,state.topicIndex));
-    const learningGuide=tab==="theory"?renderLessonLearningGuide(t,articles):"";
-    return journeyNav(4)+'<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
-      '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Урок '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
+    return '<button class="back-link" data-page="unit">← '+esc(u.title)+'</button>'+
+      '<div class="lesson-topline"><span class="lesson-subject">'+esc(s.name)+'</span><span class="lesson-count">Урок '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
       '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
-      '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Заданий для отработки</span><strong>'+practiceCount+'</strong></div></div>'+
+      '<p class="lesson-meta">'+articles.length+' теоретических материалов · '+practiceCount+' практических заданий</p>'+
       '<nav class="lesson-tabs" aria-label="Материалы урока"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория<span class="theory-progress-ring" data-theory-progress aria-label="Теория ещё не прочитана"></span></button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button></nav>'+
-      '<div class="lesson-content">'+learningGuide+content+'</div>'+
-      '<div class="lesson-bottom-nav"><button class="btn outline" data-prev-topic="1" '+(state.topicIndex===0?'disabled':'')+'>← Предыдущий урок</button><button class="btn soft" data-page="unit">К списку уроков</button><button class="btn outline" data-next-topic="1" '+(state.topicIndex===u.topics.length-1?'disabled':'')+'>Следующий урок →</button></div>';
+      '<div class="lesson-content">'+content+'</div>'+
+      '<div class="lesson-bottom-nav"><button class="btn outline" data-prev-topic="1" '+(state.topicIndex===0?'disabled':'')+'>← Предыдущий урок</button><button class="btn outline" data-next-topic="1" '+(state.topicIndex===u.topics.length-1?'disabled':'')+'>Следующий урок →</button></div>';
   }
+
   function startUnitTest() {
     const s=currentSubject(),u=currentUnit();
     if(!s||!u)return;
@@ -1782,7 +1730,6 @@
   document.querySelectorAll(".nav-item").forEach(function(btn){btn.addEventListener("click",function(){setPage(btn.dataset.page);});});
   document.querySelector(".brand").addEventListener("click",function(event){event.preventDefault();setPage("home");});
   document.getElementById("mobileMenu").addEventListener("click",function(){document.getElementById("sidebar").classList.toggle("open");});
-  document.getElementById("profileButton").addEventListener("click",function(){notify("Профиль и синхронизация будут подключены отдельным этапом.");});
   search.addEventListener("keydown",function(event){
     if(event.key==="Enter"&&search.value.trim()) {
       const query=search.value.trim().toLocaleLowerCase("ru");
