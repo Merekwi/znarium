@@ -1203,7 +1203,7 @@
   }
   function buildLessonPracticeTasks(subject,topic,articles) {
     const questions=Array.isArray(topic.questions)?topic.questions:[];
-    const clean=function(value){return String(value==null?"":value).replace(/\\s+/g," ").trim();};
+    const clean=function(value){return String(value==null?"":value).replace(/\s+/g," ").trim();};
     const short=function(value,max){
       const text=clean(value);
       return text.length>max?text.slice(0,max-1).trimEnd()+"…":text;
