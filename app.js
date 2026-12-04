@@ -1415,6 +1415,11 @@
     const key=subjectId+":"+u+":"+t;
     const bank=window.ZNARIUM_PRACTICE_BANK||{};
     if(Array.isArray(bank[key])&&bank[key].length)return bank[key];
+    const textbookBuilder=window.ZNARIUM_BUILD_TEXTBOOK_PRACTICE;
+    if(typeof textbookBuilder==="function"){
+      const textbookTasks=textbookBuilder(subject,topic,articles);
+      if(Array.isArray(textbookTasks)&&textbookTasks.length)return textbookTasks;
+    }
     return buildLessonPracticeTasks(subject,topic,articles);
   }
   function lessonPracticeTaskCount(topic,subject,unitIndex,topicIndex,articles) {
@@ -1716,13 +1721,14 @@
         (Array.isArray(task.options)?task.options[task.answer]:"") ||
         (Array.isArray(task.expectedAnswers)?task.expectedAnswers[0]:"") ||
         (Array.isArray(task.acceptedAnswers)?task.acceptedAnswers[0]:"");
+      const exerciseType=task.exerciseType?'<small class="practice-source">Формат упражнения: '+esc(task.exerciseType)+'</small>':"";
       const source=task.source?'<small class="practice-source">'+esc(task.source)+'</small>':"";
       const feedback=checked?(correct
         ?"<strong>Верно.</strong><p>"+esc(task.explanation||"Ответ принят.")+"</p>"
         :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(expected)+"</b>.</p><p>"+esc(task.explanation||"Вернись к теории и попробуй ещё раз.")+"</p>"):"";
       return "<article class=\"practice-task practice-question\">"+
         "<div class=\"question-number\">ЗАДАНИЕ "+(i+1)+" ИЗ "+tasks.length+"</div>"+
-        "<h3>"+esc(task.prompt)+"</h3>"+source+
+        "<h3>"+esc(task.prompt)+"</h3>"+exerciseType+source+
         "<label class=\"practice-answer-label\"><span class=\"sr-only\">Твой ответ</span>"+
         "<input type=\"text\" class=\"practice-answer-input\" data-practice-answer=\""+i+"\" value=\""+esc(answer)+"\" placeholder=\"Введи ответ\" autocomplete=\"off\" autocapitalize=\"sentences\" spellcheck=\"false\"></label>"+
         "<div class=\"practice-question-actions\"><button type=\"button\" class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить</button></div>"+
@@ -1734,7 +1740,7 @@
     const correctCount=tasks.reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()&&r.correct?1:0);},0);
     return '<div class="practice-content">'+
       '<div class="practice-summary"><strong>'+total+' заданий</strong><span>'+checkedCount+' проверено · '+correctCount+' верно</span></div>'+
-      '<section class="practice-tasks"><div class="section-head"><h2>Практика по материалу учебника</h2></div>'+questions+'</section>'+
+      '<section class="practice-tasks"><div class="section-head"><h2>Практика в формате учебника</h2></div>'+questions+'</section>'+
     '</div>';
   }
 
