@@ -188,7 +188,7 @@
         ordered.splice(correctPosition, 0, target.term);
         var list = ordered.map(function (term, i) { return (i + 1) + ") " + term; }).join("\n");
         add(makeTask(subject, topic, "Соотнесение определения и понятия",
-          "Прочитайте описание: «" + target.masked.replace(/________/g, "это понятие") +
+          "Прочитайте описание: «" + target.masked +
           "»\nВыберите термин из списка:\n" + list + "\nЗапишите номер подходящего термина.",
           String(ordered.findIndex(function (term) { return term.toLocaleLowerCase("ru") === target.term.toLocaleLowerCase("ru"); }) + 1),
           "Описание относится к понятию «" + target.term + "»."));
