@@ -1340,8 +1340,10 @@
     });
     let definitionTasks=0;
     const usedTerms=new Set();
+    const genericDefinition=/что именно изучается в теме|раздел называется|тема посвящена|что именно раскрывается/iu;
     passages.forEach(function(passage){
       if(definitionTasks>=5)return;
+      if(genericDefinition.test(passage.text))return;
       for(let i=0;i<keyTerms.length;i++){
         const term=keyTerms[i];
         const key=term.toLocaleLowerCase("ru");
@@ -1349,11 +1351,12 @@
         const re=new RegExp("(^|[^A-Za-zА-Яа-яЁё0-9])("+escapeRegExp(term)+")(?=$|[^A-Za-zА-Яа-яЁё0-9])","iu");
         if(!re.test(passage.text))continue;
         const excerpt=passage.text.replace(re,function(_,before){return before+"_____";});
-        if(excerpt===passage.text)continue;
+        if(excerpt===passage.text||excerpt.length<35)continue;
+        if(!/(—|–|\\bэто\\b|\\bназывают\\b|\\bобозначает\\b|\\bявляется\\b|\\bотносится\\b|\\bслужит\\b)/iu.test(passage.text))continue;
         add({
-          prompt:"В теории по теме «"+clean(topic.title)+"» дано определение: «"+excerpt+"». Впиши пропущенное ключевое понятие.",
+          prompt:"В теории по теме «"+clean(topic.title)+"» дан фрагмент с определением: «"+excerpt+"». Восстанови пропущенное понятие.",
           expectedAnswers:[term],displayAnswer:term,
-          explanation:"В этом фрагменте раскрывается понятие «"+term+"». Сверь его определение с материалом урока."
+          explanation:"В этом фрагменте раскрывается понятие «"+term+"». Сверь его смысл с материалом урока."
         });
         usedTerms.add(key);
         definitionTasks++;
@@ -1361,21 +1364,22 @@
       }
     });
     if(definitionTasks<5){
-      const genericHeading=/^(главное понятие|основная идея урока|как это устроено|разбор примера|разбор на конкретном примере|пример|итог|самопроверка|вопросы для самопроверки|практика)$/iu;
+      const genericHeading=/^(главное понятие|основная идея урока|как это устроено|разбор примера|разбор на конкретном примере|пример|итог|самопроверка|вопросы для самопроверки|практика|план разбора|практическая проверка|частые ошибки|главный смысл темы|контроль разбора)$/iu;
       const usedSectionTitles=new Set();
       passages.forEach(function(passage){
         if(definitionTasks>=5)return;
         const heading=clean(passage.sectionTitle);
         if(heading.length<5||heading.length>70||genericHeading.test(heading)||/^как\s|^почему\s|^что такое\s/iu.test(heading))return;
+        if(genericDefinition.test(passage.text))return;
         const titleKey=heading.toLocaleLowerCase("ru");
         if(usedSectionTitles.has(titleKey))return;
         const excerpt=short(hideAnswer(passage.text,heading),220);
-        if(excerpt.length<28)return;
+        if(!excerpt.includes("_____")||excerpt.length<35)return;
         usedSectionTitles.add(titleKey);
         add({
-          prompt:"Прочитай фрагмент из теории: «"+excerpt+"». Как называется понятие, правило или процесс, который здесь объясняется? Введи краткое название.",
+          prompt:"Прочитай фрагмент из теории: «"+excerpt+"». Восстанови название понятия или раздела, которое прямо раскрывается в этом фрагменте.",
           expectedAnswers:[heading],displayAnswer:heading,
-          explanation:"Этот фрагмент раскрывает раздел «"+heading+"». Сверь формулировку с материалом урока."
+          explanation:"Этот фрагмент раскрывает раздел «"+heading+"». Сверь ответ с материалом урока."
         });
         definitionTasks++;
       });
