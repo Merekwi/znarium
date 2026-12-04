@@ -1482,7 +1482,11 @@
     const theory=(articles||[]).filter(function(article){return article.kind==="theory";});
     const lead=theory[0]||(articles||[])[0]||null;
     const leadSection=lead&&Array.isArray(lead.sections)?lead.sections.find(function(section){return Array.isArray(section.paragraphs)&&section.paragraphs.length;}):null;
-    const plainTheory=plainText(topic.theory||"");
+    const plainTheory=Array.isArray(topic.theory)
+      ?topic.theory.map(function(item){return String(item||"").trim();}).filter(Boolean)
+      :(typeof topic.theory==="string"
+        ?topic.theory.split(/(?<=[.!?])\\s+/).map(function(item){return item.trim();}).filter(Boolean)
+        :[]);
     const shorten=function(value,max){
       const text=String(value||"").replace(/\s+/g," ").trim();
       return text.length>max?text.slice(0,max-1).trimEnd()+"…":text;
@@ -1633,7 +1637,13 @@
     const pages={home:homePage,courses:coursesPage,books:booksPage,library:libraryPage,progress:progressPage,subject:subjectPage,unit:unitPage,lesson:lessonPage,quiz:quizPage};
     const titles={home:"Выбор класса",courses:"Выбор предмета",books:"Выбор учебника",library:"Библиотека учебников",progress:"Мой прогресс",subject:"Выбор раздела",unit:"Выбор урока",lesson:currentTopic()?currentTopic().title:"Урок",quiz:"Проверочная работа"};
     breadcrumb.textContent=titles[state.page]||titles.home;
-    root.innerHTML=(pages[state.page]||homePage)();
+    try {
+      root.innerHTML=(pages[state.page]||homePage)();
+    } catch(error) {
+      console.error("[Знариум] Не удалось открыть страницу «"+state.page+"»:",error);
+      root.innerHTML='<section class="page-error"><div class="page-error-mark">!</div><div><div class="eyebrow">НЕ УДАЛОСЬ ОТКРЫТЬ МАТЕРИАЛ</div><h2>Возникла ошибка при загрузке страницы</h2><p>Попробуй вернуться к списку уроков и открыть материал ещё раз. Подробности ошибки сохранены в консоли браузера.</p><button class="btn" data-page="'+(state.page==="lesson"?"unit":"home")+'">Вернуться назад</button></div></section>';
+      return;
+    }
     configureTheoryAutoRead();
     document.querySelectorAll(".nav-item").forEach(function(btn){
       const active=state.page==="home"?"home":(["courses","books","subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
