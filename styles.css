@@ -1210,6 +1210,41 @@ h3{color:#303956}
 }
 
 
+/* Единственный индикатор чтения теории: кольцо заполняется по сохранённому прогрессу. */
+.theory-progress-ring{
+  --theory-progress:0%;
+  display:inline-grid;
+  place-items:center;
+  position:relative;
+  flex:0 0 15px;
+  width:15px;
+  height:15px;
+  margin-left:7px;
+  border-radius:50%;
+  background:conic-gradient(#6d63d7 var(--theory-progress),#e5e8f1 0);
+  color:#fff;
+  font-size:9px;
+  font-weight:900;
+  line-height:1;
+  vertical-align:middle;
+  transition:background .28s ease,transform .28s ease;
+}
+.theory-progress-ring:after{
+  content:"";
+  position:absolute;
+  inset:2.5px;
+  border-radius:50%;
+  background:#fff;
+  transition:opacity .2s ease;
+}
+.theory-progress-ring.is-complete{
+  background:#665bd2;
+  box-shadow:0 0 0 2px rgba(102,91,210,.12);
+  transform:scale(1.03);
+}
+.theory-progress-ring.is-complete:after{opacity:0}
+.theory-progress-ring.is-complete{color:#fff}
+
 /* Friendly fallback when a page renderer reports an error. */
 .page-error{
   display:flex;align-items:flex-start;gap:15px;
