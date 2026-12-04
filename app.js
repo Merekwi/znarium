@@ -1490,7 +1490,7 @@
     const savedChecks=loadPracticeChecks();
     const questions=(topic.questions||[]).map(function(q,i){
       const qState=savedChecks[String(i)]||{};
-      const checked=Boolean(qState.checked);
+      const checked=Boolean(qState.checked && typeof qState.text==="string" && qState.text.trim());
       const correct=checked&&Boolean(qState.correct);
       const answer=String(qState.text||"");
       const feedback=checked?(correct
@@ -1506,8 +1506,8 @@
         "</article>";
     }).join("");
     const total=(topic.questions||[]).length;
-    const checkedCount=(topic.questions||[]).reduce(function(sum,q,i){return sum+((savedChecks[String(i)]||{}).checked?1:0);},0);
-    const correctCount=(topic.questions||[]).reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&r.correct?1:0);},0);
+    const checkedCount=(topic.questions||[]).reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()?1:0);},0);
+    const correctCount=(topic.questions||[]).reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()&&r.correct?1:0);},0);
     const extraArticles=(articles||[]).filter(function(a){return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");});
     return '<div class="practice-content">'+
       '<div class="practice-summary"><strong>'+total+' заданий</strong><span>'+checkedCount+' проверено · '+correctCount+' верно</span></div>'+
