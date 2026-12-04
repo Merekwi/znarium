@@ -1217,13 +1217,15 @@
       if(text.length<18)return;
       const key=text.toLocaleLowerCase("ru");
       if(seen.has(key))return;
-      seen.add(key);contexts.push(text);
+      seen.add(key);
+      contexts.push(text);
     };
     const addPassage=function(value,articleTitle,sectionTitle){
       const text=short(value,300);
       if(text.length<35)return;
-      if(!passages.some(function(item){return item.text.toLocaleLowerCase("ru")===text.toLocaleLowerCase("ru");}))
-        passages.push({text:text,articleTitle:articleTitle||topic.title,sectionTitle:sectionTitle||topic.title});
+      const key=text.toLocaleLowerCase("ru");
+      if(!passages.some(function(item){return item.key===key;}))
+        passages.push({key:key,text:text,articleTitle:articleTitle||topic.title,sectionTitle:sectionTitle||topic.title});
       addContext(text);
     };
     addContext(topic.example);
@@ -1236,7 +1238,8 @@
       addContext(article.takeaway);
       (Array.isArray(article.keyTerms)?article.keyTerms:[]).forEach(function(term){
         const value=clean(term);
-        if(value.length>=3&&value.length<=70&&!keyTerms.some(function(x){return x.toLocaleLowerCase("ru")===value.toLocaleLowerCase("ru");}))keyTerms.push(value);
+        if(value.length>=3&&value.length<=70&&!keyTerms.some(function(x){return x.toLocaleLowerCase("ru")===value.toLocaleLowerCase("ru");}))
+          keyTerms.push(value);
       });
       (article.sections||[]).forEach(function(section){
         const values=[];
@@ -1271,17 +1274,10 @@
       task.source=task.source||source;
       tasks.push(task);
     };
-    const escapeRegExp=function(value){return String(value).replace(/[|\\{}()[\]^$+*?.-]/g,"\\    const escapeRegExp=function(value){return String(value).replace(/[|\\{}()[\]^$+*?.]/g,"\\$&");};
-    const hideAnswer=function(text,answer){
-      let result=String(text||"");
-      const value=clean(answer);
-      if(value.length<2)return result;
-      try{
-        const re=new RegExp("(^|[^A-Za-zА-Яа-яЁё0-9])("+escapeRegExp(value)+")(?=$|[^A-Za-zА-Яа-яЁё0-9])","giu");
-        result=result.replace(re,function(_,before){return before+"_____";});
-      }catch(e){}
-      return result;
-    };");};
+    const escapeRegExp=function(value){
+      const special="\\^$.*+?()[]{}|";
+      return String(value).split("").map(function(ch){return special.indexOf(ch)>=0?"\\"+ch:ch;}).join("");
+    };
     const hideAnswer=function(text,answer){
       let result=String(text||"");
       const value=clean(answer);
@@ -1297,7 +1293,7 @@
       });
       return result;
     };
-    const contextsForQuestion=function(q,answer,qi){
+    const contextsForQuestion=function(q,answer){
       const candidates=[q.why,topic.example].concat(contexts);
       const result=[];
       const qSeen=new Set();
@@ -1306,7 +1302,8 @@
         if(hidden.length<22)return;
         const key=hidden.toLocaleLowerCase("ru");
         if(qSeen.has(key))return;
-        qSeen.add(key);result.push(hidden);
+        qSeen.add(key);
+        result.push(hidden);
       });
       return result.length?result:["В учебной ситуации по теме «"+clean(topic.title)+"» нужно применить изученное правило."];
     };
@@ -1314,7 +1311,7 @@
       const options=Array.isArray(q.options)?q.options:[];
       const answer=Number.isInteger(q.answer)?options[q.answer]:"";
       if(!answer)return;
-      const context=contextsForQuestion(q,answer,qi)[0];
+      const context=contextsForQuestion(q,answer)[0];
       const question=clean(q.q);
       const explanation=clean(q.why)||"Ответ следует из правила, разобранного в этом уроке.";
       add({
@@ -1358,7 +1355,9 @@
           expectedAnswers:[term],displayAnswer:term,
           explanation:"В этом фрагменте раскрывается понятие «"+term+"». Сверь его определение с материалом урока."
         });
-        usedTerms.add(key);definitionTasks++;break;
+        usedTerms.add(key);
+        definitionTasks++;
+        break;
       }
     });
     let round=0;
@@ -1367,15 +1366,18 @@
       const q=questions[qi],options=Array.isArray(q.options)?q.options:[];
       const answer=options[q.answer];
       if(!answer)break;
-      const candidates=contextsForQuestion(q,answer,qi);
+      const candidates=contextsForQuestion(q,answer);
       const context=candidates[round%candidates.length];
       const variants=[
         "В карточке самостоятельной работы дан фрагмент: «"+context+"». Восстанови ответ к заданию «"+clean(q.q)+"».",
         "Проверь итог разбора по фрагменту «"+context+"». Какой точный ответ нужно записать к вопросу «"+clean(q.q)+"»?",
         "Используй правило из фрагмента «"+context+"» и запиши ответ без списка вариантов к заданию «"+clean(q.q)+"»."
       ];
-      add({prompt:variants[round%variants.length],expectedAnswers:[answer],displayAnswer:answer,
-        explanation:clean(q.why)||"Ответ основан на изученном правиле."});
+      add({
+        prompt:variants[round%variants.length],
+        expectedAnswers:[answer],displayAnswer:answer,
+        explanation:clean(q.why)||"Ответ основан на изученном правиле."
+      });
       round++;
       if(round>8)break;
     }
