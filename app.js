@@ -62,25 +62,98 @@
   function theoryReadArticleId(article) {
     return String(article && (article.id||article.title) || "unknown-article");
   }
-  function isTheoryArticleRead(subjectId,unitIndex,topicIndex,article) {
+  function getStoredTheoryArticle(subjectId,unitIndex,topicIndex,article) {
     const topic=theoryReadState[theoryReadTopicKey(subjectId,unitIndex,topicIndex)]||{};
-    return Boolean(topic[theoryReadArticleId(article)]);
+    return topic[theoryReadArticleId(article)]||null;
+  }
+  function getTheoryArticleProgress(subjectId,unitIndex,topicIndex,article) {
+    const saved=getStoredTheoryArticle(subjectId,unitIndex,topicIndex,article);
+    if(saved===true || typeof saved==="string")return 1;
+    if(saved && typeof saved==="object")return Math.max(0,Math.min(1,Number(saved.progress)||0));
+    return 0;
+  }
+  function isTheoryArticleRead(subjectId,unitIndex,topicIndex,article) {
+    return getTheoryArticleProgress(subjectId,unitIndex,topicIndex,article)>=0.999;
   }
   function theoryArticlesReadCount(articles,subjectId,unitIndex,topicIndex) {
-    return (articles||[]).reduce(function(count,article){
-      return count+(isTheoryArticleRead(subjectId,unitIndex,topicIndex,article)?1:0);
+    return (articles||[]).reduce(function(total,article){
+      return total+getTheoryArticleProgress(subjectId,unitIndex,topicIndex,article);
     },0);
   }
-  function saveTheoryArticleRead(session) {
+  function countTheoryWords(value) {
+    return (String(value||"").match(/[A-Za-zА-Яа-яЁё0-9]+(?:[-’'][A-Za-zА-Яа-яЁё0-9]+)*/g)||[]).length;
+  }
+  function collectTheoryText(value,result) {
+    if(value==null)return;
+    if(typeof value==="string" || typeof value==="number") {
+      result.push(String(value));
+      return;
+    }
+    if(Array.isArray(value)) {
+      value.forEach(function(item){collectTheoryText(item,result);});
+      return;
+    }
+    if(typeof value==="object") {
+      Object.keys(value).forEach(function(key){
+        if(key!=="id" && key!=="kind" && key!=="diagram")collectTheoryText(value[key],result);
+      });
+    }
+  }
+  function getTheoryArticleWordCount(article) {
+    const chunks=[];
+    collectTheoryText(article,chunks);
+    return Math.max(1,countTheoryWords(chunks.join(" ")));
+  }
+  function getTheoryTopicReadProgress(articles,subjectId,unitIndex,topicIndex) {
+    const list=articles||[];
+    let completed=0,total=0;
+    list.forEach(function(article){
+      const weight=getTheoryArticleWordCount(article);
+      total+=weight;
+      completed+=weight*getTheoryArticleProgress(subjectId,unitIndex,topicIndex,article);
+    });
+    return total?Math.max(0,Math.min(1,completed/total)):0;
+  }
+  function hashTheoryPart(value) {
+    const text=String(value||"").replace(/\\s+/g," ").trim().slice(0,120);
+    let hash=2166136261;
+    for(let i=0;i<text.length;i++) {
+      hash^=text.charCodeAt(i);
+      hash=Math.imul(hash,16777619);
+    }
+    return (hash>>>0).toString(36);
+  }
+  function saveTheoryArticleProgress(session) {
+    const previous=getStoredTheoryArticle(session.subjectId,session.unitIndex,session.topicIndex,session.article);
+    if(previous===true || typeof previous==="string") {
+      session.progress=1;
+      return;
+    }
+    const parts={};
+    let completed=0,total=0;
+    session.parts.forEach(function(part){
+      const progress=Math.max(0,Math.min(1,part.seconds/part.requiredSeconds));
+      parts[part.id]={seconds:Math.round(part.seconds*10)/10,progress:Math.round(progress*10000)/10000};
+      completed+=part.words*progress;
+      total+=part.words;
+    });
+    const measured=total?completed/total:0;
+    const previousProgress=previous && typeof previous==="object"?Number(previous.progress)||0:0;
+    session.progress=Math.max(previousProgress,Math.min(1,measured));
     const key=session.topicKey;
     if(!theoryReadState[key])theoryReadState[key]={};
-    theoryReadState[key][session.articleId]=new Date().toISOString();
+    theoryReadState[key][session.articleId]={
+      version:2,
+      progress:Math.round(session.progress*10000)/10000,
+      parts:parts,
+      updatedAt:new Date().toISOString()
+    };
     try { localStorage.setItem(THEORY_READ_STORAGE_KEY,JSON.stringify(theoryReadState)); } catch(e) {}
-    session.isRead=true;
   }
   function stopTheoryReading() {
     if(!theoryReadingSession)return;
     const session=theoryReadingSession;
+    saveTheoryArticleProgress(session);
     clearInterval(session.timer);
     window.removeEventListener("scroll",session.onActivity);
     window.removeEventListener("wheel",session.onActivity);
@@ -91,86 +164,49 @@
     document.removeEventListener("visibilitychange",session.onVisibility);
     theoryReadingSession=null;
   }
-  function readingTimeLabel(seconds) {
-    const minutes=Math.floor(seconds/60);
-    const rest=seconds%60;
-    return minutes ? minutes+":"+String(rest).padStart(2,"0") : rest+" сек.";
-  }
-  function getTheoryReadingCoverage(body) {
-    if(!body)return 0;
-    const rect=body.getBoundingClientRect();
-    const height=Math.max(body.scrollHeight||0,rect.height||0,1);
-    const absoluteTop=rect.top+(window.scrollY||window.pageYOffset||0);
-    const visibleBottom=(window.scrollY||window.pageYOffset||0)+(window.innerHeight||0);
-    return Math.max(0,Math.min(1,(visibleBottom-absoluteTop)/height));
-  }
-  function updateTheoryReadingPanel(session) {
-    const panel=root.querySelector("[data-theory-reading-panel]");
-    if(!panel)return;
-    const title=panel.querySelector("[data-theory-reading-title]");
-    const description=panel.querySelector("[data-theory-reading-description]");
-    const status=panel.querySelector("[data-theory-reading-status]");
-    if(session.isRead) {
-      panel.classList.add("is-read");
-      if(title)title.textContent="Материал прочитан";
-      if(description)description.textContent="Прочтение засчитано автоматически. Отметки вручную не нужны.";
-      if(status)status.textContent="Прочитано ✓";
-      return;
-    }
-    const seconds=Math.floor(session.activeMs/1000);
-    const left=Math.max(0,session.requiredSeconds-seconds);
-    const coverage=Math.round(session.maxCoverage*100);
-    if(title)title.textContent="Автозасчитывание включено";
-    if(description) {
-      if(seconds>=session.requiredSeconds && coverage<88) {
-        description.textContent="Время чтения набрано. Просмотри оставшуюся часть материала, чтобы система могла засчитать его.";
-      } else {
-        description.textContent="Учитываю активное время и просмотр текста. Ничего нажимать не нужно.";
-      }
-    }
-    if(status) {
-      status.textContent=seconds>=session.requiredSeconds
-        ? "Просмотрено "+coverage+"% · дочитай"
-        : "Чтение "+readingTimeLabel(seconds)+" / "+readingTimeLabel(session.requiredSeconds);
-    }
-  }
   function configureTheoryAutoRead() {
     const isArticleView=state.page==="lesson" && state.lessonTab!=="practice" && Boolean(state.selectedTheoryArticle);
     if(!isArticleView) { stopTheoryReading(); return; }
     const subject=currentSubject();
     const body=root.querySelector("[data-theory-reading-body]");
-    const articleHead=root.querySelector(".theory-article-head");
-    const statusPanel=root.querySelector("[data-theory-reading-panel]");
-    if(!subject||!body||!articleHead||!statusPanel) { stopTheoryReading(); return; }
+    if(!subject||!body) { stopTheoryReading(); return; }
     const articleKey=String(state.selectedTheoryArticle);
     const topicKey=theoryReadTopicKey(subject.id,state.unitIndex,state.topicIndex);
     const sessionKey=topicKey+"::"+articleKey;
-    if(theoryReadingSession && theoryReadingSession.key===sessionKey && theoryReadingSession.body===body) return;
+    if(theoryReadingSession && theoryReadingSession.key===sessionKey && theoryReadingSession.body===body)return;
     stopTheoryReading();
     const articles=getTheoryArticles(subject,state.unitIndex,state.topicIndex,currentTopic());
     const article=articles.find(function(item){return String(item.id)===articleKey;});
     if(!article)return;
-    const articleId=theoryReadArticleId(article);
-    if(isTheoryArticleRead(subject.id,state.unitIndex,state.topicIndex,article)) {
-      const done={isRead:true,activeMs:0,requiredSeconds:0,maxCoverage:1};
-      updateTheoryReadingPanel(done);
-      return;
-    }
-    const words=(body.innerText||body.textContent||"").match(/[A-Za-zА-Яа-яЁё0-9]+/g)||[];
-    const requiredSeconds=Math.max(8,Math.min(180,Math.ceil(words.length/200*60)));
+    const saved=getStoredTheoryArticle(subject.id,state.unitIndex,state.topicIndex,article);
+    if(saved===true || typeof saved==="string" || (saved && Number(saved.progress)>=0.999))return;
+    const savedParts=saved && saved.parts && typeof saved.parts==="object"?saved.parts:{};
+    let elements=Array.prototype.slice.call(body.querySelectorAll("p, li, .theory-comparison td, .theory-comparison th"));
+    elements=elements.filter(function(element){
+      return countTheoryWords(element.innerText||element.textContent||"")>=2;
+    });
+    if(!elements.length)elements=[body];
+    const parts=elements.map(function(element,index){
+      const text=element.innerText||element.textContent||"";
+      const words=Math.max(1,countTheoryWords(text));
+      const id=String(index)+":"+hashTheoryPart(text);
+      const old=savedParts[id]||{};
+      return {
+        id:id,element:element,words:words,
+        requiredSeconds:Math.max(2,Math.min(120,Math.ceil(words/3.2))),
+        seconds:Math.max(0,Math.min(Number(old.seconds)||0,Math.max(2,Math.min(120,Math.ceil(words/3.2)))))
+      };
+    });
     const session={
-      key:sessionKey,topicKey:topicKey,articleId:articleId,body:body,
-      requiredSeconds:requiredSeconds,activeMs:0,maxCoverage:getTheoryReadingCoverage(body),
-      lastActivity:Date.now(),isRead:false,timer:null,onActivity:null,onVisibility:null
+      key:sessionKey,topicKey:topicKey,articleId:theoryReadArticleId(article),
+      subjectId:subject.id,unitIndex:state.unitIndex,topicIndex:state.topicIndex,
+      article:article,body:body,parts:parts,progress:getTheoryArticleProgress(subject.id,state.unitIndex,state.topicIndex,article),
+      lastActivity:Date.now(),timer:null,onActivity:null,onVisibility:null
     };
-    session.onActivity=function(){
-      session.lastActivity=Date.now();
-      session.maxCoverage=Math.max(session.maxCoverage,getTheoryReadingCoverage(session.body));
-      updateTheoryReadingPanel(session);
-    };
+    session.onActivity=function(){session.lastActivity=Date.now();};
     session.onVisibility=function(){
       if(document.visibilityState==="visible")session.lastActivity=Date.now();
-      updateTheoryReadingPanel(session);
+      saveTheoryArticleProgress(session);
     };
     theoryReadingSession=session;
     window.addEventListener("scroll",session.onActivity,{passive:true});
@@ -181,21 +217,21 @@
     document.addEventListener("keydown",session.onActivity);
     document.addEventListener("visibilitychange",session.onVisibility);
     session.timer=setInterval(function(){
-      if(theoryReadingSession!==session || session.isRead)return;
-      const rect=session.body.getBoundingClientRect();
-      const bodyVisible=rect.bottom>0 && rect.top<(window.innerHeight||0);
+      if(theoryReadingSession!==session)return;
       const recentlyActive=Date.now()-session.lastActivity<90000;
-      if(document.visibilityState==="visible" && bodyVisible && recentlyActive)session.activeMs+=1000;
-      session.maxCoverage=Math.max(session.maxCoverage,getTheoryReadingCoverage(session.body));
-      if(session.activeMs/1000>=session.requiredSeconds && session.maxCoverage>=0.88) {
-        saveTheoryArticleRead(session);
-        updateTheoryReadingPanel(session);
-        clearInterval(session.timer);
-        return;
+      if(document.visibilityState==="visible" && recentlyActive) {
+        const viewportHeight=window.innerHeight||0;
+        session.parts.forEach(function(part){
+          const rect=part.element.getBoundingClientRect();
+          const visibleHeight=Math.max(0,Math.min(rect.bottom,viewportHeight)-Math.max(rect.top,0));
+          const visibleRatio=Math.max(0,Math.min(1,visibleHeight/Math.max(48,rect.height||0)));
+          if(visibleRatio>=0.12 && part.seconds<part.requiredSeconds) {
+            part.seconds=Math.min(part.requiredSeconds,part.seconds+visibleRatio);
+          }
+        });
+        saveTheoryArticleProgress(session);
       }
-      updateTheoryReadingPanel(session);
     },1000);
-    updateTheoryReadingPanel(session);
   }
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g,function(ch){
@@ -681,8 +717,7 @@
     const nextButton=next
       ?'<button type="button" class="btn" data-open-theory="'+esc(next.id)+'">Следующий материал →</button>'
       :'<button class="btn soft" data-back-theory="1">Все материалы темы</button>';
-    const wasRead=isTheoryArticleRead(subject.id,unitIndex,topicIndex,article);
-    const autoReadPanel='<div class="article-read-panel article-read-panel-auto '+(wasRead?'is-read':'')+'" data-theory-reading-panel><div><strong data-theory-reading-title>'+(wasRead?'Материал прочитан':'Автозасчитывание включено')+'</strong><p data-theory-reading-description>'+(wasRead?'Прочтение засчитано автоматически. Отметки вручную не нужны.':'Учитываю активное время и просмотр текста. Ничего нажимать не нужно.')+'</p></div><span class="article-read-status" data-theory-reading-status>'+(wasRead?'Прочитано ✓':'Ожидает чтения')+'</span></div>';
+
     return '<div class="theory-article-head"><button type="button" class="back-link" data-back-theory="1">← Все материалы темы</button><div class="theory-article-meta"><span class="eyebrow">'+esc(kindLabels[kind]||kindLabels.theory)+'</span><span class="theory-article-counter">МАТЕРИАЛ '+(index+1)+' ИЗ '+total+'</span></div><h2>'+esc(article.title)+'</h2>'+(article.summary?'<p>'+esc(article.summary)+'</p>':'')+keyTerms+'</div>'+
       '<div class="theory-reading-content" data-theory-reading-body>'+renderTheoryDiagram(article.diagram)+'<div class="theory-article-body">'+sections+example+takeaway+'</div></div>'+
       autoReadPanel+
