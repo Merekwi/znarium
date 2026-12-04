@@ -1006,7 +1006,7 @@
       const done=topicIsDone(s.id,state.unitIndex,ti);
       const topicArticles=getTheoryArticles(s,state.unitIndex,ti,t);
       const materials=topicArticles.length;
-      const practiceCount=lessonPracticeTaskCount(t,s,state.unitIndex,ti);
+      const practiceCount=lessonPracticeTaskCount(t,s,state.unitIndex,ti,topicArticles);
       return '<button type="button" class="topic-card" data-topic="'+ti+'">'+
         '<span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span>'+
         '<span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' материалов · '+practiceCount+' заданий</small></span>'+
@@ -1178,7 +1178,7 @@
     return "<article class=\"practice-resource\"><div class=\"eyebrow\">"+(article.kind==="review"?"ЗАКРЕПЛЕНИЕ":"ПРАКТИЧЕСКИЙ РАЗБОР")+"</div><h3>"+esc(article.title)+"</h3>"+(article.summary?"<p class=\"practice-resource-summary\">"+esc(article.summary)+"</p>":"")+sections+(article.takeaway?"<div class=\"practice-note\"><strong>Главное</strong><p>"+esc(article.takeaway)+"</p></div>":"")+"</article>";
   }
   function practiceChecksKey() {
-    return "znarium_practice_checks_v2:" + state.subjectId + ":" + state.unitIndex + ":" + state.topicIndex;
+    return "znarium_practice_checks_v3:" + state.subjectId + ":" + state.unitIndex + ":" + state.topicIndex;
   }
   function loadPracticeChecks() {
     try {
@@ -1201,7 +1201,119 @@
     try { return JSON.parse(localStorage.getItem(practiceTextAnswerKey()) || "{}") || {}; }
     catch (e) { return {}; }
   }
-  function getLessonPracticeTasks(subject,topic,unitIndex,topicIndex) {
+  function buildLessonPracticeTasks(subject,topic,articles) {
+    const questions=Array.isArray(topic.questions)?topic.questions:[];
+    const clean=function(value){return String(value==null?"":value).replace(/\\s+/g," ").trim();};
+    const short=function(value,max){
+      const text=clean(value);
+      return text.length>max?text.slice(0,max-1).trimEnd()+"…":text;
+    };
+    const contexts=[];
+    const seen=new Set();
+    const addContext=function(value){
+      if(value&&typeof value==="object")value=value.text||value.title||"";
+      const text=short(value,320);
+      if(text.length<18)return;
+      const key=text.toLocaleLowerCase("ru");
+      if(seen.has(key))return;
+      seen.add(key);contexts.push(text);
+    };
+    addContext(topic.example);
+    const rawTheory=Array.isArray(topic.theory)?topic.theory:[topic.theory];
+    rawTheory.forEach(addContext);
+    (articles||[]).forEach(function(article){
+      addContext(article.example);
+      addContext(article.summary);
+      addContext(article.takeaway);
+      (article.sections||[]).forEach(function(section){
+        (Array.isArray(section.paragraphs)?section.paragraphs:
+          (typeof section.paragraphs==="string"?[section.paragraphs]:[])).slice(0,2).forEach(addContext);
+        (Array.isArray(section.bullets)?section.bullets:[]).slice(0,1).forEach(addContext);
+      });
+    });
+    if(!contexts.length)contexts.push("Тема урока «"+clean(topic.title)+"». Используй определение и правила из изученного материала.");
+    const introductions={
+      math:"В условии математической задачи",
+      russian:"При разборе языкового примера",
+      literature:"При анализе литературного эпизода",
+      english:"В учебном диалоге или предложении",
+      "history-russia":"При изучении исторической ситуации",
+      "world-history":"При анализе событий Средневековья",
+      geography:"При работе с географическими данными",
+      biology:"При изучении живого организма или процесса",
+      art:"При анализе художественной работы",
+      music:"При разборе музыкального произведения",
+      technology:"При решении технологической задачи",
+      pe:"В учебной ситуации на занятии физкультурой"
+    };
+    const intro=introductions[subject&&subject.id]||"В учебной ситуации по теме урока";
+    const source="Материал урока «"+clean(topic.title)+"»: задания составлены по теории и примерам Знариума и адаптированы для письменной автопроверки.";
+    const tasks=[];
+    const add=function(task){
+      if(!task||!clean(task.prompt)||!Array.isArray(task.expectedAnswers)||!task.expectedAnswers.length)return;
+      task.source=task.source||source;
+      tasks.push(task);
+    };
+    questions.slice(0,2).forEach(function(q,qi){
+      const options=Array.isArray(q.options)?q.options:[];
+      const answer=Number.isInteger(q.answer)?options[q.answer]:"";
+      if(!answer)return;
+      const context=contexts[qi%contexts.length];
+      const question=clean(q.q);
+      const explanation=clean(q.why)||"Ответ следует из правила, разобранного в этом уроке.";
+      add({
+        prompt:intro+" «"+context+"». Примени правило темы «"+clean(topic.title)+"» и выполни задание: "+question+" Запиши точный ответ.",
+        expectedAnswers:[answer],displayAnswer:answer,explanation:explanation
+      });
+      options.forEach(function(option,oi){
+        const correct=oi===q.answer;
+        add({
+          prompt:"Проверь конкретный вариант для ситуации «"+context+"». На вопрос «"+question+"» предложен ответ «"+clean(option)+"». Это верный ответ? Введи «да» или «нет».",
+          expectedAnswers:correct?["да","верно","правильно"]:["нет","неверно","неправильно"],
+          displayAnswer:correct?"Да":"Нет",
+          explanation:correct
+            ?"Вариант подходит: "+explanation
+            :"Этот вариант не подходит. Правильный ответ: "+answer+". "+explanation
+        });
+      });
+      const wrong=options.find(function(option,index){return index!==q.answer;});
+      if(wrong){
+        add({
+          prompt:"В записи к ситуации «"+context+"» допущена ошибка: ученик ответил «"+clean(wrong)+"». Исправь только ответ на вопрос: "+question,
+          expectedAnswers:[answer],displayAnswer:answer,
+          explanation:"Нужно заменить ошибочный вариант на «"+answer+"». "+explanation
+        });
+      }
+      add({
+        prompt:"Прочитай разбор ситуации: «"+explanation+"». Какой ответ на исходный вопрос подтверждается этим объяснением? Введи его полностью.",
+        expectedAnswers:[answer],displayAnswer:answer,explanation:explanation
+      });
+      const transfer=contexts[(qi+1)%contexts.length];
+      add({
+        prompt:"Примени то же правило в другом фрагменте материала: «"+transfer+"». Реши проверочный вопрос «"+question+"» и запиши правильный ответ.",
+        expectedAnswers:[answer],displayAnswer:answer,explanation:explanation
+      });
+    });
+    let round=0;
+    while(tasks.length<15&&questions.length){
+      const qi=round%Math.min(questions.length,2);
+      const q=questions[qi],options=Array.isArray(q.options)?q.options:[];
+      const answer=options[q.answer];
+      if(!answer)break;
+      const context=contexts[(round+2)%contexts.length];
+      const variants=[
+        "В карточке самостоятельной работы дана ситуация «"+context+"». Не выбирай вариант наугад: письменно ответь на вопрос «"+clean(q.q)+"».",
+        "Проверь итог записи по фрагменту «"+context+"». Какой ответ следует внести в тетрадь к заданию «"+clean(q.q)+"»?",
+        "Используй правило из фрагмента «"+context+"» и восстанови пропущенный итоговый ответ к вопросу «"+clean(q.q)+"»."
+      ];
+      add({prompt:variants[round%variants.length],expectedAnswers:[answer],displayAnswer:answer,
+        explanation:clean(q.why)||"Ответ основан на изученном правиле."});
+      round++;
+      if(round>8)break;
+    }
+    return tasks.slice(0,20);
+  }
+  function getLessonPracticeTasks(subject,topic,unitIndex,topicIndex,articles) {
     if(!topic)return [];
     const subjectId=subject&&subject.id?subject.id:state.subjectId;
     const u=Number.isInteger(unitIndex)?unitIndex:state.unitIndex;
@@ -1209,17 +1321,10 @@
     const key=subjectId+":"+u+":"+t;
     const bank=window.ZNARIUM_PRACTICE_BANK||{};
     if(Array.isArray(bank[key])&&bank[key].length)return bank[key];
-    return (Array.isArray(topic.questions)?topic.questions:[]).map(function(q){
-      return {
-        prompt:q.q,
-        options:q.options,
-        answer:q.answer,
-        explanation:q.why||"Ответ совпадает с правильным вариантом."
-      };
-    });
+    return buildLessonPracticeTasks(subject,topic,articles);
   }
-  function lessonPracticeTaskCount(topic,subject,unitIndex,topicIndex) {
-    return getLessonPracticeTasks(subject,topic,unitIndex,topicIndex).length;
+  function lessonPracticeTaskCount(topic,subject,unitIndex,topicIndex,articles) {
+    return getLessonPracticeTasks(subject,topic,unitIndex,topicIndex,articles).length;
   }
   function writtenPracticeTasksFor(subject, topic) {
     const title=String(topic.title||"тема урока"), example=String(topic.example||"собственный пример по правилу урока");
@@ -1507,7 +1612,7 @@
   }
   function renderPracticeTab(subject,topic,articles) {
     const savedChecks=loadPracticeChecks();
-    const tasks=getLessonPracticeTasks(subject,topic,state.unitIndex,state.topicIndex);
+    const tasks=getLessonPracticeTasks(subject,topic,state.unitIndex,state.topicIndex,articles);
     const questions=tasks.map(function(task,i){
       const qState=savedChecks[String(i)]||{};
       const checked=Boolean(qState.checked && typeof qState.text==="string" && qState.text.trim());
@@ -1570,7 +1675,7 @@
     const selected=state.selectedTheoryArticle?articles.find(function(item){return item.id===state.selectedTheoryArticle;}):null;
     const selectedIndex=selected?articles.indexOf(selected):0;
     const tab=state.lessonTab==="practice"?"practice":"theory";
-    const practiceCount=lessonPracticeTaskCount(t,s,state.unitIndex,state.topicIndex);
+    const practiceCount=lessonPracticeTaskCount(t,s,state.unitIndex,state.topicIndex,articles);
     const content=tab==="practice"
       ?renderPracticeTab(s,t,articles)
       :(selected?renderTheoryArticle(selected,selectedIndex,articles.length,s,state.unitIndex,state.topicIndex,articles):renderTheoryLibrary(articles,s,state.unitIndex,state.topicIndex));
@@ -1719,7 +1824,7 @@
       const topic=currentTopic();
       const subject=currentSubject();
       const articles=subject&&topic?getTheoryArticles(subject,state.unitIndex,state.topicIndex,topic):[];
-      const tasks=topic?getLessonPracticeTasks(subject,topic,state.unitIndex,state.topicIndex):[];
+      const tasks=topic?getLessonPracticeTasks(subject,topic,state.unitIndex,state.topicIndex,articles):[];
       const question=tasks[index];
       const field=root.querySelector('input[data-practice-answer="'+index+'"]');
       const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
