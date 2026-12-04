@@ -1208,3 +1208,20 @@ h3{color:#303956}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Friendly fallback when a page renderer reports an error. */
+.page-error{
+  display:flex;align-items:flex-start;gap:15px;
+  max-width:760px;margin:26px 0;padding:23px 24px;
+  border:1px solid #f0dfc8;border-radius:17px;
+  background:linear-gradient(120deg,#fffaf2,#fff 82%);
+  box-shadow:0 6px 18px rgba(58,47,30,.035);
+}
+.page-error-mark{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border-radius:12px;background:#fff0d9;color:#a97734;font-weight:800;font-size:17px;
+}
+.page-error h2{font-size:17px;margin:6px 0;color:#3b4056}
+.page-error p{font-size:11px;line-height:1.75;color:#77809a;margin:0 0 13px}
+@media(max-width:560px){.page-error{padding:17px;gap:11px}.page-error-mark{width:33px;height:33px;flex-basis:33px}}
