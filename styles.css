@@ -1498,3 +1498,16 @@ body{background:#f7f8fa;color:var(--ink);font-size:14px}
   .lesson-bottom-nav .btn{flex:1;padding:9px 7px;font-size:9px}
   .practice-summary{align-items:flex-start;flex-direction:column;gap:3px}
 }
+
+/* Compact typed-answer field for automatically checked practice. */
+.practice-answer-label{display:block;margin-top:12px}
+.practice-answer-input{
+  display:block;width:100%;min-height:43px;padding:10px 12px;
+  border:1px solid #dfe3eb;border-radius:8px;background:#fff;
+  color:#283146;font:inherit;font-size:12px;line-height:1.4;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.practice-answer-input::placeholder{color:#a0a7b3}
+.practice-answer-input:focus{border-color:#8883ce;box-shadow:0 0 0 3px rgba(104,97,193,.10)}
+.practice-question-actions{display:flex;justify-content:flex-end;margin-top:9px}
+.practice-question-actions .btn{min-width:94px}
