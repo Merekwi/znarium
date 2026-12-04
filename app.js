@@ -1006,7 +1006,7 @@
       const done=topicIsDone(s.id,state.unitIndex,ti);
       const topicArticles=getTheoryArticles(s,state.unitIndex,ti,t);
       const materials=topicArticles.length;
-      const practiceCount=lessonPracticeTaskCount(t,topicArticles);
+      const practiceCount=lessonPracticeTaskCount(t,s,state.unitIndex,ti);
       return '<button type="button" class="topic-card" data-topic="'+ti+'">'+
         '<span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span>'+
         '<span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' материалов · '+practiceCount+' заданий</small></span>'+
@@ -1178,7 +1178,7 @@
     return "<article class=\"practice-resource\"><div class=\"eyebrow\">"+(article.kind==="review"?"ЗАКРЕПЛЕНИЕ":"ПРАКТИЧЕСКИЙ РАЗБОР")+"</div><h3>"+esc(article.title)+"</h3>"+(article.summary?"<p class=\"practice-resource-summary\">"+esc(article.summary)+"</p>":"")+sections+(article.takeaway?"<div class=\"practice-note\"><strong>Главное</strong><p>"+esc(article.takeaway)+"</p></div>":"")+"</article>";
   }
   function practiceChecksKey() {
-    return "znarium_practice_checks_v1:" + state.subjectId + ":" + state.unitIndex + ":" + state.topicIndex;
+    return "znarium_practice_checks_v2:" + state.subjectId + ":" + state.unitIndex + ":" + state.topicIndex;
   }
   function loadPracticeChecks() {
     try {
@@ -1201,93 +1201,25 @@
     try { return JSON.parse(localStorage.getItem(practiceTextAnswerKey()) || "{}") || {}; }
     catch (e) { return {}; }
   }
-  function theoryClozePracticeTasks(topic,articles,limit) {
-    const sources=[];
-    const candidates=[];
-    const stopWords=new Set([
-      "когда","чтобы","также","только","может","можно","нужно","этого","этим","этой","который",
-      "которая","которые","которое","которых","которым","которую","котором","если","потому",
-      "поэтому","через","между","после","перед","около","вокруг","вместе","однако","например",
-      "обычно","часто","иногда","сначала","затем","далее","такой","такая","такие","такое",
-      "самый","самая","самые","самое","каждый","каждая","каждое","имеет","имеют","является",
-      "являются","называют","называется","будет","бывает","более","менее","этот","эта","эти",
-      "того","тому","теми","него","нее","есть","быть","были","было","один","одна","одно",
-      "одни","двух","трех","трёх","пяти","шести","семи","восьми","девяти","десяти"
-    ]);
-    function addCandidate(value) {
-      const term=String(value||"").replace(/\s+/g," ").trim().replace(/^[«»"'\s]+|[«»"'\s.,:;!?]+$/g,"");
-      if(term.length<4||term.length>72||!/^[A-Za-zА-Яа-яЁё]/.test(term))return;
-      const normalized=normalizePracticeAnswer(term);
-      if(!normalized||stopWords.has(normalized))return;
-      candidates.push(term);
-    }
-    function addSource(value,title) {
-      const raw=String(value||"").replace(/\s+/g," ").trim();
-      if(raw.length<38)return;
-      raw.split(/(?<=[.!?])\s+/).forEach(function(sentence){
-        const text=sentence.trim();
-        if(text.length>=38&&text.length<=340)sources.push({text:text,title:title||topic.title});
-      });
-    }
-    (articles||[]).forEach(function(article){
-      const articleTitle=String(article.title||topic.title);
-      addCandidate(articleTitle);
-      (Array.isArray(article.keyTerms)?article.keyTerms:[]).forEach(addCandidate);
-      addSource(article.summary,articleTitle);
-      addSource(article.takeaway,articleTitle);
-      (Array.isArray(article.sections)?article.sections:[]).forEach(function(section){
-        addCandidate(section.title);
-        (Array.isArray(section.paragraphs)?section.paragraphs:[]).forEach(function(value){addSource(value,section.title||articleTitle);});
-        (Array.isArray(section.bullets)?section.bullets:[]).forEach(function(value){addSource(value,section.title||articleTitle);});
-        (Array.isArray(section.text)?section.text:(typeof section.text==="string"?[section.text]:[])).forEach(function(value){addSource(value,section.title||articleTitle);});
-      });
-      if(article.example)addSource(article.example.text,articleTitle);
+  function getLessonPracticeTasks(subject,topic,unitIndex,topicIndex) {
+    if(!topic)return [];
+    const subjectId=subject&&subject.id?subject.id:state.subjectId;
+    const u=Number.isInteger(unitIndex)?unitIndex:state.unitIndex;
+    const t=Number.isInteger(topicIndex)?topicIndex:state.topicIndex;
+    const key=subjectId+":"+u+":"+t;
+    const bank=window.ZNARIUM_PRACTICE_BANK||{};
+    if(Array.isArray(bank[key])&&bank[key].length)return bank[key];
+    return (Array.isArray(topic.questions)?topic.questions:[]).map(function(q){
+      return {
+        prompt:q.q,
+        options:q.options,
+        answer:q.answer,
+        explanation:q.why||"Ответ совпадает с правильным вариантом."
+      };
     });
-    const rawTheory=Array.isArray(topic.theory)?topic.theory:[String(topic.theory||"")];
-    rawTheory.forEach(function(value){addSource(value,topic.title);});
-    addSource(topic.example,topic.title);
-    addCandidate(topic.title);
-    String(topic.title||"").split(/[^A-Za-zА-Яа-яЁё-]+/).forEach(addCandidate);
-
-    const fallbackWords=[];
-    sources.forEach(function(source){
-      const matches=source.text.match(/[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё-]{4,}/g)||[];
-      matches.forEach(function(word){
-        if(!stopWords.has(normalizePracticeAnswer(word)))fallbackWords.push(word);
-      });
-    });
-    fallbackWords.sort(function(a,b){return b.length-a.length;});
-    fallbackWords.forEach(addCandidate);
-
-    const result=[];
-    const used=new Set();
-    candidates.forEach(function(term){
-      if(result.length>=Math.max(0,Number(limit)||13))return;
-      const key=normalizePracticeAnswer(term);
-      if(used.has(key))return;
-      for(let i=0;i<sources.length;i++){
-        const source=sources[i];
-        const index=source.text.toLocaleLowerCase("ru").indexOf(term.toLocaleLowerCase("ru"));
-        if(index<0)continue;
-        const sentence=source.text;
-        const blanked=(sentence.slice(0,index)+"_____ "+sentence.slice(index+term.length)).replace(/\s+/g," ").trim();
-        if(blanked.length<32||blanked===sentence)continue;
-        result.push({
-          prompt:"Впиши пропущенное слово или термин: «"+blanked+"»",
-          expectedAnswers:[term],
-          explanation:"Это понятие используется в материале «"+source.title+"»."
-        });
-        used.add(key);
-        break;
-      }
-    });
-    return result;
   }
-  function lessonPracticeTaskCount(topic,articles) {
-    const source=Array.isArray(articles)?articles:
-      (currentSubject()&&currentTopic()===topic?getTheoryArticles(currentSubject(),state.unitIndex,state.topicIndex,topic):[]);
-    return (Array.isArray(topic && topic.questions)?topic.questions.length:0)+
-      theoryClozePracticeTasks(topic,source,13).length;
+  function lessonPracticeTaskCount(topic,subject,unitIndex,topicIndex) {
+    return getLessonPracticeTasks(subject,topic,unitIndex,topicIndex).length;
   }
   function writtenPracticeTasksFor(subject, topic) {
     const title=String(topic.title||"тема урока"), example=String(topic.example||"собственный пример по правилу урока");
@@ -1575,22 +1507,23 @@
   }
   function renderPracticeTab(subject,topic,articles) {
     const savedChecks=loadPracticeChecks();
-    const clozeTasks=theoryClozePracticeTasks(topic,articles,13);
-    const tasks=(topic.questions||[]).map(function(q){
-      return {prompt:q.q,options:q.options,answer:q.answer,explanation:q.why||"Ответ совпадает с правильным вариантом."};
-    }).concat(clozeTasks);
+    const tasks=getLessonPracticeTasks(subject,topic,state.unitIndex,state.topicIndex);
     const questions=tasks.map(function(task,i){
       const qState=savedChecks[String(i)]||{};
       const checked=Boolean(qState.checked && typeof qState.text==="string" && qState.text.trim());
       const correct=checked&&Boolean(qState.correct);
       const answer=String(qState.text||"");
-      const expected=Array.isArray(task.options)?task.options[task.answer]:(task.expectedAnswers||[])[0]||"";
+      const expected=task.displayAnswer ||
+        (Array.isArray(task.options)?task.options[task.answer]:"") ||
+        (Array.isArray(task.expectedAnswers)?task.expectedAnswers[0]:"") ||
+        (Array.isArray(task.acceptedAnswers)?task.acceptedAnswers[0]:"");
+      const source=task.source?'<small class="practice-source">'+esc(task.source)+'</small>':"";
       const feedback=checked?(correct
         ?"<strong>Верно.</strong><p>"+esc(task.explanation||"Ответ принят.")+"</p>"
         :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(expected)+"</b>.</p><p>"+esc(task.explanation||"Вернись к теории и попробуй ещё раз.")+"</p>"):"";
       return "<article class=\"practice-task practice-question\">"+
         "<div class=\"question-number\">ЗАДАНИЕ "+(i+1)+" ИЗ "+tasks.length+"</div>"+
-        "<h3>"+esc(task.prompt)+"</h3>"+
+        "<h3>"+esc(task.prompt)+"</h3>"+source+
         "<label class=\"practice-answer-label\"><span class=\"sr-only\">Твой ответ</span>"+
         "<input type=\"text\" class=\"practice-answer-input\" data-practice-answer=\""+i+"\" value=\""+esc(answer)+"\" placeholder=\"Введи ответ\" autocomplete=\"off\" autocapitalize=\"sentences\" spellcheck=\"false\"></label>"+
         "<div class=\"practice-question-actions\"><button type=\"button\" class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить</button></div>"+
@@ -1602,7 +1535,7 @@
     const correctCount=tasks.reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()&&r.correct?1:0);},0);
     return '<div class="practice-content">'+
       '<div class="practice-summary"><strong>'+total+' заданий</strong><span>'+checkedCount+' проверено · '+correctCount+' верно</span></div>'+
-      '<section class="practice-tasks"><div class="section-head"><h2>Ответь самостоятельно</h2></div>'+questions+'</section>'+
+      '<section class="practice-tasks"><div class="section-head"><h2>Практика по материалу учебника</h2></div>'+questions+'</section>'+
     '</div>';
   }
 
@@ -1637,7 +1570,7 @@
     const selected=state.selectedTheoryArticle?articles.find(function(item){return item.id===state.selectedTheoryArticle;}):null;
     const selectedIndex=selected?articles.indexOf(selected):0;
     const tab=state.lessonTab==="practice"?"practice":"theory";
-    const practiceCount=lessonPracticeTaskCount(t,articles);
+    const practiceCount=lessonPracticeTaskCount(t,s,state.unitIndex,state.topicIndex);
     const content=tab==="practice"
       ?renderPracticeTab(s,t,articles)
       :(selected?renderTheoryArticle(selected,selectedIndex,articles.length,s,state.unitIndex,state.topicIndex,articles):renderTheoryLibrary(articles,s,state.unitIndex,state.topicIndex));
@@ -1786,7 +1719,7 @@
       const topic=currentTopic();
       const subject=currentSubject();
       const articles=subject&&topic?getTheoryArticles(subject,state.unitIndex,state.topicIndex,topic):[];
-      const tasks=(topic&&topic.questions?topic.questions:[]).map(function(q){return {options:q.options,answer:q.answer,explanation:q.why};}).concat(topic?theoryClozePracticeTasks(topic,articles,13):[]);
+      const tasks=topic?getLessonPracticeTasks(subject,topic,state.unitIndex,state.topicIndex):[];
       const question=tasks[index];
       const field=root.querySelector('input[data-practice-answer="'+index+'"]');
       const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
@@ -1797,7 +1730,7 @@
       const saved=loadPracticeChecks();
       saved[String(index)]={text:response,checked:true,correct:isCorrect};
       savePracticeChecks(saved);
-      const expected=Array.isArray(question.options)?question.options[question.answer]:(question.expectedAnswers||[])[0]||"";
+      const expected=question.displayAnswer||(Array.isArray(question.options)?question.options[question.answer]:(question.expectedAnswers||[])[0]||(question.acceptedAnswers||[])[0]||"");
       const explanation=question.explanation||question.why||"Вернись к теории и попробуй ещё раз.";
       feedback.className="practice-feedback "+(isCorrect?"is-correct":"is-incorrect");
       feedback.innerHTML=isCorrect
