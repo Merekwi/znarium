@@ -1360,6 +1360,26 @@
         break;
       }
     });
+    if(definitionTasks<5){
+      const genericHeading=/^(главное понятие|основная идея урока|как это устроено|разбор примера|разбор на конкретном примере|пример|итог|самопроверка|вопросы для самопроверки|практика)$/iu;
+      const usedSectionTitles=new Set();
+      passages.forEach(function(passage){
+        if(definitionTasks>=5)return;
+        const heading=clean(passage.sectionTitle);
+        if(heading.length<5||heading.length>70||genericHeading.test(heading)||/^как\s|^почему\s|^что такое\s/iu.test(heading))return;
+        const titleKey=heading.toLocaleLowerCase("ru");
+        if(usedSectionTitles.has(titleKey))return;
+        const excerpt=short(hideAnswer(passage.text,heading),220);
+        if(excerpt.length<28)return;
+        usedSectionTitles.add(titleKey);
+        add({
+          prompt:"Прочитай фрагмент из теории: «"+excerpt+"». Как называется понятие, правило или процесс, который здесь объясняется? Введи краткое название.",
+          expectedAnswers:[heading],displayAnswer:heading,
+          explanation:"Этот фрагмент раскрывает раздел «"+heading+"». Сверь формулировку с материалом урока."
+        });
+        definitionTasks++;
+      });
+    }
     let round=0;
     while(tasks.length<15&&questions.length){
       const qi=round%Math.min(questions.length,2);
