@@ -130,7 +130,7 @@
     indicator.setAttribute("aria-valuenow",String(Math.round(progress*100)));
   }
   function hashTheoryPart(value) {
-    const text=String(value||"").replace(/\\s+/g," ").trim().slice(0,120);
+    const text=String(value||"").replace(/\s+/g," ").trim().slice(0,120);
     let hash=2166136261;
     for(let i=0;i<text.length;i++) {
       hash^=text.charCodeAt(i);
