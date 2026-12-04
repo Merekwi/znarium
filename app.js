@@ -1201,7 +1201,7 @@
     catch (e) { return {}; }
   }
   function lessonPracticeTaskCount(topic) {
-    return (Array.isArray(topic && topic.questions) ? topic.questions.length : 0) + 13;
+    return Array.isArray(topic && topic.questions) ? topic.questions.length : 0;
   }
   function writtenPracticeTasksFor(subject, topic) {
     const title=String(topic.title||"тема урока"), example=String(topic.example||"собственный пример по правилу урока");
@@ -1447,35 +1447,70 @@
       "<textarea class=\"practice-response\" data-practice-write=\""+esc(fieldName)+"\" rows=\"3\" placeholder=\"Запиши свой ответ здесь. Он сохранится в этом браузере.\">"+esc(value)+"</textarea>"+
       "<details class=\"practice-checklist\"><summary>Критерии самопроверки</summary><ul>"+(task.checks||[]).map(function(item){return "<li>"+esc(item)+"</li>";}).join("")+"</ul></details></article>";
   }
+  function normalizePracticeAnswer(value) {
+    return String(value==null?"":value)
+      .normalize("NFKC")
+      .toLocaleLowerCase("ru")
+      .replace(/ё/g,"е")
+      .replace(/[«»„“”"']/g,"")
+      .replace(/[.,!?;:()[\]{}]/g," ")
+      .replace(/[–—−]/g,"-")
+      .replace(/\s+/g," ")
+      .trim();
+  }
+  function numericPracticeAnswer(value) {
+    const text=String(value==null?"":value).replace(/\s+/g,"").replace(",",".");
+    const fraction=text.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+    if(fraction) {
+      const denominator=Number(fraction[2]);
+      if(!denominator)return null;
+      return Number(fraction[1])/denominator;
+    }
+    if(/^[-+]?\d+(?:\.\d+)?$/.test(text))return Number(text);
+    return null;
+  }
+  function isPracticeAnswerCorrect(question,response) {
+    const expected=[];
+    if(question && Array.isArray(question.options) && Number.isInteger(question.answer))expected.push(question.options[question.answer]);
+    if(question && Array.isArray(question.acceptedAnswers))expected.push.apply(expected,question.acceptedAnswers);
+    if(question && Array.isArray(question.aliases))expected.push.apply(expected,question.aliases);
+    const actual=normalizePracticeAnswer(response);
+    if(!actual)return false;
+    return expected.some(function(value){
+      const candidate=normalizePracticeAnswer(value);
+      if(candidate===actual)return true;
+      const actualNumber=numericPracticeAnswer(actual);
+      const candidateNumber=numericPracticeAnswer(candidate);
+      return actualNumber!==null && candidateNumber!==null && Math.abs(actualNumber-candidateNumber)<=1e-9;
+    });
+  }
   function renderPracticeTab(subject,topic,articles) {
-    const assignment=practiceAssignmentFor(subject,topic);
-    const practiceArticles=articles.filter(function(a){return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");});
-    const saved=loadPracticeTextAnswers(), savedChecks=loadPracticeChecks();
+    const savedChecks=loadPracticeChecks();
     const questions=(topic.questions||[]).map(function(q,i){
       const qState=savedChecks[String(i)]||{};
-      const hasSelection=typeof qState.selected==="number";
-      const isChecked=Boolean(qState.checked)&&hasSelection;
-      const isCorrect=isChecked&&qState.selected===q.answer;
-      return "<article class=\"practice-task practice-question\"><span class=\"question-number\">ВОПРОС "+(i+1)+" ИЗ "+(topic.questions||[]).length+"</span>"+
-        "<h3>"+esc(q.q)+"</h3><div class=\"practice-options\">"+q.options.map(function(option,oi){return "<label class=\"practice-option\"><input type=\"radio\" name=\"topic-practice-q-"+i+"\" data-practice-q=\""+i+"\" value=\""+oi+"\" "+(qState.selected===oi?"checked":"")+"><span>"+esc(option)+"</span></label>";}).join("")+"</div>"+
-        "<div class=\"practice-question-actions\"><button class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить ответ</button></div>"+
-        "<div class=\"practice-feedback "+(isChecked?(isCorrect?"is-correct":"is-incorrect"):"")+"\" data-practice-feedback=\""+i+"\" "+(isChecked?"":"hidden")+">"+
-        (isChecked?"<strong>"+(isCorrect?"Верно!":"Пока неверно. Правильный ответ: "+esc(q.options[q.answer])+".")+"</strong><p>"+esc(q.why||"Вернись к объяснению и попробуй ещё раз.")+"</p>":"")+
-        "</div></article>";
+      const checked=Boolean(qState.checked);
+      const correct=checked&&Boolean(qState.correct);
+      const answer=String(qState.text||"");
+      const feedback=checked?(correct
+        ?"<strong>Верно.</strong><p>"+esc(q.why||"Ответ совпадает с правильным вариантом.")+"</p>"
+        :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(q.options[q.answer])+"</b>.</p><p>"+esc(q.why||"Вернись к теории и попробуй ещё раз.")+"</p>"):"";
+      return "<article class=\"practice-task practice-question\">"+
+        "<div class=\"question-number\">ЗАДАНИЕ "+(i+1)+" ИЗ "+(topic.questions||[]).length+"</div>"+
+        "<h3>"+esc(q.q)+"</h3>"+
+        "<label class=\"practice-answer-label\"><span class=\"sr-only\">Твой ответ</span>"+
+        "<input type=\"text\" class=\"practice-answer-input\" data-practice-answer=\""+i+"\" value=\""+esc(answer)+"\" placeholder=\"Введи ответ\" autocomplete=\"off\" autocapitalize=\"sentences\" spellcheck=\"false\"></label>"+
+        "<div class=\"practice-question-actions\"><button type=\"button\" class=\"btn soft small\" data-practice-check=\""+i+"\">Проверить</button></div>"+
+        "<div class=\"practice-feedback "+(checked?(correct?"is-correct":"is-incorrect"):"")+"\" data-practice-feedback=\""+i+"\" "+(checked?"":"hidden")+">"+feedback+"</div>"+
+        "</article>";
     }).join("");
-    const total=questions.length+13;
-    const project={title:assignment.title,prompt:assignment.prompt,steps:assignment.steps,checks:assignment.checks};
-    const projectMarkup=renderWrittenPracticeTask(project,questions.length+1,"project",saved,total)
-      .replace("<article class=\"practice-task practice-written-task\">","<article class=\"practice-task practice-written-task practice-project-task\">")
-      .replace("<span class=\"written-task-type\">ПИСЬМЕННАЯ ПРАКТИКА</span>","<span class=\"written-task-type\">КОМПЛЕКСНАЯ РАБОТА</span>");
-    const written=writtenPracticeTasksFor(subject,topic).map(function(task,i){return renderWrittenPracticeTask(task,questions.length+2+i,String(i+1),saved,total);}).join("");
-    const questionTest="<section class=\"practice-knowledge-test\"><div class=\"knowledge-test-heading\"><h2>Проверка знаний</h2><p>Выбери ответ. После проверки появится объяснение.</p></div>"+questions+"</section>";
-    const articleMarkup=practiceArticles.length?"<section class=\"practice-library\"><div class=\"section-head\"><h2>Дополнительные разборы</h2><span class=\"pill\">"+practiceArticles.length+"</span></div>"+practiceArticles.map(renderPracticeArticle).join("")+"</section>":"";
+    const total=(topic.questions||[]).length;
+    const checkedCount=(topic.questions||[]).reduce(function(sum,q,i){return sum+((savedChecks[String(i)]||{}).checked?1:0);},0);
+    const correctCount=(topic.questions||[]).reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&r.correct?1:0);},0);
+    const extraArticles=(articles||[]).filter(function(a){return (a.kind==="practice"||a.kind==="review")&&!String(a.id||"").startsWith("topic-example-");});
     return '<div class="practice-content">'+
-      '<div class="practice-summary"><strong>'+total+' заданий</strong><span>13 письменных и прикладных · '+questions.length+' вопросов с автопроверкой</span></div>'+
-      '<section class="practice-example"><h2>Пример по теме</h2><p>'+esc(topic.example||"Вернись к теории и выпиши пример применения основного правила.")+'</p></section>'+
-      '<section class="practice-tasks"><div class="section-head"><h2>Задания</h2></div>'+projectMarkup+written+questionTest+'</section>'+
-      articleMarkup+
+      '<div class="practice-summary"><strong>'+total+' заданий</strong><span>'+checkedCount+' проверено · '+correctCount+' верно</span></div>'+
+      '<section class="practice-tasks"><div class="section-head"><h2>Ответь самостоятельно</h2></div>'+questions+'</section>'+
+      (extraArticles.length?'<section class="practice-library"><div class="section-head"><h2>Дополнительные разборы</h2><span class="pill">'+extraArticles.length+'</span></div>'+extraArticles.map(renderPracticeArticle).join("")+'</section>':"")+ 
     '</div>';
   }
 
@@ -1658,14 +1693,19 @@
       const index=Number(practiceCheck.dataset.practiceCheck);
       const topic=currentTopic();
       const question=topic&&topic.questions?topic.questions[index]:null;
-      const selected=root.querySelector('input[name="topic-practice-q-'+index+'"]:checked');
+      const field=root.querySelector('input[data-practice-answer="'+index+'"]');
       const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
-      if(!question||!feedback)return;
-      if(!selected){notify("Сначала выбери один ответ.");return;}
-      const isCorrect=Number(selected.value)===question.answer;
-      setPracticeCheck(index,Number(selected.value),true);
+      if(!question||!field||!feedback)return;
+      const response=String(field.value||"").trim();
+      if(!response){notify("Сначала введи ответ.");field.focus();return;}
+      const isCorrect=isPracticeAnswerCorrect(question,response);
+      const saved=loadPracticeChecks();
+      saved[String(index)]={text:response,checked:true,correct:isCorrect};
+      savePracticeChecks(saved);
       feedback.className="practice-feedback "+(isCorrect?"is-correct":"is-incorrect");
-      feedback.innerHTML="<strong>"+(isCorrect?"Верно!":"Пока неверно. Правильный ответ: "+esc(question.options[question.answer])+".")+"</strong><p>"+esc(question.why||"Перечитай объяснение и попробуй ещё раз.")+"</p>";
+      feedback.innerHTML=isCorrect
+        ?"<strong>Верно.</strong><p>"+esc(question.why||"Ответ совпадает с правильным вариантом.")+"</p>"
+        :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(question.options[question.answer])+"</b>.</p><p>"+esc(question.why||"Вернись к теории и попробуй ещё раз.")+"</p>";
       feedback.hidden=false;
       return;
     }
@@ -1705,12 +1745,14 @@
   },true);
   root.addEventListener("input",function(event){
     const field=event.target;
-    if(field.matches("textarea[data-practice-write]")){
-      try{
-        const saved=loadPracticeTextAnswers();
-        saved[field.dataset.practiceWrite]=field.value;
-        localStorage.setItem(practiceTextAnswerKey(),JSON.stringify(saved));
-      }catch(e){}
+    if(field.matches("input[data-practice-answer]")){
+      const index=String(field.dataset.practiceAnswer);
+      const saved=loadPracticeChecks();
+      saved[index]={text:field.value,checked:false,correct:false};
+      savePracticeChecks(saved);
+      const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
+      if(feedback){feedback.hidden=true;feedback.className="practice-feedback";feedback.innerHTML="";}
+      return;
     }
   });
   root.addEventListener("change",function(event){
