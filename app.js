@@ -1453,7 +1453,9 @@
       .toLocaleLowerCase("ru")
       .replace(/ё/g,"е")
       .replace(/[«»„“”"']/g,"")
+      .replace(/([0-9])[,.]([0-9])/g,"$1§$2")
       .replace(/[.,!?;:()[\]{}]/g," ")
+      .replace(/§/g,".")
       .replace(/[–—−]/g,"-")
       .replace(/\s+/g," ")
       .trim();
@@ -1743,6 +1745,14 @@
     if(event.target.closest("[data-retake-quiz]")){if(state.quiz){state.quiz.saved=false;state.quiz.savedCounted=false;state.quiz.questions=makeQuizVariant(state.quiz.questions);state.answers={};render();}return;}
     if(event.target.closest("#submitQuiz")){submitQuiz();return;}
   },true);
+  root.addEventListener("keydown",function(event){
+    const field=event.target;
+    if(event.key==="Enter" && field && field.matches("input[data-practice-answer]")) {
+      event.preventDefault();
+      const button=root.querySelector('[data-practice-check="'+field.dataset.practiceAnswer+'"]');
+      if(button)button.click();
+    }
+  });
   root.addEventListener("input",function(event){
     const field=event.target;
     if(field.matches("input[data-practice-answer]")){
