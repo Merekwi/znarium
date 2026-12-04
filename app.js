@@ -1002,7 +1002,7 @@
       const done=topicIsDone(s.id,state.unitIndex,ti);
       const materials=getTheoryArticles(s,state.unitIndex,ti,t).length;
       const practiceCount=lessonPracticeTaskCount(t);
-      return '<button class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' теоретических материалов · '+practiceCount+' практических заданий · '+(done?'раздел пройден':'урок не пройден')+'</small></span><span class="subject-arrow">›</span></button>';
+      return '<button type="button" class="topic-card" data-topic="'+ti+'"><span class="topic-status '+(done?'done':'')+'">'+(done?'✓':String(ti+1).padStart(2,"0"))+'</span><span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' теоретических материалов · '+practiceCount+' практических заданий · '+(done?'раздел пройден':'урок не пройден')+'</small></span><span class="subject-arrow">›</span></button>';
     }).join("");
     const allQuestions=u.topics.reduce(function(n,t){return n+(t.questions||[]).length;},0);
     const completedLessons=u.topics.reduce(function(n,t,ti){return n+(topicIsDone(s.id,state.unitIndex,ti)?1:0);},0);
@@ -1700,7 +1700,7 @@
     if(event.target.closest("[data-unit-test]")){startUnitTest();return;}
     if(event.target.closest("[data-retake-quiz]")){if(state.quiz){state.quiz.saved=false;state.quiz.savedCounted=false;state.quiz.questions=makeQuizVariant(state.quiz.questions);state.answers={};render();}return;}
     if(event.target.closest("#submitQuiz")){submitQuiz();return;}
-  });
+  },true);
   root.addEventListener("input",function(event){
     const field=event.target;
     if(field.matches("textarea[data-practice-write]")){
