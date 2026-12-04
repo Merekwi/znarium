@@ -1271,7 +1271,7 @@
       task.source=task.source||source;
       tasks.push(task);
     };
-    const escapeRegExp=function(value){return String(value).replace(/[|\\{}()[\]^$+*?.]/g,"\\$&");};
+    const escapeRegExp=function(value){return String(value).replace(/[|\\{}()[\]^$+*?.-]/g,"\\    const escapeRegExp=function(value){return String(value).replace(/[|\\{}()[\]^$+*?.]/g,"\\$&");};
     const hideAnswer=function(text,answer){
       let result=String(text||"");
       const value=clean(answer);
@@ -1280,6 +1280,21 @@
         const re=new RegExp("(^|[^A-Za-zА-Яа-яЁё0-9])("+escapeRegExp(value)+")(?=$|[^A-Za-zА-Яа-яЁё0-9])","giu");
         result=result.replace(re,function(_,before){return before+"_____";});
       }catch(e){}
+      return result;
+    };");};
+    const hideAnswer=function(text,answer){
+      let result=String(text||"");
+      const value=clean(answer);
+      if(value.length<2)return result;
+      const parts=value.match(/[A-Za-zА-Яа-яЁё0-9]+/g)||[value];
+      parts.sort(function(a,b){return b.length-a.length;}).forEach(function(part){
+        if(part.length<2)return;
+        const stem=part.length>=6?part.slice(0,6):(part.length>=4?part.slice(0,4):part);
+        try{
+          const re=new RegExp("(^|[^A-Za-zА-Яа-яЁё0-9])("+escapeRegExp(stem)+"[A-Za-zА-Яа-яЁё]*)(?=$|[^A-Za-zА-Яа-яЁё0-9])","giu");
+          result=result.replace(re,function(_,before){return before+"_____";});
+        }catch(e){}
+      });
       return result;
     };
     const contextsForQuestion=function(q,answer,qi){
