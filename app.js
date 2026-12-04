@@ -114,6 +114,21 @@
     });
     return total?Math.max(0,Math.min(1,completed/total)):0;
   }
+  function updateTheoryProgressIndicator() {
+    const indicator=root.querySelector("[data-theory-progress]");
+    if(!indicator)return;
+    const subject=currentSubject();
+    const topic=currentTopic();
+    if(!subject||!topic)return;
+    const articles=getTheoryArticles(subject,state.unitIndex,state.topicIndex,topic);
+    const progress=getTheoryTopicReadProgress(articles,subject.id,state.unitIndex,state.topicIndex);
+    const complete=progress>=0.999;
+    indicator.style.setProperty("--theory-progress",String(Math.round(progress*10000)/100)+"%");
+    indicator.classList.toggle("is-complete",complete);
+    indicator.textContent=complete?"✓":"";
+    indicator.setAttribute("aria-label",complete?"Теория прочитана полностью":"Прочитано "+Math.round(progress*100)+"% теории");
+    indicator.setAttribute("aria-valuenow",String(Math.round(progress*100)));
+  }
   function hashTheoryPart(value) {
     const text=String(value||"").replace(/\\s+/g," ").trim().slice(0,120);
     let hash=2166136261;
@@ -149,6 +164,7 @@
       updatedAt:new Date().toISOString()
     };
     try { localStorage.setItem(THEORY_READ_STORAGE_KEY,JSON.stringify(theoryReadState)); } catch(e) {}
+    updateTheoryProgressIndicator();
   }
   function stopTheoryReading() {
     if(!theoryReadingSession)return;
@@ -1555,7 +1571,7 @@
       '<div class="lesson-topline"><span class="pill">'+esc(s.name)+'</span><span class="lesson-count">Урок '+(state.topicIndex+1)+' из '+u.topics.length+'</span></div>'+
       '<h1 class="lesson-title">'+esc(t.title)+'</h1>'+
       '<div class="lesson-overview"><div class="overview-item"><span>Теоретических материалов</span><strong>'+articles.length+'</strong></div><div class="overview-item"><span>Заданий для отработки</span><strong>'+practiceCount+'</strong></div></div>'+
-      '<nav class="lesson-tabs" aria-label="Материалы урока"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория</button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button></nav>'+
+      '<nav class="lesson-tabs" aria-label="Материалы урока"><button class="lesson-tab '+(tab==="theory"?"active":"")+'" data-lesson-tab="theory">Теория<span class="theory-progress-ring" data-theory-progress aria-label="Теория ещё не прочитана"></span></button><button class="lesson-tab '+(tab==="practice"?"active":"")+'" data-lesson-tab="practice">Практика</button></nav>'+
       '<div class="lesson-content">'+learningGuide+content+'</div>'+
       '<div class="lesson-bottom-nav"><button class="btn outline" data-prev-topic="1" '+(state.topicIndex===0?'disabled':'')+'>← Предыдущий урок</button><button class="btn soft" data-page="unit">К списку уроков</button><button class="btn outline" data-next-topic="1" '+(state.topicIndex===u.topics.length-1?'disabled':'')+'>Следующий урок →</button></div>';
   }
@@ -1682,6 +1698,7 @@
       return;
     }
     configureTheoryAutoRead();
+    updateTheoryProgressIndicator();
     document.querySelectorAll(".nav-item").forEach(function(btn){
       const active=state.page==="home"?"home":(["courses","books","subject","unit","lesson","quiz"].indexOf(state.page)>=0?"courses":state.page);
       btn.classList.toggle("active",btn.dataset.page===active);
