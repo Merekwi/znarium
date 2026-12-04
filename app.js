@@ -1209,26 +1209,43 @@
       return text.length>max?text.slice(0,max-1).trimEnd()+"…":text;
     };
     const contexts=[];
+    const passages=[];
     const seen=new Set();
     const addContext=function(value){
       if(value&&typeof value==="object")value=value.text||value.title||"";
-      const text=short(value,320);
+      const text=short(value,340);
       if(text.length<18)return;
       const key=text.toLocaleLowerCase("ru");
       if(seen.has(key))return;
       seen.add(key);contexts.push(text);
     };
+    const addPassage=function(value,articleTitle,sectionTitle){
+      const text=short(value,300);
+      if(text.length<35)return;
+      if(!passages.some(function(item){return item.text.toLocaleLowerCase("ru")===text.toLocaleLowerCase("ru");}))
+        passages.push({text:text,articleTitle:articleTitle||topic.title,sectionTitle:sectionTitle||topic.title});
+      addContext(text);
+    };
     addContext(topic.example);
     const rawTheory=Array.isArray(topic.theory)?topic.theory:[topic.theory];
     rawTheory.forEach(addContext);
+    const keyTerms=[];
     (articles||[]).forEach(function(article){
       addContext(article.example);
       addContext(article.summary);
       addContext(article.takeaway);
+      (Array.isArray(article.keyTerms)?article.keyTerms:[]).forEach(function(term){
+        const value=clean(term);
+        if(value.length>=3&&value.length<=70&&!keyTerms.some(function(x){return x.toLocaleLowerCase("ru")===value.toLocaleLowerCase("ru");}))keyTerms.push(value);
+      });
       (article.sections||[]).forEach(function(section){
-        (Array.isArray(section.paragraphs)?section.paragraphs:
-          (typeof section.paragraphs==="string"?[section.paragraphs]:[])).slice(0,2).forEach(addContext);
-        (Array.isArray(section.bullets)?section.bullets:[]).slice(0,1).forEach(addContext);
+        const values=[];
+        if(Array.isArray(section.paragraphs))values.push.apply(values,section.paragraphs);
+        else if(typeof section.paragraphs==="string")values.push(section.paragraphs);
+        if(Array.isArray(section.text))values.push.apply(values,section.text);
+        else if(typeof section.text==="string")values.push(section.text);
+        if(Array.isArray(section.bullets))values.push.apply(values,section.bullets);
+        values.forEach(function(value){addPassage(value,article.title,section.title);});
       });
     });
     if(!contexts.length)contexts.push("Тема урока «"+clean(topic.title)+"». Используй определение и правила из изученного материала.");
@@ -1247,18 +1264,42 @@
       pe:"В учебной ситуации на занятии физкультурой"
     };
     const intro=introductions[subject&&subject.id]||"В учебной ситуации по теме урока";
-    const source="Материал урока «"+clean(topic.title)+"»: задания составлены по теории и примерам Знариума и адаптированы для письменной автопроверки.";
+    const source="Материал урока «"+clean(topic.title)+"»: задания основаны на теории, примерах и ключевых понятиях Знариума; формулировки адаптированы для письменной автопроверки.";
     const tasks=[];
     const add=function(task){
       if(!task||!clean(task.prompt)||!Array.isArray(task.expectedAnswers)||!task.expectedAnswers.length)return;
       task.source=task.source||source;
       tasks.push(task);
     };
+    const escapeRegExp=function(value){return String(value).replace(/[|\\{}()[\]^$+*?.]/g,"\\$&");};
+    const hideAnswer=function(text,answer){
+      let result=String(text||"");
+      const value=clean(answer);
+      if(value.length<2)return result;
+      try{
+        const re=new RegExp("(^|[^A-Za-zА-Яа-яЁё0-9])("+escapeRegExp(value)+")(?=$|[^A-Za-zА-Яа-яЁё0-9])","giu");
+        result=result.replace(re,function(_,before){return before+"_____";});
+      }catch(e){}
+      return result;
+    };
+    const contextsForQuestion=function(q,answer,qi){
+      const candidates=[q.why,topic.example].concat(contexts);
+      const result=[];
+      const qSeen=new Set();
+      candidates.forEach(function(value){
+        const hidden=short(hideAnswer(value,answer),300);
+        if(hidden.length<22)return;
+        const key=hidden.toLocaleLowerCase("ru");
+        if(qSeen.has(key))return;
+        qSeen.add(key);result.push(hidden);
+      });
+      return result.length?result:["В учебной ситуации по теме «"+clean(topic.title)+"» нужно применить изученное правило."];
+    };
     questions.slice(0,2).forEach(function(q,qi){
       const options=Array.isArray(q.options)?q.options:[];
       const answer=Number.isInteger(q.answer)?options[q.answer]:"";
       if(!answer)return;
-      const context=contexts[qi%contexts.length];
+      const context=contextsForQuestion(q,answer,qi)[0];
       const question=clean(q.q);
       const explanation=clean(q.why)||"Ответ следует из правила, разобранного в этом уроке.";
       add({
@@ -1268,7 +1309,7 @@
       options.forEach(function(option,oi){
         const correct=oi===q.answer;
         add({
-          prompt:"Проверь конкретный вариант для ситуации «"+context+"». На вопрос «"+question+"» предложен ответ «"+clean(option)+"». Это верный ответ? Введи «да» или «нет».",
+          prompt:"Проверь вариант в этой же учебной ситуации: «"+context+"». На вопрос «"+question+"» предложен ответ «"+clean(option)+"». Он верный? Введи «да» или «нет».",
           expectedAnswers:correct?["да","верно","правильно"]:["нет","неверно","неправильно"],
           displayAnswer:correct?"Да":"Нет",
           explanation:correct
@@ -1279,20 +1320,31 @@
       const wrong=options.find(function(option,index){return index!==q.answer;});
       if(wrong){
         add({
-          prompt:"В записи к ситуации «"+context+"» допущена ошибка: ученик ответил «"+clean(wrong)+"». Исправь только ответ на вопрос: "+question,
+          prompt:"Проверь запись одноклассника по ситуации «"+context+"»: он ответил «"+clean(wrong)+"». Исправь ответ на вопрос: "+question,
           expectedAnswers:[answer],displayAnswer:answer,
           explanation:"Нужно заменить ошибочный вариант на «"+answer+"». "+explanation
         });
       }
-      add({
-        prompt:"Прочитай разбор ситуации: «"+explanation+"». Какой ответ на исходный вопрос подтверждается этим объяснением? Введи его полностью.",
-        expectedAnswers:[answer],displayAnswer:answer,explanation:explanation
-      });
-      const transfer=contexts[(qi+1)%contexts.length];
-      add({
-        prompt:"Примени то же правило в другом фрагменте материала: «"+transfer+"». Реши проверочный вопрос «"+question+"» и запиши правильный ответ.",
-        expectedAnswers:[answer],displayAnswer:answer,explanation:explanation
-      });
+    });
+    let definitionTasks=0;
+    const usedTerms=new Set();
+    passages.forEach(function(passage){
+      if(definitionTasks>=5)return;
+      for(let i=0;i<keyTerms.length;i++){
+        const term=keyTerms[i];
+        const key=term.toLocaleLowerCase("ru");
+        if(usedTerms.has(key))continue;
+        const re=new RegExp("(^|[^A-Za-zА-Яа-яЁё0-9])("+escapeRegExp(term)+")(?=$|[^A-Za-zА-Яа-яЁё0-9])","iu");
+        if(!re.test(passage.text))continue;
+        const excerpt=passage.text.replace(re,function(_,before){return before+"_____";});
+        if(excerpt===passage.text)continue;
+        add({
+          prompt:"В теории по теме «"+clean(topic.title)+"» дано определение: «"+excerpt+"». Впиши пропущенное ключевое понятие.",
+          expectedAnswers:[term],displayAnswer:term,
+          explanation:"В этом фрагменте раскрывается понятие «"+term+"». Сверь его определение с материалом урока."
+        });
+        usedTerms.add(key);definitionTasks++;break;
+      }
     });
     let round=0;
     while(tasks.length<15&&questions.length){
@@ -1300,11 +1352,12 @@
       const q=questions[qi],options=Array.isArray(q.options)?q.options:[];
       const answer=options[q.answer];
       if(!answer)break;
-      const context=contexts[(round+2)%contexts.length];
+      const candidates=contextsForQuestion(q,answer,qi);
+      const context=candidates[round%candidates.length];
       const variants=[
-        "В карточке самостоятельной работы дана ситуация «"+context+"». Не выбирай вариант наугад: письменно ответь на вопрос «"+clean(q.q)+"».",
-        "Проверь итог записи по фрагменту «"+context+"». Какой ответ следует внести в тетрадь к заданию «"+clean(q.q)+"»?",
-        "Используй правило из фрагмента «"+context+"» и восстанови пропущенный итоговый ответ к вопросу «"+clean(q.q)+"»."
+        "В карточке самостоятельной работы дан фрагмент: «"+context+"». Восстанови ответ к заданию «"+clean(q.q)+"».",
+        "Проверь итог разбора по фрагменту «"+context+"». Какой точный ответ нужно записать к вопросу «"+clean(q.q)+"»?",
+        "Используй правило из фрагмента «"+context+"» и запиши ответ без списка вариантов к заданию «"+clean(q.q)+"»."
       ];
       add({prompt:variants[round%variants.length],expectedAnswers:[answer],displayAnswer:answer,
         explanation:clean(q.why)||"Ответ основан на изученном правиле."});
