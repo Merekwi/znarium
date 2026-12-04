@@ -914,10 +914,51 @@
     return '<div class="page-heading"><div><div class="eyebrow">'+state.grade+' КЛАСС · ЗНАРИУМ</div><h1>'+esc(title)+'</h1><p class="subtitle">'+esc(subtitle)+'</p></div>'+(badge?'<span class="pill">'+esc(badge)+'</span>':'')+'</div>';
   }
   function homePage() {
+    const totalSubjects=DATA.subjects.length;
+    const totalLessons=DATA.subjects.reduce(function(sum,subject){
+      return sum+subject.units.reduce(function(unitSum,unit){return unitSum+unit.topics.length;},0);
+    },0);
+    const lessonSample=DATA.subjects[0]&&DATA.subjects[0].units[0]&&DATA.subjects[0].units[0].topics[0];
+    const practiceCount=lessonSample?lessonPracticeTaskCount(lessonSample):15;
     return journeyNav(0)+
-      '<section class="selection-intro"><div class="eyebrow">ШАГ 1 · НАЧАЛО ОБУЧЕНИЯ</div><h1>Выбери класс</h1><p>Сначала выбери свой класс. Затем откроется каталог предметов, учебников и уроков.</p></section>'+
-      gradeGrid()+
-      '<section class="section notice"><strong>Сейчас доступен:</strong> полный учебный маршрут 6 класса. Курсы остальных классов появятся после подготовки и проверки программ.</section>';
+      '<section class="home-hero">'+
+        '<div class="home-hero-copy">'+
+          '<div class="home-kicker"><span></span> ПЛАТФОРМА ДЛЯ САМОСТОЯТЕЛЬНОГО ОБУЧЕНИЯ</div>'+
+          '<h1>Понимай тему.<br><em>Уверенно</em> двигайся дальше.</h1>'+
+          '<p>Теория простым языком, понятные примеры и практика с проверкой. Учись в своём темпе и возвращайся к сложным темам, когда это нужно.</p>'+
+          '<div class="home-hero-actions"><button class="btn home-hero-button" data-grade="6">Начать обучение <span>→</span></button><span class="home-hero-note">Сейчас открыт маршрут 6 класса</span></div>'+
+          '<div class="home-hero-metrics">'+
+            '<div><strong>'+totalSubjects+'</strong><span>учебных направлений</span></div>'+
+            '<i></i><div><strong>'+totalLessons+'</strong><span>уроков в каталоге</span></div>'+
+            '<i></i><div><strong>'+practiceCount+'</strong><span>заданий на урок</span></div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="home-hero-visual" aria-hidden="true">'+
+          '<div class="home-orbit home-orbit-one"></div><div class="home-orbit home-orbit-two"></div>'+
+          '<div class="home-hero-spark home-spark-one">✦</div><div class="home-hero-spark home-spark-two">✧</div>'+
+          '<div class="home-study-card">'+
+            '<div class="home-study-card-top"><span>ТВОЙ УРОК</span><span class="home-live-dot"></span></div>'+
+            '<div class="home-study-title">Знания по шагам</div>'+
+            '<div class="home-study-subtitle">От первого объяснения до уверенного ответа</div>'+
+            '<div class="home-study-step"><span class="home-step-icon step-theory">01</span><div><strong>Разобраться</strong><small>Понятная теория и схемы</small></div><b>✓</b></div>'+
+            '<div class="home-study-step"><span class="home-step-icon step-practice">02</span><div><strong>Попрактиковаться</strong><small>Задания по теме</small></div><b>✓</b></div>'+
+            '<div class="home-study-step"><span class="home-step-icon step-check">03</span><div><strong>Проверить себя</strong><small>Ответы и объяснения</small></div><b>→</b></div>'+
+            '<div class="home-study-footer"><span>Свой темп. Понятный результат.</span><div><i></i><i></i><i></i></div></div>'+
+          '</div>'+
+          '<div class="home-floating-note note-theory"><span>✦</span><div><strong>Теория</strong><small>Разберись в теме</small></div></div>'+
+          '<div class="home-floating-note note-practice"><span>✓</span><div><strong>Практика</strong><small>Закрепи знания</small></div></div>'+
+        '</div>'+
+      '</section>'+
+      '<section class="home-grade-section">'+
+        '<div class="home-section-heading"><div><div class="eyebrow">ТВОЙ УЧЕБНЫЙ МАРШРУТ</div><h2>С чего начнём?</h2><p>Выбери класс, чтобы открыть подходящие предметы и уроки.</p></div><span class="home-heading-mark">01 / 04</span></div>'+
+        gradeGrid()+
+      '</section>'+
+      '<section class="home-feature-row">'+
+        '<article><span class="feature-mark feature-mark-violet">Aa</span><div><strong>Понимай, а не зубри</strong><p>Объяснения, примеры и схемы помогают разобраться в сути.</p></div></article>'+
+        '<article><span class="feature-mark feature-mark-mint">↗</span><div><strong>Тренируйся на практике</strong><p>Письменные задания и проверка с разбором ошибок.</p></div></article>'+
+        '<article><span class="feature-mark feature-mark-amber">✓</span><div><strong>Видь свой результат</strong><p>Проверки по темам и разделам показывают, что стоит повторить.</p></div></article>'+
+      '</section>'+
+      '<section class="home-footnote"><span class="home-footnote-icon">i</span><p><strong>Сейчас доступен учебный маршрут 6 класса.</strong> Курсы остальных классов появятся после подготовки и проверки программ.</p></section>';
   }
   function coursesPage() {
     return journeyNav(1)+
