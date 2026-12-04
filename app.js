@@ -1784,7 +1784,10 @@
     if(practiceCheck){
       const index=Number(practiceCheck.dataset.practiceCheck);
       const topic=currentTopic();
-      const question=topic&&topic.questions?topic.questions[index]:null;
+      const subject=currentSubject();
+      const articles=subject&&topic?getTheoryArticles(subject,state.unitIndex,state.topicIndex,topic):[];
+      const tasks=(topic&&topic.questions?topic.questions:[]).map(function(q){return {options:q.options,answer:q.answer,explanation:q.why};}).concat(topic?theoryClozePracticeTasks(topic,articles,13):[]);
+      const question=tasks[index];
       const field=root.querySelector('input[data-practice-answer="'+index+'"]');
       const feedback=root.querySelector('[data-practice-feedback="'+index+'"]');
       if(!question||!field||!feedback)return;
@@ -1794,10 +1797,12 @@
       const saved=loadPracticeChecks();
       saved[String(index)]={text:response,checked:true,correct:isCorrect};
       savePracticeChecks(saved);
+      const expected=Array.isArray(question.options)?question.options[question.answer]:(question.expectedAnswers||[])[0]||"";
+      const explanation=question.explanation||question.why||"Вернись к теории и попробуй ещё раз.";
       feedback.className="practice-feedback "+(isCorrect?"is-correct":"is-incorrect");
       feedback.innerHTML=isCorrect
-        ?"<strong>Верно.</strong><p>"+esc(question.why||"Ответ совпадает с правильным вариантом.")+"</p>"
-        :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(question.options[question.answer])+"</b>.</p><p>"+esc(question.why||"Вернись к теории и попробуй ещё раз.")+"</p>";
+        ?"<strong>Верно.</strong><p>"+esc(explanation)+"</p>"
+        :"<strong>Пока неверно.</strong><p>Правильный ответ: <b>"+esc(expected)+"</b>.</p><p>"+esc(explanation)+"</p>";
       feedback.hidden=false;
       return;
     }
