@@ -201,7 +201,7 @@
       key:sessionKey,topicKey:topicKey,articleId:theoryReadArticleId(article),
       subjectId:subject.id,unitIndex:state.unitIndex,topicIndex:state.topicIndex,
       article:article,body:body,parts:parts,progress:getTheoryArticleProgress(subject.id,state.unitIndex,state.topicIndex,article),
-      lastActivity:Date.now(),timer:null,onActivity:null,onVisibility:null
+      lastActivity:Date.now(),timer:null,persistTicks:0,onActivity:null,onVisibility:null
     };
     session.onActivity=function(){session.lastActivity=Date.now();};
     session.onVisibility=function(){
@@ -218,7 +218,7 @@
     document.addEventListener("visibilitychange",session.onVisibility);
     session.timer=setInterval(function(){
       if(theoryReadingSession!==session)return;
-      const recentlyActive=Date.now()-session.lastActivity<90000;
+      const recentlyActive=Date.now()-session.lastActivity<180000;
       if(document.visibilityState==="visible" && recentlyActive) {
         const viewportHeight=window.innerHeight||0;
         session.parts.forEach(function(part){
@@ -229,7 +229,11 @@
             part.seconds=Math.min(part.requiredSeconds,part.seconds+visibleRatio);
           }
         });
-        saveTheoryArticleProgress(session);
+        session.persistTicks+=1;
+        if(session.persistTicks>=5) {
+          saveTheoryArticleProgress(session);
+          session.persistTicks=0;
+        }
       }
     },1000);
   }
