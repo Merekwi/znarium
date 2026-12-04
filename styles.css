@@ -1511,3 +1511,6 @@ body{background:#f7f8fa;color:var(--ink);font-size:14px}
 .practice-answer-input:focus{border-color:#8883ce;box-shadow:0 0 0 3px rgba(104,97,193,.10)}
 .practice-question-actions{display:flex;justify-content:flex-end;margin-top:9px}
 .practice-question-actions .btn{min-width:94px}
+
+/* Source note for textbook-adapted exercises. */
+.practice-source{display:block;margin-top:-3px;margin-bottom:8px;color:#8a91a3;font-size:9px;line-height:1.45}
