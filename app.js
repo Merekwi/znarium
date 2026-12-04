@@ -1485,7 +1485,7 @@
     const plainTheory=Array.isArray(topic.theory)
       ?topic.theory.map(function(item){return String(item||"").trim();}).filter(Boolean)
       :(typeof topic.theory==="string"
-        ?topic.theory.split(/(?<=[.!?])\\s+/).map(function(item){return item.trim();}).filter(Boolean)
+        ?topic.theory.split(/(?<=[.!?])\s+/).map(function(item){return item.trim();}).filter(Boolean)
         :[]);
     const shorten=function(value,max){
       const text=String(value||"").replace(/\s+/g," ").trim();
