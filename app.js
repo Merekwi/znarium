@@ -1012,11 +1012,11 @@
         '<span class="topic-card-body"><strong>'+esc(t.title)+'</strong><small>'+materials+' материалов · '+practiceCount+' заданий</small></span>'+
         '<span class="subject-arrow">›</span></button>';
     }).join("");
-    const allQuestions=u.topics.reduce(function(n,t){return n+(t.questions||[]).length;},0);
+    const allQuestions=u.topics.reduce(function(n,t){return n+getVerifiedTopicQuestions(t,s).length;},0);
     return '<button class="back-link" data-page="subject">← Разделы</button>'+
       header(u.title,s.name+" · "+u.topics.length+" уроков",null)+
       '<div class="topic-list-large">'+rows+'</div>'+
-      '<section class="unit-test-compact"><div><h2>Проверочная работа</h2><p>'+allQuestions+' вопросов · проходной результат 60%</p></div><button class="btn test-start" data-unit-test="1">Начать тест →</button></section>';
+      '<section class="unit-test-compact"><div><h2>Проверочная работа</h2><p>'+(allQuestions?allQuestions+' вопросов · проходной результат 60%':'Пока нет вопросов, подтверждённых упражнениями выбранного учебника.')+'</p></div><button class="btn test-start" data-unit-test="1" '+(allQuestions?'':'disabled')+'>Начать тест →</button></section>';
   }
 
   function practiceAssignmentFor(subject,topic) {
@@ -1407,20 +1407,26 @@
     }
     return tasks.slice(0,20);
   }
+  function hasVerifiedTextbookSource(item,subject) {
+    if(!item||!subject||!item.source)return false;
+    const source=String(item.source);
+    const book=activeBook(subject);
+    const isbn=String(book&&book.isbn||"").replace(/[^0-9X]/gi,"");
+    const citedIsbn=(source.match(/ISBN\s*([0-9X-]{10,})/i)||[])[1];
+    const normalizedCited=String(citedIsbn||"").replace(/[^0-9X]/gi,"");
+    return Boolean(isbn&&normalizedCited===isbn&&/§\s*\d+/i.test(source)&&/упр\.\s*[\d.,–—-]+/i.test(source));
+  }
+  function getVerifiedTopicQuestions(topic,subject) {
+    return (Array.isArray(topic&&topic.questions)?topic.questions:[]).filter(function(question){
+      return hasVerifiedTextbookSource(question,subject);
+    });
+  }
   function getLessonPracticeTasks(subject,topic,unitIndex,topicIndex,articles) {
-    if(!topic)return [];
-    const subjectId=subject&&subject.id?subject.id:state.subjectId;
-    const u=Number.isInteger(unitIndex)?unitIndex:state.unitIndex;
-    const t=Number.isInteger(topicIndex)?topicIndex:state.topicIndex;
-    const key=subjectId+":"+u+":"+t;
+    if(!topic||!subject)return [];
+    const key=subject.id+":"+(Number.isInteger(unitIndex)?unitIndex:state.unitIndex)+":"+(Number.isInteger(topicIndex)?topicIndex:state.topicIndex);
     const bank=window.ZNARIUM_PRACTICE_BANK||{};
-    if(Array.isArray(bank[key])&&bank[key].length)return bank[key];
-    const textbookBuilder=window.ZNARIUM_BUILD_TEXTBOOK_PRACTICE;
-    if(typeof textbookBuilder==="function"){
-      const textbookTasks=textbookBuilder(subject,topic,articles);
-      if(Array.isArray(textbookTasks)&&textbookTasks.length)return textbookTasks;
-    }
-    return buildLessonPracticeTasks(subject,topic,articles);
+    if(!Array.isArray(bank[key]))return [];
+    return bank[key].filter(function(task){return hasVerifiedTextbookSource(task,subject);});
   }
   function lessonPracticeTaskCount(topic,subject,unitIndex,topicIndex,articles) {
     return getLessonPracticeTasks(subject,topic,unitIndex,topicIndex,articles).length;
@@ -1793,10 +1799,14 @@
     if(!s||!u)return;
     const all=[];
     u.topics.forEach(function(t,ti){
-      (t.questions||[]).forEach(function(q,qi){
-        all.push({q:q.q,options:q.options,answer:q.answer,why:q.why,topicIndex:ti,questionIndex:qi});
+      getVerifiedTopicQuestions(t,s).forEach(function(q,qi){
+        all.push({q:q.q,options:q.options,answer:q.answer,why:q.why,topicIndex:ti,questionIndex:qi,source:q.source});
       });
     });
+    if(!all.length){
+      notify("Проверочная работа появится после сверки вопросов с упражнениями выбранного учебника.");
+      return;
+    }
     state.quiz={kind:"unit",subjectId:s.id,unitIndex:state.unitIndex,topicIndex:null,title:u.title,questions:makeQuizVariant(all),saved:false};
     state.answers={};state.page="quiz";render();
   }
