@@ -1746,7 +1746,9 @@
     const correctCount=tasks.reduce(function(sum,q,i){const r=savedChecks[String(i)]||{};return sum+(r.checked&&typeof r.text==="string"&&r.text.trim()&&r.correct?1:0);},0);
     return '<div class="practice-content">'+
       '<div class="practice-summary"><strong>'+total+' заданий</strong><span>'+checkedCount+' проверено · '+correctCount+' верно</span></div>'+
-      '<section class="practice-tasks"><div class="section-head"><h2>Практика в формате учебника</h2></div>'+questions+'</section>'+
+      (total
+        ?'<section class="practice-tasks"><div class="section-head"><h2>Практика по учебнику</h2></div>'+questions+'</section>'
+        :'<div class="empty-state"><div class="empty-icon">§</div><h3>Задания пока не подтверждены</h3><p>Мы добавим практику после сверки с выбранным учебником: ISBN, параграф и номер упражнения. Задания, придуманные только по теории, здесь не показываются.</p></div>')+
     '</div>';
   }
 
