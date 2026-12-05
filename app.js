@@ -1411,10 +1411,10 @@
     if(!item||!subject||!item.source)return false;
     const source=String(item.source);
     const book=activeBook(subject);
-    const isbn=String(book&&book.isbn||"").replace(/[^0-9X]/gi,"");
+    const bookIsbns=(String(book&&book.isbn||"").match(/97[89][0-9X-]{10,}/gi)||[]).map(function(value){return value.replace(/[^0-9X]/gi,"");});
     const citedIsbn=(source.match(/ISBN\s*([0-9X-]{10,})/i)||[])[1];
     const normalizedCited=String(citedIsbn||"").replace(/[^0-9X]/gi,"");
-    return Boolean(isbn&&normalizedCited===isbn&&/§\s*\d+/i.test(source)&&/упр\.\s*[\d.,–—-]+/i.test(source));
+    return Boolean(normalizedCited&&bookIsbns.indexOf(normalizedCited)>=0&&/§\s*\d+/i.test(source)&&/упр\.\s*[\d.,–—-]+/i.test(source));
   }
   function getVerifiedTopicQuestions(topic,subject) {
     return (Array.isArray(topic&&topic.questions)?topic.questions:[]).filter(function(question){
